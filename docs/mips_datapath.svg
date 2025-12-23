@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800">
+  <defs>
+    <!-- 箭头标记 -->
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+    </marker>
+    <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2196F3"/>
+    </marker>
+    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#F44336"/>
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4CAF50"/>
+    </marker>
+    
+    <!-- 阶段背景渐变 -->
+    <linearGradient id="stage-if" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E3F2FD"/>
+      <stop offset="100%" style="stop-color:#BBDEFB"/>
+    </linearGradient>
+    <linearGradient id="stage-id" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8F5E9"/>
+      <stop offset="100%" style="stop-color:#C8E6C9"/>
+    </linearGradient>
+    <linearGradient id="stage-ex" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF3E0"/>
+      <stop offset="100%" style="stop-color:#FFE0B2"/>
+    </linearGradient>
+    <linearGradient id="stage-mem" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#FCE4EC"/>
+      <stop offset="100%" style="stop-color:#F8BBD9"/>
+    </linearGradient>
+    <linearGradient id="stage-wb" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#F3E5F5"/>
+      <stop offset="100%" style="stop-color:#E1BEE7"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect width="1400" height="800" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="700" y="35" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#1565C0">MIPS 5-Stage Pipeline Datapath</text>
+  
+  <!-- 阶段背景区域 -->
+  <rect x="40" y="60" width="200" height="520" rx="10" fill="url(#stage-if)" stroke="#1976D2" stroke-width="2"/>
+  <rect x="280" y="60" width="240" height="520" rx="10" fill="url(#stage-id)" stroke="#388E3C" stroke-width="2"/>
+  <rect x="560" y="60" width="240" height="520" rx="10" fill="url(#stage-ex)" stroke="#F57C00" stroke-width="2"/>
+  <rect x="840" y="60" width="200" height="520" rx="10" fill="url(#stage-mem)" stroke="#C2185B" stroke-width="2"/>
+  <rect x="1080" y="60" width="200" height="520" rx="10" fill="url(#stage-wb)" stroke="#7B1FA2" stroke-width="2"/>
+  
+  <!-- 阶段标签 -->
+  <text x="140" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1565C0">IF Stage</text>
+  <text x="400" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2E7D32">ID Stage</text>
+  <text x="680" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#E65100">EX Stage</text>
+  <text x="940" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#AD1457">MEM Stage</text>
+  <text x="1180" y="85" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#6A1B9A">WB Stage</text>
+
+  <!-- ==================== IF Stage 组件 ==================== -->
+  <!-- PC -->
+  <rect x="80" y="200" width="80" height="50" rx="5" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="120" y="230" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1976D2">PC</text>
+  
+  <!-- PC+4 加法器 -->
+  <circle cx="120" y="300" r="20" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="120" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1976D2">+4</text>
+  
+  <!-- 指令存储器 -->
+  <rect x="70" y="360" width="100" height="70" rx="5" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="120" y="390" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1976D2">Instruction</text>
+  <text x="120" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1976D2">Memory</text>
+  
+  <!-- PC MUX -->
+  <polygon points="100,130 140,130 150,160 90,160" fill="#fff" stroke="#1976D2" stroke-width="2"/>
+  <text x="120" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1976D2">MUX</text>
+
+  <!-- ==================== IF/ID 流水线寄存器 ==================== -->
+  <rect x="245" y="100" width="30" height="460" rx="3" fill="#90CAF9" stroke="#1565C0" stroke-width="2"/>
+  <text x="260" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#1565C0" transform="rotate(-90, 260, 340)">IF/ID</text>
+
+  <!-- ==================== ID Stage 组件 ==================== -->
+  <!-- 控制单元 -->
+  <rect x="310" y="110" width="90" height="50" rx="5" fill="#fff" stroke="#388E3C" stroke-width="2"/>
+  <text x="355" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#388E3C">Control</text>
+  <text x="355" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#388E3C">Unit</text>
+  
+  <!-- 寄存器堆 -->
+  <rect x="320" y="220" width="120" height="120" rx="5" fill="#fff" stroke="#388E3C" stroke-width="2"/>
+  <text x="380" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#388E3C">Register</text>
+  <text x="380" y="290" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#388E3C">File</text>
+  <text x="380" y="310" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#388E3C">(32 x 32-bit)</text>
+  
+  <!-- 符号扩展 -->
+  <rect x="340" y="380" width="80" height="40" rx="5" fill="#fff" stroke="#388E3C" stroke-width="2"/>
+  <text x="380" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#388E3C">Sign</text>
+  <text x="380" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#388E3C">Extend</text>
+
+  <!-- 分支比较器 -->
+  <rect x="440" y="240" width="60" height="40" rx="5" fill="#fff" stroke="#388E3C" stroke-width="2"/>
+  <text x="470" y="255" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#388E3C">Branch</text>
+  <text x="470" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#388E3C">Comp</text>
+
+  <!-- ==================== ID/EX 流水线寄存器 ==================== -->
+  <rect x="525" y="100" width="30" height="460" rx="3" fill="#A5D6A7" stroke="#2E7D32" stroke-width="2"/>
+  <text x="540" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#2E7D32" transform="rotate(-90, 540, 340)">ID/EX</text>
+
+  <!-- ==================== EX Stage 组件 ==================== -->
+  <!-- Forward MUX A -->
+  <polygon points="590,200 630,200 640,230 580,230" fill="#fff" stroke="#F57C00" stroke-width="2"/>
+  <text x="610" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#F57C00">FwdA</text>
+  
+  <!-- Forward MUX B -->
+  <polygon points="590,280 630,280 640,310 580,310" fill="#fff" stroke="#F57C00" stroke-width="2"/>
+  <text x="610" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#F57C00">FwdB</text>
+  
+  <!-- ALU Src MUX -->
+  <polygon points="660,320 700,320 710,350 650,350" fill="#fff" stroke="#F57C00" stroke-width="2"/>
+  <text x="680" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#F57C00">Src</text>
+  
+  <!-- ALU -->
+  <polygon points="680,220 750,250 750,330 680,360 680,220" fill="#fff" stroke="#F57C00" stroke-width="2"/>
+  <text x="715" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#F57C00">ALU</text>
+  <text x="715" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#F57C00">32-bit</text>
+  
+  <!-- ALU Control -->
+  <rect x="650" y="380" width="70" height="35" rx="5" fill="#fff" stroke="#F57C00" stroke-width="2"/>
+  <text x="685" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#F57C00">ALU</text>
+  <text x="685" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#F57C00">Control</text>
+
+  <!-- ==================== EX/MEM 流水线寄存器 ==================== -->
+  <rect x="805" y="100" width="30" height="460" rx="3" fill="#FFCC80" stroke="#EF6C00" stroke-width="2"/>
+  <text x="820" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#EF6C00" transform="rotate(-90, 820, 340)">EX/MEM</text>
+
+  <!-- ==================== MEM Stage 组件 ==================== -->
+  <!-- 数据存储器 -->
+  <rect x="870" y="240" width="110" height="100" rx="5" fill="#fff" stroke="#C2185B" stroke-width="2"/>
+  <text x="925" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#C2185B">Data</text>
+  <text x="925" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#C2185B">Memory</text>
+  <text x="925" y="320" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#C2185B">(1024 words)</text>
+
+  <!-- ==================== MEM/WB 流水线寄存器 ==================== -->
+  <rect x="1045" y="100" width="30" height="460" rx="3" fill="#F48FB1" stroke="#AD1457" stroke-width="2"/>
+  <text x="1060" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#AD1457" transform="rotate(-90, 1060, 340)">MEM/WB</text>
+
+  <!-- ==================== WB Stage 组件 ==================== -->
+  <!-- WB MUX -->
+  <polygon points="1130,260 1170,260 1180,290 1120,290" fill="#fff" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="1150" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#7B1FA2">MUX</text>
+  
+  <!-- 写回数据标签 -->
+  <rect x="1200" y="260" width="60" height="30" rx="5" fill="#fff" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="1230" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#7B1FA2">WB</text>
+
+  <!-- ==================== 数据通路连线 ==================== -->
+  <!-- PC -> PC+4 -->
+  <path d="M120 250 L120 280" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- PC -> Instruction Memory -->
+  <path d="M120 250 L120 360" stroke="#333" stroke-width="2" fill="none"/>
+  
+  <!-- PC+4 -> PC MUX -->
+  <path d="M100 300 L60 300 L60 145 L90 145" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- PC MUX -> PC -->
+  <path d="M120 160 L120 200" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Instruction Memory -> IF/ID -->
+  <path d="M170 395 L245 395" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- IF/ID -> Control Unit -->
+  <path d="M275 135 L310 135" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- IF/ID -> Register File -->
+  <path d="M275 280 L320 280" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- IF/ID -> Sign Extend -->
+  <path d="M275 400 L340 400" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Register File -> Branch Comp -->
+  <path d="M440 260 L440 260" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Register File -> ID/EX (Read Data 1) -->
+  <path d="M440 260 L525 260" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Register File -> ID/EX (Read Data 2) -->
+  <path d="M440 300 L525 300" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Sign Extend -> ID/EX -->
+  <path d="M420 400 L525 400" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- ID/EX -> Forward MUX A -->
+  <path d="M555 215 L580 215" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- ID/EX -> Forward MUX B -->
+  <path d="M555 295 L580 295" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- ID/EX -> ALU Src MUX (Imm) -->
+  <path d="M555 400 L600 400 L600 335 L650 335" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Forward MUX A -> ALU -->
+  <path d="M640 215 L660 215 L660 250 L680 250" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Forward MUX B -> ALU Src MUX -->
+  <path d="M640 295 L650 295 L650 320 L660 320" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- ALU Src MUX -> ALU -->
+  <path d="M710 335 L720 335 L720 330 L750 330" stroke="#333" stroke-width="2" fill="none"/>
+  
+  <!-- ALU -> EX/MEM -->
+  <path d="M750 290 L805 290" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- EX/MEM -> Data Memory (Address) -->
+  <path d="M835 270 L870 270" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- EX/MEM -> Data Memory (Write Data) -->
+  <path d="M835 310 L870 310" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- Data Memory -> MEM/WB -->
+  <path d="M980 290 L1045 290" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- EX/MEM -> MEM/WB (ALU Result bypass) -->
+  <path d="M835 200 L1000 200 L1000 250 L1045 250" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+  
+  <!-- MEM/WB -> WB MUX (Mem Data) -->
+  <path d="M1075 290 L1120 290" stroke="#333" stroke-width="2" fill="none"/>
+  
+  <!-- MEM/WB -> WB MUX (ALU Result) -->
+  <path d="M1075 250 L1100 250 L1100 265 L1120 265" stroke="#333" stroke-width="2" fill="none"/>
+  
+  <!-- WB MUX -> WB Output -->
+  <path d="M1180 275 L1200 275" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- ==================== 前推路径 (蓝色) ==================== -->
+  <!-- EX/MEM -> Forward MUX A -->
+  <path d="M835 230 L780 230 L780 180 L610 180 L610 200" stroke="#2196F3" stroke-width="2" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowhead-blue)"/>
+  
+  <!-- EX/MEM -> Forward MUX B -->
+  <path d="M835 240 L790 240 L790 260 L610 260 L610 280" stroke="#2196F3" stroke-width="2" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowhead-blue)"/>
+  
+  <!-- MEM/WB -> Forward MUX A -->
+  <path d="M1075 220 L1090 220 L1090 170 L610 170 L610 200" stroke="#4CAF50" stroke-width="2" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowhead-green)"/>
+
+  <!-- ==================== 写回路径 (紫色) ==================== -->
+  <!-- WB -> Register File -->
+  <path d="M1230 290 L1230 620 L380 620 L380 340" stroke="#7B1FA2" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+
+  <!-- ==================== 控制信号 (红色虚线) ==================== -->
+  <!-- Control -> ID/EX -->
+  <path d="M400 135 L540 135" stroke="#F44336" stroke-width="1.5" fill="none" stroke-dasharray="4,2" marker-end="url(#arrowhead-red)"/>
+
+  <!-- ==================== 冒险检测和前推单元 ==================== -->
+  <!-- Hazard Detection Unit -->
+  <rect x="350" y="480" width="140" height="50" rx="5" fill="#FFEBEE" stroke="#F44336" stroke-width="2"/>
+  <text x="420" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#C62828">Hazard Detection</text>
+  <text x="420" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#C62828">Unit</text>
+  
+  <!-- Forwarding Unit -->
+  <rect x="620" y="480" width="120" height="50" rx="5" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+  <text x="680" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#1565C0">Forwarding</text>
+  <text x="680" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#1565C0">Unit</text>
+
+  <!-- Branch Predictor -->
+  <rect x="80" y="480" width="120" height="50" rx="5" fill="#FFF8E1" stroke="#FFA000" stroke-width="2"/>
+  <text x="140" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#E65100">Branch</text>
+  <text x="140" y="515" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#E65100">Predictor (2-bit)</text>
+
+  <!-- ==================== 图例 ==================== -->
+  <rect x="40" y="650" width="320" height="130" rx="5" fill="#fff" stroke="#9E9E9E" stroke-width="1"/>
+  <text x="200" y="675" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#333">Legend</text>
+  
+  <!-- 数据通路 -->
+  <line x1="60" y1="700" x2="120" y2="700" stroke="#333" stroke-width="2"/>
+  <text x="130" y="705" font-family="Arial, sans-serif" font-size="11" fill="#333">Data Path</text>
+  
+  <!-- 前推路径 -->
+  <line x1="60" y1="725" x2="120" y2="725" stroke="#2196F3" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="130" y="730" font-family="Arial, sans-serif" font-size="11" fill="#2196F3">EX/MEM Forward</text>
+  
+  <!-- MEM/WB 前推 -->
+  <line x1="60" y1="750" x2="120" y2="750" stroke="#4CAF50" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="130" y="755" font-family="Arial, sans-serif" font-size="11" fill="#4CAF50">MEM/WB Forward</text>
+  
+  <!-- 控制信号 -->
+  <line x1="220" y1="700" x2="280" y2="700" stroke="#F44336" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="290" y="705" font-family="Arial, sans-serif" font-size="11" fill="#F44336">Control</text>
+  
+  <!-- 写回路径 -->
+  <line x1="220" y1="725" x2="280" y2="725" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="290" y="730" font-family="Arial, sans-serif" font-size="11" fill="#7B1FA2">Write Back</text>
+
+  <!-- ==================== 信号标注 ==================== -->
+  <!-- PC+4 标注 -->
+  <text x="75" y="295" font-family="Arial, sans-serif" font-size="9" fill="#666">PC+4</text>
+  
+  <!-- rs, rt, rd 标注 -->
+  <text x="285" y="250" font-family="Arial, sans-serif" font-size="9" fill="#666">rs</text>
+  <text x="285" y="280" font-family="Arial, sans-serif" font-size="9" fill="#666">rt</text>
+  <text x="285" y="310" font-family="Arial, sans-serif" font-size="9" fill="#666">rd</text>
+  
+  <!-- ALU Result 标注 -->
+  <text x="760" y="285" font-family="Arial, sans-serif" font-size="9" fill="#666">Result</text>
+  
+  <!-- MemData 标注 -->
+  <text x="990" y="285" font-family="Arial, sans-serif" font-size="9" fill="#666">MemData</text>
+
+  <!-- 版权信息 -->
+  <text x="1350" y="790" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="#9E9E9E">MIPS 5-Stage Pipeline CPU - Generated by Kiro</text>
+</svg>
