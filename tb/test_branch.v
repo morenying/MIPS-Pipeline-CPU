@@ -104,17 +104,19 @@ module test_branch;
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 5
         u_dut.u_if_stage.u_imem.mem[1] = 32'h20090005;
+        // nop (等待数据写回)
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         // beq $t0, $t1, skip (跳过2条指令)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h11090002;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h11090002;
         // addi $s0, $zero, 1  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
         // addi $s1, $zero, 2  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
         // skip: addi $s2, $zero, 3  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
-        wait_cycles(16);
+        wait_cycles(20);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
         check_register(17, 32'd0);  // $s1 = 0 (未执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -128,17 +130,19 @@ module test_branch;
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 10
         u_dut.u_if_stage.u_imem.mem[1] = 32'h2009000A;
+        // nop (等待数据写回)
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         // beq $t0, $t1, skip (不跳转)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h11090002;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h11090002;
         // addi $s0, $zero, 1  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
         // addi $s1, $zero, 2  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
         // skip: addi $s2, $zero, 3
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
-        wait_cycles(16);
+        wait_cycles(20);
         check_register(16, 32'd1);  // $s0 = 1 (已执行)
         check_register(17, 32'd2);  // $s1 = 2 (已执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -152,17 +156,19 @@ module test_branch;
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 10
         u_dut.u_if_stage.u_imem.mem[1] = 32'h2009000A;
+        // nop (等待数据写回)
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         // bne $t0, $t1, skip (跳转)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h15090002;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h15090002;
         // addi $s0, $zero, 1  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
         // addi $s1, $zero, 2  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
         // skip: addi $s2, $zero, 3
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
-        wait_cycles(16);
+        wait_cycles(20);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
         check_register(17, 32'd0);  // $s1 = 0 (未执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -227,13 +233,16 @@ module test_branch;
         u_dut.u_if_stage.u_imem.mem[1] = 32'h20090003;
         // loop: addi $t0, $t0, 1 # $t0++
         u_dut.u_if_stage.u_imem.mem[2] = 32'h21080001;
-        // bne $t0, $t1, loop     # if ($t0 != $t1) goto loop
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h1509FFFE;
+        // nop (等待$t0写回)
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        // bne $t0, $t1, loop     # if ($t0 != $t1) goto loop (offset=-4)
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h1509FFFC;
         // addi $s0, $zero, 99    # 循环结束后执行
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100063;
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h20100063;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
-        wait_cycles(40);
+        wait_cycles(80);
         check_register(8, 32'd3);   // $t0 = 3 (循环3次)
         check_register(16, 32'd99); // $s0 = 99 (循环结束)
         

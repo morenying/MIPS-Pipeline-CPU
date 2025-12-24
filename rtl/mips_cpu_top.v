@@ -169,7 +169,9 @@ module mips_cpu_top (
     assign branch_not_equal = (id_read_data1 != id_read_data2);
     
     // 实际分支结果
-    assign branch_taken = (id_branch && branch_equal) || 
+    // BEQ: id_branch=1, id_branch_ne=0, 相等时跳转
+    // BNE: id_branch=1, id_branch_ne=1, 不等时跳转
+    assign branch_taken = (id_branch && !id_branch_ne && branch_equal) || 
                           (id_branch && id_branch_ne && branch_not_equal);
     
     // 预测错误检测
