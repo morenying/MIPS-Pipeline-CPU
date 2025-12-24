@@ -61,7 +61,7 @@ vvp test_memory.vvp
 
 **查看波形：**
 ```cmd
-gtkwave test_memory.vcd
+![1766576895163](image/testbench_commands/1766576895163.png)
 ```
 
 **预期结果：** PASSED: 128+, FAILED: 0, 显示 `ALL MEMORY PROPERTY TESTS PASSED!`

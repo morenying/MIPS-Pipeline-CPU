@@ -62,12 +62,15 @@ module test_memory;
         input [31:0] address;
         input [31:0] data;
         begin
-            @(posedge clk);
+            // 在时钟下降沿设置信号，确保在上升沿前稳定
+            @(negedge clk);
             addr = address;
             write_data = data;
             mem_write = 1'b1;
             mem_read = 1'b0;
+            // 等待上升沿完成写入
             @(posedge clk);
+            #1;
             mem_write = 1'b0;
         end
     endtask
