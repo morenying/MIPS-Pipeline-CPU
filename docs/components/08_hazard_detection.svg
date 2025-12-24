@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 550" width="750" height="550">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="750" height="550" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="375" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#D32F2F">Hazard Detection Unit 冒险检测单元</text>
+  
+  <!-- 器件图 -->
+  <rect x="250" y="60" width="200" height="100" rx="8" fill="#FFCDD2" stroke="#D32F2F" stroke-width="3"/>
+  <text x="350" y="100" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#C62828">Hazard</text>
+  <text x="350" y="125" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#C62828">Detection</text>
+  <text x="350" y="150" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">冒险检测与控制</text>
+  
+  <!-- 输入信号 -->
+  <rect x="40" y="60" width="100" height="25" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="90" y="78" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">IF/ID.Rs [4:0]</text>
+  <path d="M140 72 L250 85" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="40" y="95" width="100" height="25" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="90" y="113" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">IF/ID.Rt [4:0]</text>
+  <path d="M140 107 L250 107" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="40" y="130" width="100" height="25" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="90" y="148" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">ID/EX.Rt [4:0]</text>
+  <path d="M140 142 L250 130" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="40" y="165" width="100" height="25" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="90" y="183" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">ID/EX.MemRead</text>
+  
+  <rect x="40" y="200" width="100" height="25" rx="4" fill="#E1BEE7" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="90" y="218" text-anchor="middle" font-family="Arial" font-size="10" fill="#6A1B9A">Branch</text>
+  
+  <rect x="40" y="235" width="100" height="25" rx="4" fill="#E1BEE7" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="90" y="253" text-anchor="middle" font-family="Arial" font-size="10" fill="#6A1B9A">Jump</text>
+  
+  <!-- 输出信号 -->
+  <rect x="560" y="70" width="100" height="30" rx="4" fill="#FFCDD2" stroke="#D32F2F" stroke-width="2"/>
+  <text x="610" y="90" text-anchor="middle" font-family="Arial" font-size="11" fill="#C62828">Stall (PC)</text>
+  <path d="M450 85 L560 85" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="560" y="110" width="100" height="30" rx="4" fill="#FFCDD2" stroke="#D32F2F" stroke-width="2"/>
+  <text x="610" y="130" text-anchor="middle" font-family="Arial" font-size="11" fill="#C62828">Stall (IF/ID)</text>
+  <path d="M450 125 L560 125" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="560" y="150" width="100" height="30" rx="4" fill="#FFE0B2" stroke="#F57C00" stroke-width="2"/>
+  <text x="610" y="170" text-anchor="middle" font-family="Arial" font-size="11" fill="#E65100">Flush (IF/ID)</text>
+  <path d="M450 165 L560 165" stroke="#F57C00" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="560" y="190" width="100" height="30" rx="4" fill="#FFE0B2" stroke="#F57C00" stroke-width="2"/>
+  <text x="610" y="210" text-anchor="middle" font-family="Arial" font-size="11" fill="#E65100">Flush (ID/EX)</text>
+  <path d="M450 205 L560 205" stroke="#F57C00" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 冒险类型 -->
+  <rect x="40" y="290" width="320" height="240" rx="5" fill="#fff" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="200" y="315" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#333">冒险类型与处理</text>
+  
+  <text x="60" y="345" font-family="Arial" font-size="12" font-weight="bold" fill="#D32F2F">1. Load-Use 数据冒险</text>
+  <text x="60" y="365" font-family="Arial" font-size="10" fill="#333">条件: ID/EX.MemRead = 1 AND</text>
+  <text x="60" y="380" font-family="Arial" font-size="10" fill="#333">      (ID/EX.Rt = IF/ID.Rs OR ID/EX.Rt = IF/ID.Rt)</text>
+  <text x="60" y="400" font-family="Arial" font-size="10" fill="#1565C0">处理: 停顿一个周期 (Stall)</text>
+  
+  <text x="60" y="430" font-family="Arial" font-size="12" font-weight="bold" fill="#F57C00">2. 控制冒险 (分支/跳转)</text>
+  <text x="60" y="450" font-family="Arial" font-size="10" fill="#333">条件: 分支预测错误 或 跳转指令</text>
+  <text x="60" y="470" font-family="Arial" font-size="10" fill="#1565C0">处理: 冲刷流水线 (Flush)</text>
+  
+  <text x="60" y="500" font-family="Arial" font-size="12" font-weight="bold" fill="#388E3C">3. RAW 数据冒险</text>
+  <text x="60" y="520" font-family="Arial" font-size="10" fill="#1565C0">处理: 由 Forwarding Unit 解决</text>
+  
+  <!-- 时序图示意 -->
+  <rect x="390" y="290" width="330" height="240" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="555" y="315" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#2E7D32">Load-Use 冒险示例</text>
+  
+  <text x="410" y="345" font-family="monospace" font-size="10" fill="#333">lw  $t0, 0($s0)    # 加载数据</text>
+  <text x="410" y="365" font-family="monospace" font-size="10" fill="#D32F2F">add $t1, $t0, $t2  # 使用 $t0 (冒险!)</text>
+  
+  <text x="410" y="400" font-family="Arial" font-size="11" font-weight="bold" fill="#333">时序:</text>
+  <text x="410" y="420" font-family="monospace" font-size="9" fill="#333">Cycle 1: lw  在 EX (计算地址)</text>
+  <text x="410" y="440" font-family="monospace" font-size="9" fill="#333">Cycle 2: lw  在 MEM (读内存)</text>
+  <text x="410" y="460" font-family="monospace" font-size="9" fill="#D32F2F">         add 在 EX (需要 $t0, 但还没准备好!)</text>
+  
+  <text x="410" y="490" font-family="Arial" font-size="11" font-weight="bold" fill="#2E7D32">解决: 插入一个气泡 (NOP)</text>
+  <text x="410" y="510" font-family="monospace" font-size="9" fill="#333">Cycle 2: lw 在 MEM, add 停顿</text>
+  <text x="410" y="525" font-family="monospace" font-size="9" fill="#333">Cycle 3: lw 在 WB, add 在 EX (前推)</text>
+</svg>

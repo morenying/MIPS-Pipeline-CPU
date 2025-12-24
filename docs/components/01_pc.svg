@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="600" height="400" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="300" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1565C0">PC (Program Counter) 程序计数器</text>
+  
+  <!-- PC 器件图 -->
+  <rect x="200" y="120" width="120" height="80" rx="8" fill="#BBDEFB" stroke="#1976D2" stroke-width="3"/>
+  <text x="260" y="165" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#1565C0">PC</text>
+  <text x="260" y="185" text-anchor="middle" font-family="Arial" font-size="12" fill="#1976D2">32-bit Register</text>
+  
+  <!-- 输入 -->
+  <rect x="50" y="140" width="80" height="40" rx="4" fill="#E3F2FD" stroke="#1976D2" stroke-width="2"/>
+  <text x="90" y="165" text-anchor="middle" font-family="Arial" font-size="11" fill="#1565C0">Next PC</text>
+  <path d="M130 160 L200 160" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="165" y="152" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">[31:0]</text>
+  
+  <!-- 输出 -->
+  <rect x="390" y="140" width="80" height="40" rx="4" fill="#E3F2FD" stroke="#1976D2" stroke-width="2"/>
+  <text x="430" y="165" text-anchor="middle" font-family="Arial" font-size="11" fill="#1565C0">Current PC</text>
+  <path d="M320 160 L390 160" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="355" y="152" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">[31:0]</text>
+  
+  <!-- 时钟输入 -->
+  <path d="M260 220 L260 200" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="260" y="240" text-anchor="middle" font-family="Arial" font-size="11" fill="#333">CLK ↑</text>
+  
+  <!-- 复位输入 -->
+  <path d="M220 220 L220 200" stroke="#F44336" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="220" y="240" text-anchor="middle" font-family="Arial" font-size="11" fill="#F44336">RST_N</text>
+  
+  <!-- 功能说明 -->
+  <rect x="50" y="270" width="500" height="110" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="300" y="295" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#2E7D32">功能说明</text>
+  <text x="70" y="320" font-family="Arial" font-size="12" fill="#333">• 存储当前正在执行的指令地址</text>
+  <text x="70" y="340" font-family="Arial" font-size="12" fill="#333">• 每个时钟上升沿更新为 Next PC 的值</text>
+  <text x="70" y="360" font-family="Arial" font-size="12" fill="#333">• 复位时初始化为 0x00000000</text>
+  
+  <!-- 信号表 -->
+  <text x="70" y="90" font-family="Arial" font-size="12" font-weight="bold" fill="#333">信号:</text>
+  <text x="130" y="90" font-family="Arial" font-size="11" fill="#666">CLK(时钟), RST_N(异步复位), Next_PC[31:0](输入), PC[31:0](输出)</text>
+</svg>

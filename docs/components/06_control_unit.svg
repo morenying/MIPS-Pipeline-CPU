@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 650" width="750" height="650">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="750" height="650" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="375" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#388E3C">Control Unit 控制单元</text>
+  
+  <!-- 器件图 -->
+  <rect x="250" y="60" width="200" height="120" rx="8" fill="#C8E6C9" stroke="#388E3C" stroke-width="3"/>
+  <text x="350" y="110" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#2E7D32">Control</text>
+  <text x="350" y="135" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#2E7D32">Unit</text>
+  <text x="350" y="160" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">主控制器</text>
+  
+  <!-- 输入: Opcode -->
+  <rect x="50" y="80" width="100" height="35" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="100" y="103" text-anchor="middle" font-family="Arial" font-size="11" fill="#2E7D32">Opcode [5:0]</text>
+  <path d="M150 97 L250 97" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="90" font-family="Arial" font-size="9" fill="#666">inst[31:26]</text>
+  
+  <!-- 输入: Funct -->
+  <rect x="50" y="130" width="100" height="35" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="100" y="153" text-anchor="middle" font-family="Arial" font-size="11" fill="#2E7D32">Funct [5:0]</text>
+  <path d="M150 147 L250 147" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="165" font-family="Arial" font-size="9" fill="#666">inst[5:0]</text>
+  
+  <!-- 输出信号 -->
+  <rect x="550" y="60" width="90" height="25" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="595" y="78" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">RegWrite</text>
+  <path d="M450 75 L550 75" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="550" y="90" width="90" height="25" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="595" y="108" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">MemToReg</text>
+  <path d="M450 102 L550 102" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="550" y="120" width="90" height="25" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="595" y="138" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">MemWrite</text>
+  <path d="M450 132 L550 132" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="550" y="150" width="90" height="25" rx="4" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="595" y="168" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">MemRead</text>
+  <path d="M450 162 L550 162" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="660" y="60" width="70" height="25" rx="4" fill="#FFE0B2" stroke="#F57C00" stroke-width="2"/>
+  <text x="695" y="78" text-anchor="middle" font-family="Arial" font-size="10" fill="#E65100">ALUSrc</text>
+  
+  <rect x="660" y="90" width="70" height="25" rx="4" fill="#FFE0B2" stroke="#F57C00" stroke-width="2"/>
+  <text x="695" y="108" text-anchor="middle" font-family="Arial" font-size="10" fill="#E65100">RegDst</text>
+  
+  <rect x="660" y="120" width="70" height="25" rx="4" fill="#E1BEE7" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="695" y="138" text-anchor="middle" font-family="Arial" font-size="10" fill="#6A1B9A">Branch</text>
+  
+  <rect x="660" y="150" width="70" height="25" rx="4" fill="#E1BEE7" stroke="#7B1FA2" stroke-width="2"/>
+  <text x="695" y="168" text-anchor="middle" font-family="Arial" font-size="10" fill="#6A1B9A">Jump</text>
+  
+  <!-- 控制信号真值表 -->
+  <rect x="30" y="200" width="690" height="280" rx="5" fill="#fff" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="375" y="225" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#333">控制信号真值表</text>
+  
+  <!-- 表头 -->
+  <text x="50" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">指令</text>
+  <text x="110" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">RegDst</text>
+  <text x="170" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">ALUSrc</text>
+  <text x="235" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">MemToReg</text>
+  <text x="310" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">RegWrite</text>
+  <text x="385" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">MemRead</text>
+  <text x="460" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">MemWrite</text>
+  <text x="535" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">Branch</text>
+  <text x="600" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">Jump</text>
+  <text x="660" y="255" font-family="Arial" font-size="10" font-weight="bold" fill="#333">ALUOp</text>
+  
+  <line x1="40" y1="265" x2="710" y2="265" stroke="#BDBDBD" stroke-width="1"/>
+  
+  <!-- R-Type -->
+  <text x="50" y="285" font-family="monospace" font-size="10" fill="#2E7D32">R-Type</text>
+  <text x="125" y="285" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="185" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="255" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="330" y="285" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="405" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="285" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="665" y="285" font-family="monospace" font-size="10" fill="#333">10</text>
+  
+  <!-- LW -->
+  <text x="50" y="310" font-family="monospace" font-size="10" fill="#1565C0">LW</text>
+  <text x="125" y="310" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="185" y="310" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="255" y="310" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="330" y="310" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="405" y="310" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="480" y="310" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="310" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="310" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="665" y="310" font-family="monospace" font-size="10" fill="#333">00</text>
+  
+  <!-- SW -->
+  <text x="50" y="335" font-family="monospace" font-size="10" fill="#C62828">SW</text>
+  <text x="125" y="335" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="185" y="335" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="255" y="335" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="330" y="335" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="405" y="335" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="335" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="550" y="335" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="335" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="665" y="335" font-family="monospace" font-size="10" fill="#333">00</text>
+  
+  <!-- BEQ -->
+  <text x="50" y="360" font-family="monospace" font-size="10" fill="#7B1FA2">BEQ</text>
+  <text x="125" y="360" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="185" y="360" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="255" y="360" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="330" y="360" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="405" y="360" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="360" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="360" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="610" y="360" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="665" y="360" font-family="monospace" font-size="10" fill="#333">01</text>
+  
+  <!-- ADDI -->
+  <text x="50" y="385" font-family="monospace" font-size="10" fill="#E65100">ADDI</text>
+  <text x="125" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="185" y="385" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="255" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="330" y="385" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="405" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="385" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="665" y="385" font-family="monospace" font-size="10" fill="#333">00</text>
+  
+  <!-- J -->
+  <text x="50" y="410" font-family="monospace" font-size="10" fill="#6A1B9A">J</text>
+  <text x="125" y="410" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="185" y="410" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="255" y="410" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="330" y="410" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="405" y="410" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="410" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="410" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="410" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="665" y="410" font-family="monospace" font-size="10" fill="#333">XX</text>
+  
+  <!-- JAL -->
+  <text x="50" y="435" font-family="monospace" font-size="10" fill="#6A1B9A">JAL</text>
+  <text x="125" y="435" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="185" y="435" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="255" y="435" font-family="monospace" font-size="10" fill="#333">X</text>
+  <text x="330" y="435" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="405" y="435" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="480" y="435" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="550" y="435" font-family="monospace" font-size="10" fill="#333">0</text>
+  <text x="610" y="435" font-family="monospace" font-size="10" fill="#333">1</text>
+  <text x="665" y="435" font-family="monospace" font-size="10" fill="#333">XX</text>
+  
+  <text x="375" y="470" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">X = Don't Care (无关项)</text>
+  
+  <!-- 功能说明 -->
+  <rect x="30" y="500" width="690" height="130" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="375" y="525" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#2E7D32">功能说明</text>
+  <text x="50" y="555" font-family="Arial" font-size="11" fill="#333">• 根据指令的 Opcode 和 Funct 字段生成控制信号</text>
+  <text x="50" y="578" font-family="Arial" font-size="11" fill="#333">• 纯组合逻辑，无需时钟</text>
+  <text x="50" y="601" font-family="Arial" font-size="11" fill="#333">• 控制数据通路中各个 MUX 的选择、寄存器/存储器的读写使能</text>
+  <text x="50" y="624" font-family="Arial" font-size="11" fill="#333">• ALUOp 传递给 ALU Control 进一步译码</text>
+</svg>

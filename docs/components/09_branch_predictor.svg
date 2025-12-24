@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 600" width="750" height="600">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="750" height="600" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="375" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#FFA000">Branch Predictor 分支预测器</text>
+  <text x="375" y="55" text-anchor="middle" font-family="Arial" font-size="14" fill="#666">2-bit Saturating Counter (两位饱和计数器)</text>
+  
+  <!-- 器件图 -->
+  <rect x="250" y="80" width="200" height="100" rx="8" fill="#FFF9C4" stroke="#FFA000" stroke-width="3"/>
+  <text x="350" y="115" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#F57F17">Branch</text>
+  <text x="350" y="140" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#F57F17">Predictor</text>
+  <text x="350" y="165" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">BHT: 64 entries</text>
+  
+  <!-- 输入信号 -->
+  <rect x="50" y="90" width="100" height="30" rx="4" fill="#FFF3E0" stroke="#FFA000" stroke-width="2"/>
+  <text x="100" y="110" text-anchor="middle" font-family="Arial" font-size="10" fill="#F57F17">PC [31:0]</text>
+  <path d="M150 105 L250 115" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="50" y="130" width="100" height="30" rx="4" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="100" y="150" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">Update_EN</text>
+  <path d="M150 145 L250 145" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="50" y="170" width="100" height="30" rx="4" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="100" y="190" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">Actual_Taken</text>
+  
+  <!-- 输出信号 -->
+  <rect x="560" y="100" width="100" height="30" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="610" y="120" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">Pred_Taken</text>
+  <path d="M450 115 L560 115" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="560" y="140" width="100" height="30" rx="4" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="610" y="160" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">Pred_Target</text>
+  <path d="M450 155 L560 155" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 状态机图 -->
+  <rect x="50" y="220" width="650" height="200" rx="5" fill="#fff" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="375" y="245" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#333">两位饱和计数器状态机</text>
+  
+  <!-- 状态圆圈 -->
+  <!-- SNT (00) -->
+  <circle cx="130" cy="330" r="35" fill="#FFCDD2" stroke="#D32F2F" stroke-width="2"/>
+  <text x="130" y="325" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#C62828">SNT</text>
+  <text x="130" y="345" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">00</text>
+  
+  <!-- WNT (01) -->
+  <circle cx="280" cy="330" r="35" fill="#FFECB3" stroke="#FFA000" stroke-width="2"/>
+  <text x="280" y="325" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#F57F17">WNT</text>
+  <text x="280" y="345" text-anchor="middle" font-family="Arial" font-size="10" fill="#F57F17">01</text>
+  
+  <!-- WT (10) -->
+  <circle cx="430" cy="330" r="35" fill="#C8E6C9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="430" y="325" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#2E7D32">WT</text>
+  <text x="430" y="345" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">10</text>
+  
+  <!-- ST (11) -->
+  <circle cx="580" cy="330" r="35" fill="#BBDEFB" stroke="#1976D2" stroke-width="2"/>
+  <text x="580" y="325" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold" fill="#1565C0">ST</text>
+  <text x="580" y="345" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">11</text>
+  
+  <!-- 状态转换箭头 -->
+  <!-- SNT -> WNT (Taken) -->
+  <path d="M165 330 L245 330" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="205" y="320" text-anchor="middle" font-family="Arial" font-size="9" fill="#4CAF50">T</text>
+  
+  <!-- WNT -> SNT (Not Taken) -->
+  <path d="M245 350 L165 350" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="205" y="365" text-anchor="middle" font-family="Arial" font-size="9" fill="#D32F2F">NT</text>
+  
+  <!-- WNT -> WT (Taken) -->
+  <path d="M315 330 L395 330" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="355" y="320" text-anchor="middle" font-family="Arial" font-size="9" fill="#4CAF50">T</text>
+  
+  <!-- WT -> WNT (Not Taken) -->
+  <path d="M395 350 L315 350" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="355" y="365" text-anchor="middle" font-family="Arial" font-size="9" fill="#D32F2F">NT</text>
+  
+  <!-- WT -> ST (Taken) -->
+  <path d="M465 330 L545 330" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="505" y="320" text-anchor="middle" font-family="Arial" font-size="9" fill="#4CAF50">T</text>
+  
+  <!-- ST -> WT (Not Taken) -->
+  <path d="M545 350 L465 350" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="505" y="365" text-anchor="middle" font-family="Arial" font-size="9" fill="#D32F2F">NT</text>
+  
+  <!-- 自环 SNT -->
+  <path d="M105 300 C80 270 80 390 105 360" stroke="#D32F2F" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="65" y="330" text-anchor="middle" font-family="Arial" font-size="9" fill="#D32F2F">NT</text>
+  
+  <!-- 自环 ST -->
+  <path d="M605 300 C630 270 630 390 605 360" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="645" y="330" text-anchor="middle" font-family="Arial" font-size="9" fill="#4CAF50">T</text>
+  
+  <!-- 预测结果标注 -->
+  <text x="130" y="390" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">预测: 不跳转</text>
+  <text x="280" y="390" text-anchor="middle" font-family="Arial" font-size="10" fill="#F57F17">预测: 不跳转</text>
+  <text x="430" y="390" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">预测: 跳转</text>
+  <text x="580" y="390" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">预测: 跳转</text>
+  
+  <!-- 功能说明 -->
+  <rect x="50" y="440" width="300" height="140" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="200" y="465" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2E7D32">功能说明</text>
+  <text x="70" y="490" font-family="Arial" font-size="11" fill="#333">• 预测分支指令是否跳转</text>
+  <text x="70" y="510" font-family="Arial" font-size="11" fill="#333">• 减少分支导致的流水线停顿</text>
+  <text x="70" y="530" font-family="Arial" font-size="11" fill="#333">• 使用 PC 低位索引 BHT</text>
+  <text x="70" y="550" font-family="Arial" font-size="11" fill="#333">• 预测错误时冲刷流水线</text>
+  <text x="70" y="570" font-family="Arial" font-size="10" fill="#666">BHT 大小: 64 entries × 2 bits</text>
+  
+  <!-- 状态说明 -->
+  <rect x="380" y="440" width="320" height="140" rx="5" fill="#FFF3E0" stroke="#F57C00" stroke-width="1"/>
+  <text x="540" y="465" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#E65100">状态说明</text>
+  <text x="400" y="490" font-family="Arial" font-size="11" fill="#C62828">SNT (00): Strongly Not Taken</text>
+  <text x="400" y="510" font-family="Arial" font-size="11" fill="#F57F17">WNT (01): Weakly Not Taken</text>
+  <text x="400" y="530" font-family="Arial" font-size="11" fill="#2E7D32">WT  (10): Weakly Taken</text>
+  <text x="400" y="550" font-family="Arial" font-size="11" fill="#1565C0">ST  (11): Strongly Taken</text>
+  <text x="400" y="575" font-family="Arial" font-size="10" fill="#666">T = Taken, NT = Not Taken</text>
+</svg>

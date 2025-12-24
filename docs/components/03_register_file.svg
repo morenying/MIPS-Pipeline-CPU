@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 550" width="700" height="550">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="700" height="550" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="350" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#388E3C">Register File 寄存器堆</text>
+  
+  <!-- 器件图 -->
+  <rect x="230" y="60" width="180" height="200" rx="8" fill="#C8E6C9" stroke="#388E3C" stroke-width="3"/>
+  <text x="320" y="95" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#2E7D32">Register File</text>
+  <text x="320" y="120" text-anchor="middle" font-family="Arial" font-size="12" fill="#388E3C">32 × 32-bit</text>
+  <text x="320" y="140" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">$0-$31</text>
+  
+  <!-- 读端口1 -->
+  <text x="240" y="170" font-family="Arial" font-size="10" fill="#2E7D32">Read1</text>
+  <rect x="50" y="155" width="80" height="30" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="90" y="175" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">rs [4:0]</text>
+  <path d="M130 170 L230 170" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 读端口2 -->
+  <text x="240" y="205" font-family="Arial" font-size="10" fill="#2E7D32">Read2</text>
+  <rect x="50" y="190" width="80" height="30" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="90" y="210" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">rt [4:0]</text>
+  <path d="M130 205 L230 205" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 写端口 -->
+  <text x="240" y="240" font-family="Arial" font-size="10" fill="#2E7D32">Write</text>
+  <rect x="50" y="225" width="80" height="30" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="90" y="245" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">rd [4:0]</text>
+  <path d="M130 240 L230 240" stroke="#F44336" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 写数据 -->
+  <rect x="50" y="260" width="80" height="30" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="90" y="280" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">WData[31:0]</text>
+  <path d="M130 275 L200 275 L200 250 L230 250" stroke="#F44336" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 写使能 -->
+  <rect x="280" y="265" width="80" height="25" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="320" y="282" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">RegWrite</text>
+  
+  <!-- 读数据输出1 -->
+  <rect x="510" y="155" width="100" height="30" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="560" y="175" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">RData1[31:0]</text>
+  <path d="M410 170 L510 170" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 读数据输出2 -->
+  <rect x="510" y="190" width="100" height="30" rx="4" fill="#E8F5E9" stroke="#388E3C" stroke-width="2"/>
+  <text x="560" y="210" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">RData2[31:0]</text>
+  <path d="M410 205 L510 205" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 时钟 -->
+  <path d="M320 290 L320 260" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="320" y="305" text-anchor="middle" font-family="Arial" font-size="10" fill="#333">CLK ↑</text>
+  
+  <!-- 寄存器列表 -->
+  <rect x="50" y="330" width="280" height="200" rx="5" fill="#fff" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="190" y="355" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#333">MIPS 寄存器</text>
+  
+  <text x="70" y="380" font-family="Arial" font-size="10" fill="#333">$0 (zero): 常量 0</text>
+  <text x="70" y="398" font-family="Arial" font-size="10" fill="#333">$1 (at): 汇编器临时</text>
+  <text x="70" y="416" font-family="Arial" font-size="10" fill="#333">$2-$3 (v0-v1): 返回值</text>
+  <text x="70" y="434" font-family="Arial" font-size="10" fill="#333">$4-$7 (a0-a3): 参数</text>
+  <text x="70" y="452" font-family="Arial" font-size="10" fill="#333">$8-$15 (t0-t7): 临时</text>
+  <text x="70" y="470" font-family="Arial" font-size="10" fill="#333">$16-$23 (s0-s7): 保存</text>
+  <text x="70" y="488" font-family="Arial" font-size="10" fill="#333">$24-$25 (t8-t9): 临时</text>
+  <text x="70" y="506" font-family="Arial" font-size="10" fill="#333">$31 (ra): 返回地址</text>
+  
+  <!-- 功能说明 -->
+  <rect x="360" y="330" width="300" height="200" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="510" y="355" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2E7D32">功能说明</text>
+  <text x="380" y="380" font-family="Arial" font-size="11" fill="#333">• 32个32位通用寄存器</text>
+  <text x="380" y="400" font-family="Arial" font-size="11" fill="#333">• 2个读端口 (组合逻辑)</text>
+  <text x="380" y="420" font-family="Arial" font-size="11" fill="#333">• 1个写端口 (时钟上升沿)</text>
+  <text x="380" y="440" font-family="Arial" font-size="11" fill="#333">• $0 恒为 0，写入无效</text>
+  <text x="380" y="460" font-family="Arial" font-size="11" fill="#333">• 支持同时读写同一寄存器</text>
+  <text x="380" y="485" font-family="Arial" font-size="10" fill="#666">读操作: 组合逻辑，立即输出</text>
+  <text x="380" y="505" font-family="Arial" font-size="10" fill="#666">写操作: 时序逻辑，下周期生效</text>
+</svg>

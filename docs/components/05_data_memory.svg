@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" width="700" height="500">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <rect width="700" height="500" fill="#FAFAFA"/>
+  
+  <!-- 标题 -->
+  <text x="350" y="30" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#C2185B">Data Memory 数据存储器</text>
+  
+  <!-- 器件图 -->
+  <rect x="230" y="70" width="180" height="180" rx="8" fill="#F8BBD9" stroke="#C2185B" stroke-width="3"/>
+  <text x="320" y="120" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#AD1457">Data</text>
+  <text x="320" y="145" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#AD1457">Memory</text>
+  <text x="320" y="175" text-anchor="middle" font-family="Arial" font-size="11" fill="#C2185B">1024 × 32-bit</text>
+  <text x="320" y="195" text-anchor="middle" font-family="Arial" font-size="10" fill="#666">RAM (读写)</text>
+  
+  <!-- 地址输入 -->
+  <rect x="50" y="90" width="90" height="35" rx="4" fill="#FCE4EC" stroke="#C2185B" stroke-width="2"/>
+  <text x="95" y="113" text-anchor="middle" font-family="Arial" font-size="11" fill="#AD1457">Address</text>
+  <path d="M140 107 L230 107" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="185" y="100" font-family="Arial" font-size="10" fill="#666">[31:0]</text>
+  
+  <!-- 写数据输入 -->
+  <rect x="50" y="140" width="90" height="35" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="95" y="163" text-anchor="middle" font-family="Arial" font-size="11" fill="#C62828">Write Data</text>
+  <path d="M140 157 L230 157" stroke="#F44336" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="185" y="150" font-family="Arial" font-size="10" fill="#666">[31:0]</text>
+  
+  <!-- 控制信号 -->
+  <rect x="280" y="260" width="80" height="30" rx="4" fill="#FFCDD2" stroke="#F44336" stroke-width="2"/>
+  <text x="320" y="280" text-anchor="middle" font-family="Arial" font-size="10" fill="#C62828">MemWrite</text>
+  <path d="M320 260 L320 250" stroke="#F44336" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <rect x="370" y="260" width="70" height="30" rx="4" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="405" y="280" text-anchor="middle" font-family="Arial" font-size="10" fill="#2E7D32">MemRead</text>
+  <path d="M390 260 L370 250" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 时钟 -->
+  <rect x="200" y="260" width="60" height="30" rx="4" fill="#E3F2FD" stroke="#1976D2" stroke-width="2"/>
+  <text x="230" y="280" text-anchor="middle" font-family="Arial" font-size="10" fill="#1565C0">CLK ↑</text>
+  <path d="M230 260 L260 250" stroke="#1976D2" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  
+  <!-- 读数据输出 -->
+  <rect x="510" y="130" width="100" height="35" rx="4" fill="#E8F5E9" stroke="#4CAF50" stroke-width="2"/>
+  <text x="560" y="153" text-anchor="middle" font-family="Arial" font-size="11" fill="#2E7D32">Read Data</text>
+  <path d="M410 147 L510 147" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="460" y="140" font-family="Arial" font-size="10" fill="#666">[31:0]</text>
+  
+  <!-- LW/SW 指令说明 -->
+  <rect x="50" y="320" width="280" height="160" rx="5" fill="#fff" stroke="#BDBDBD" stroke-width="1"/>
+  <text x="190" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#333">相关指令</text>
+  
+  <text x="70" y="375" font-family="Arial" font-size="12" font-weight="bold" fill="#2E7D32">LW (Load Word) 读取:</text>
+  <text x="70" y="395" font-family="monospace" font-size="10" fill="#333">lw $rt, offset($rs)</text>
+  <text x="70" y="415" font-family="Arial" font-size="10" fill="#666">$rt = Memory[$rs + offset]</text>
+  
+  <text x="70" y="445" font-family="Arial" font-size="12" font-weight="bold" fill="#C62828">SW (Store Word) 写入:</text>
+  <text x="70" y="465" font-family="monospace" font-size="10" fill="#333">sw $rt, offset($rs)</text>
+  <text x="70" y="485" font-family="Arial" font-size="10" fill="#666">Memory[$rs + offset] = $rt</text>
+  
+  <!-- 功能说明 -->
+  <rect x="360" y="320" width="300" height="160" rx="5" fill="#E8F5E9" stroke="#4CAF50" stroke-width="1"/>
+  <text x="510" y="345" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#2E7D32">功能说明</text>
+  <text x="380" y="375" font-family="Arial" font-size="11" fill="#333">• 存储程序运行时的数据</text>
+  <text x="380" y="398" font-family="Arial" font-size="11" fill="#333">• 支持读写操作 (RAM)</text>
+  <text x="380" y="421" font-family="Arial" font-size="11" fill="#333">• 读操作: 组合逻辑</text>
+  <text x="380" y="444" font-family="Arial" font-size="11" fill="#333">• 写操作: 时钟上升沿</text>
+  <text x="380" y="467" font-family="Arial" font-size="11" fill="#333">• 地址按字对齐 (4字节)</text>
+  <text x="380" y="490" font-family="Arial" font-size="10" fill="#666">容量: 1024 × 4 = 4KB</text>
+</svg>
