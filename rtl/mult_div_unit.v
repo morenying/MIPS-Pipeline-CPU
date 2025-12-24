@@ -39,16 +39,27 @@ module mult_div_unit (
     //--------------------------------------------------------------------------
     // 除法运算结果
     //--------------------------------------------------------------------------
-    wire signed [31:0] div_signed_quotient;
-    wire signed [31:0] div_signed_remainder;
+    wire signed [31:0] signed_a;
+    wire signed [31:0] signed_b;
+    reg signed [31:0] div_signed_quotient;
+    reg signed [31:0] div_signed_remainder;
     wire        [31:0] div_unsigned_quotient;
     wire        [31:0] div_unsigned_remainder;
     
+    assign signed_a = operand_a;
+    assign signed_b = operand_b;
+    
     // 有符号除法（需要检查除数是否为0）
-    assign div_signed_quotient  = (operand_b != 32'd0) ? 
-                                  ($signed(operand_a) / $signed(operand_b)) : 32'd0;
-    assign div_signed_remainder = (operand_b != 32'd0) ? 
-                                  ($signed(operand_a) % $signed(operand_b)) : 32'd0;
+    always @(*) begin
+        if (operand_b != 32'd0) begin
+            div_signed_quotient  = signed_a / signed_b;
+            div_signed_remainder = signed_a % signed_b;
+        end
+        else begin
+            div_signed_quotient  = 32'sd0;
+            div_signed_remainder = 32'sd0;
+        end
+    end
     
     // 无符号除法
     assign div_unsigned_quotient  = (operand_b != 32'd0) ? 

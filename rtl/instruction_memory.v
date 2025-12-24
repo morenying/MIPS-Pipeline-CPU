@@ -37,9 +37,9 @@ module instruction_memory #(
     // 初始化（用于仿真和测试）
     // 实际使用时通过初始化文件加载程序
     //--------------------------------------------------------------------------
+    integer i;
     initial begin
         // 默认填充NOP指令
-        integer i;
         for (i = 0; i < MEM_SIZE; i = i + 1) begin
             mem[i] = `NOP_INST;
         end

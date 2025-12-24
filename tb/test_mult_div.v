@@ -35,6 +35,11 @@ module test_mult_div;
     integer i;
     integer seed;
     
+    // 临时变量
+    reg [31:0] rand_a, rand_b;
+    reg [63:0] expected_mult;
+    reg [31:0] expected_q, expected_r;
+    
     //--------------------------------------------------------------------------
     // DUT实例化
     //--------------------------------------------------------------------------
@@ -78,14 +83,17 @@ module test_mult_div;
         input [31:0] a, b;
         input [2:0]  operation;
         begin
-            @(posedge clk);
+            // 设置操作数和操作类型
+            @(negedge clk);
             operand_a = a;
             operand_b = b;
             op = operation;
             start = 1'b1;
+            
+            // 等待时钟上升沿，操作被采样，HI/LO在此周期更新
             @(posedge clk);
+            #1;
             start = 1'b0;
-            @(posedge clk);  // 等待完成
         end
     endtask
     
@@ -148,13 +156,11 @@ module test_mult_div;
         
         // 随机测试
         for (i = 0; i < 50; i = i + 1) begin
-            reg [31:0] a, b;
-            reg [63:0] expected;
-            a = $random(seed) & 32'h0000FFFF;  // 限制范围避免溢出
-            b = $random(seed) & 32'h0000FFFF;
-            expected = a * b;
-            execute_op(a, b, `MULDIV_MULTU);
-            read_hilo(expected[63:32], expected[31:0]);
+            rand_a = $random(seed) & 32'h0000FFFF;  // 限制范围避免溢出
+            rand_b = $random(seed) & 32'h0000FFFF;
+            expected_mult = rand_a * rand_b;
+            execute_op(rand_a, rand_b, `MULDIV_MULTU);
+            read_hilo(expected_mult[63:32], expected_mult[31:0]);
         end
         
         //----------------------------------------------------------------------
@@ -191,13 +197,11 @@ module test_mult_div;
         
         // 随机测试
         for (i = 0; i < 50; i = i + 1) begin
-            reg [31:0] a, b;
-            reg [31:0] expected_q, expected_r;
-            a = $random(seed);
-            b = ($random(seed) & 32'h0000FFFF) + 1;  // 确保非零
-            expected_q = a / b;
-            expected_r = a % b;
-            execute_op(a, b, `MULDIV_DIVU);
+            rand_a = $random(seed);
+            rand_b = ($random(seed) & 32'h0000FFFF) + 1;  // 确保非零
+            expected_q = rand_a / rand_b;
+            expected_r = rand_a % rand_b;
+            execute_op(rand_a, rand_b, `MULDIV_DIVU);
             read_hilo(expected_r, expected_q);
         end
         
@@ -208,15 +212,15 @@ module test_mult_div;
         
         // 正数 / 正数
         execute_op(32'd100, 32'd10, `MULDIV_DIV);
-        read_hilo(32'd0, 32'd10);
+        read_hilo(32'd0, 32'd10);  // 100 / 10 = 10, 100 % 10 = 0
         
-        // 负数 / 正数
-        execute_op(32'hFFFFFFF6, 32'd5, `MULDIV_DIV);  // -10 / 5 = -2
-        read_hilo(32'd0, 32'hFFFFFFFE);  // remainder = 0, quotient = -2
+        // 负数 / 正数: -10 / 5 = -2, remainder = 0
+        execute_op(-32'sd10, 32'd5, `MULDIV_DIV);
+        read_hilo(32'd0, -32'sd2);
         
-        // 正数 / 负数
-        execute_op(32'd10, 32'hFFFFFFFB, `MULDIV_DIV);  // 10 / -5 = -2
-        read_hilo(32'd0, 32'hFFFFFFFE);
+        // 正数 / 负数: 10 / -5 = -2, remainder = 0
+        execute_op(32'd10, -32'sd5, `MULDIV_DIV);
+        read_hilo(32'd0, -32'sd2);
         
         //----------------------------------------------------------------------
         // 测试5: 除零处理
