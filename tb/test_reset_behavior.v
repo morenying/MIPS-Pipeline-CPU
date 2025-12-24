@@ -55,13 +55,40 @@ module test_reset_behavior;
     //--------------------------------------------------------------------------
     // 测试任务
     //--------------------------------------------------------------------------
+    // 应用复位（不等待时钟，在复位期间检查）
     task apply_reset;
         input integer cycles;
         begin
             rst_n = 1'b0;
             repeat(cycles) @(posedge clk);
+        end
+    endtask
+    
+    // 释放复位
+    task release_reset;
+        begin
             rst_n = 1'b1;
             @(posedge clk);
+        end
+    endtask
+    
+    // 清空指令存储器
+    task clear_imem;
+        integer idx;
+        begin
+            for (idx = 0; idx < 64; idx = idx + 1) begin
+                u_dut.u_if_stage.u_imem.mem[idx] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 清空寄存器文件
+    task clear_regs;
+        integer idx;
+        begin
+            for (idx = 0; idx < 32; idx = idx + 1) begin
+                u_dut.u_id_stage.u_regfile.registers[idx] = 32'h00000000;
+            end
         end
     endtask
     
@@ -84,68 +111,70 @@ module test_reset_behavior;
         end
     endfunction
     
-    // Property 10.2: 流水线寄存器清零
-    function check_pipeline_regs_reset;
+    // Property 10.2: 流水线寄存器清零 (使用task+output代替无参数function)
+    reg pipeline_regs_ok;
+    task check_pipeline_regs_reset;
         begin
-            check_pipeline_regs_reset = 1;
+            pipeline_regs_ok = 1;
             
             // 检查IF/ID寄存器
             if (u_dut.u_if_id_reg.instruction_out != 32'h0) begin
                 $display("ERROR: IF/ID instruction not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             
             // 检查ID/EX寄存器控制信号
             if (u_dut.u_id_ex_reg.reg_write_out != 1'b0) begin
                 $display("ERROR: ID/EX reg_write not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             if (u_dut.u_id_ex_reg.mem_write_out != 1'b0) begin
                 $display("ERROR: ID/EX mem_write not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             if (u_dut.u_id_ex_reg.mem_read_out != 1'b0) begin
                 $display("ERROR: ID/EX mem_read not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             
             // 检查EX/MEM寄存器控制信号
             if (u_dut.u_ex_mem_reg.reg_write_out != 1'b0) begin
                 $display("ERROR: EX/MEM reg_write not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             if (u_dut.u_ex_mem_reg.mem_write_out != 1'b0) begin
                 $display("ERROR: EX/MEM mem_write not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
             
             // 检查MEM/WB寄存器控制信号
             if (u_dut.u_mem_wb_reg.reg_write_out != 1'b0) begin
                 $display("ERROR: MEM/WB reg_write not cleared");
-                check_pipeline_regs_reset = 0;
+                pipeline_regs_ok = 0;
             end
         end
-    endfunction
+    endtask
     
-    // Property 10.3: 控制信号设为安全状态
-    function check_control_signals_safe;
+    // Property 10.3: 控制信号设为安全状态 (使用task+output代替无参数function)
+    reg control_signals_ok;
+    task check_control_signals_safe;
         begin
-            check_control_signals_safe = 1;
+            control_signals_ok = 1;
             
             // 安全状态意味着没有写操作
             // 检查没有寄存器写入
             if (u_dut.mem_wb_reg_write != 1'b0) begin
                 $display("ERROR: Register write should be disabled after reset");
-                check_control_signals_safe = 0;
+                control_signals_ok = 0;
             end
             
             // 检查没有存储器写入
             if (u_dut.ex_mem_mem_write != 1'b0) begin
                 $display("ERROR: Memory write should be disabled after reset");
-                check_control_signals_safe = 0;
+                control_signals_ok = 0;
             end
         end
-    endfunction
+    endtask
 
     //--------------------------------------------------------------------------
     // 主测试流程
@@ -172,18 +201,22 @@ module test_reset_behavior;
             rst_n = 1'b1;
             wait_cycles(5 + i);
             
-            // 应用复位
-            apply_reset(3);
+            // 应用复位，等待一个时钟周期让复位完全生效
+            rst_n = 1'b0;
+            @(posedge clk);  // 等待时钟上升沿，复位在此时生效
+            #1;  // 小延迟确保信号稳定
             
-            // 检查PC值
+            // 检查PC值（在复位期间）
             if (check_pc_reset(debug_pc)) begin
-                $display("PASS: Reset %d - PC = 0x%h", i, debug_pc);
+                $display("PASS: Reset %d - PC = 0x%h (during reset)", i, debug_pc);
                 test_pass = test_pass + 1;
             end
             else begin
                 $display("FAIL: Reset %d - PC = 0x%h (expected 0x00000000)", i, debug_pc);
                 test_fail = test_fail + 1;
             end
+            
+            repeat(2) @(posedge clk);
         end
         
         //======================================================================
@@ -192,7 +225,7 @@ module test_reset_behavior;
         //======================================================================
         $display("\n--- Property 10.2: Pipeline Registers Clear ---");
         
-        // 加载一些指令并运行
+        // 先释放复位，加载指令并运行
         rst_n = 1'b1;
         @(posedge clk);
         
@@ -204,11 +237,14 @@ module test_reset_behavior;
         // 运行几个周期让流水线填充
         wait_cycles(10);
         
-        // 应用复位
-        apply_reset(3);
+        // 应用复位，等待时钟上升沿
+        rst_n = 1'b0;
+        @(posedge clk);
+        #1;
         
-        // 检查流水线寄存器
-        if (check_pipeline_regs_reset()) begin
+        // 检查流水线寄存器（在复位期间）
+        check_pipeline_regs_reset();
+        if (pipeline_regs_ok) begin
             $display("PASS: Pipeline registers cleared after reset");
             test_pass = test_pass + 1;
         end
@@ -217,6 +253,8 @@ module test_reset_behavior;
             test_fail = test_fail + 1;
         end
         
+        repeat(2) @(posedge clk);
+        
         //======================================================================
         // Property 10.3: 控制信号安全状态测试
         // *For any* 复位信号断言，CPU应当将所有控制信号设置为安全状态
@@ -224,13 +262,17 @@ module test_reset_behavior;
         $display("\n--- Property 10.3: Control Signals Safe State ---");
         
         // 运行一段时间
+        rst_n = 1'b1;
         wait_cycles(10);
         
-        // 应用复位
-        apply_reset(3);
+        // 应用复位，等待时钟上升沿
+        rst_n = 1'b0;
+        @(posedge clk);
+        #1;
         
-        // 检查控制信号
-        if (check_control_signals_safe()) begin
+        // 检查控制信号（在复位期间）
+        check_control_signals_safe();
+        if (control_signals_ok) begin
             $display("PASS: Control signals in safe state after reset");
             test_pass = test_pass + 1;
         end
@@ -238,6 +280,8 @@ module test_reset_behavior;
             $display("FAIL: Control signals not in safe state");
             test_fail = test_fail + 1;
         end
+        
+        repeat(2) @(posedge clk);
         
         //======================================================================
         // Property 10.4: 异步复位测试
@@ -273,7 +317,10 @@ module test_reset_behavior;
         //======================================================================
         $display("\n--- Property 10.5: Normal Execution After Reset ---");
         
-        apply_reset(3);
+        // 在复位期间加载指令
+        rst_n = 1'b0;
+        clear_imem();
+        clear_regs();
         
         // 加载简单测试程序
         u_dut.u_if_stage.u_imem.mem[0] = 32'h2008000A;  // addi $t0, $zero, 10
@@ -281,6 +328,12 @@ module test_reset_behavior;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;  // nop
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;  // nop
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;  // nop
+        
+        repeat(3) @(posedge clk);
+        
+        // 释放复位
+        rst_n = 1'b1;
+        @(posedge clk);
         
         // 等待指令执行完成
         wait_cycles(10);
@@ -305,21 +358,29 @@ module test_reset_behavior;
         
         for (i = 0; i < 5; i = i + 1) begin
             // 快速连续复位
-            apply_reset(2);
+            rst_n = 1'b0;
+            repeat(2) @(posedge clk);
+            rst_n = 1'b1;
             wait_cycles(3);
         end
         
-        // 最后一次复位后检查状态
-        apply_reset(3);
+        // 最后一次复位后检查状态（在复位期间检查）
+        rst_n = 1'b0;
+        @(posedge clk);
+        #1;
         
-        if (debug_pc == 32'h0000_0000 && check_pipeline_regs_reset()) begin
+        check_pipeline_regs_reset();
+        if (debug_pc == 32'h0000_0000 && pipeline_regs_ok) begin
             $display("PASS: System stable after multiple resets");
             test_pass = test_pass + 1;
         end
         else begin
-            $display("FAIL: System unstable after multiple resets");
+            $display("FAIL: System unstable after multiple resets (PC=0x%h)", debug_pc);
             test_fail = test_fail + 1;
         end
+        
+        repeat(2) @(posedge clk);
+        rst_n = 1'b1;
         
         //----------------------------------------------------------------------
         // 测试结果汇总

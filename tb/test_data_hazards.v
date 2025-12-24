@@ -56,7 +56,46 @@ module test_data_hazards;
             rst_n = 1'b0;
             #(CLK_PERIOD * 5);
             rst_n = 1'b1;
-            #(CLK_PERIOD);
+            @(posedge clk);
+        end
+    endtask
+    
+    // 清空指令存储器
+    task clear_imem;
+        integer idx;
+        begin
+            for (idx = 0; idx < 64; idx = idx + 1) begin
+                u_dut.u_if_stage.u_imem.mem[idx] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 清空寄存器文件
+    task clear_regs;
+        integer idx;
+        begin
+            for (idx = 0; idx < 32; idx = idx + 1) begin
+                u_dut.u_id_stage.u_regfile.registers[idx] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 加载指令并复位CPU（在复位期间加载指令）
+    task load_and_reset;
+        begin
+            rst_n = 1'b0;
+            clear_imem();
+            clear_regs();
+            #(CLK_PERIOD * 2);
+        end
+    endtask
+    
+    // 释放复位
+    task release_reset;
+        begin
+            #(CLK_PERIOD * 2);
+            rst_n = 1'b1;
+            @(posedge clk);
         end
     endtask
     
@@ -99,7 +138,7 @@ module test_data_hazards;
         // 测试1: EX-to-EX前推 (RAW依赖，相邻指令)
         //----------------------------------------------------------------------
         $display("\n--- Test 1: EX-to-EX Forwarding ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 5     # $t0 = 5
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // add $t1, $t0, $t0      # $t1 = $t0 + $t0 = 10 (需要前推)
@@ -108,6 +147,7 @@ module test_data_hazards;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        release_reset();
         
         wait_cycles(10);
         check_register(8, 32'd5);   // $t0 = 5
@@ -117,7 +157,7 @@ module test_data_hazards;
         // 测试2: MEM-to-EX前推 (RAW依赖，间隔1条指令)
         //----------------------------------------------------------------------
         $display("\n--- Test 2: MEM-to-EX Forwarding ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 7     # $t0 = 7
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080007;
         // addi $t1, $zero, 3     # $t1 = 3 (无关指令)
@@ -126,6 +166,7 @@ module test_data_hazards;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h01095020;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        release_reset();
         
         wait_cycles(12);
         check_register(10, 32'd10);  // $t2 = 10
@@ -134,7 +175,7 @@ module test_data_hazards;
         // 测试3: 连续RAW依赖链
         //----------------------------------------------------------------------
         $display("\n--- Test 3: Consecutive RAW Dependencies ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 1     # $t0 = 1
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080001;
         // add $t1, $t0, $t0      # $t1 = 2
@@ -145,6 +186,7 @@ module test_data_hazards;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h014A5820;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        release_reset();
         
         wait_cycles(14);
         check_register(8, 32'd1);   // $t0 = 1
@@ -156,7 +198,7 @@ module test_data_hazards;
         // 测试4: Load-Use冒险 (需要停顿)
         //----------------------------------------------------------------------
         $display("\n--- Test 4: Load-Use Hazard ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 100
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080064;
         // sw $t0, 0($zero)       # Mem[0] = 100
@@ -168,6 +210,7 @@ module test_data_hazards;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
         wait_cycles(16);
         check_register(9, 32'd100);   // $t1 = 100
@@ -177,7 +220,7 @@ module test_data_hazards;
         // 测试5: Load后间隔一条指令使用 (无需停顿)
         //----------------------------------------------------------------------
         $display("\n--- Test 5: Load with One Instruction Gap ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 50
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080032;
         // sw $t0, 4($zero)       # Mem[4] = 50
@@ -190,6 +233,7 @@ module test_data_hazards;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h012A5820;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
         wait_cycles(16);
         check_register(11, 32'd60);  // $t3 = 60

@@ -64,9 +64,15 @@ module test_end_to_end;
     task reset_cpu;
         begin
             rst_n = 1'b0;
-            #(CLK_PERIOD * 5);
+            #(CLK_PERIOD * 2);
+        end
+    endtask
+    
+    task release_reset;
+        begin
+            #(CLK_PERIOD * 2);
             rst_n = 1'b1;
-            #(CLK_PERIOD);
+            @(posedge clk);
         end
     endtask
     
@@ -82,6 +88,24 @@ module test_end_to_end;
             for (i = 0; i < 64; i = i + 1) begin
                 u_dut.u_if_stage.u_imem.mem[i] = 32'h00000000;
             end
+        end
+    endtask
+    
+    task clear_regs;
+        begin
+            for (i = 0; i < 32; i = i + 1) begin
+                u_dut.u_id_stage.u_regfile.registers[i] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 在复位期间加载指令并清空状态
+    task load_and_reset;
+        begin
+            rst_n = 1'b0;
+            clear_imem();
+            clear_regs();
+            #(CLK_PERIOD * 2);
         end
     endtask
     
@@ -167,8 +191,7 @@ module test_end_to_end;
         // ADD指令测试
         //----------------------------------------------------------------------
         $display("\n--- ADD Instruction ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 100
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd100);
@@ -180,6 +203,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         
+        release_reset();
         wait_cycles(12);
         check_register(10, 32'd150, "ADD");
         
@@ -187,8 +211,7 @@ module test_end_to_end;
         // SUB指令测试
         //----------------------------------------------------------------------
         $display("\n--- SUB Instruction ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 200
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd200);
@@ -199,6 +222,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         
+        release_reset();
         wait_cycles(12);
         check_register(10, 32'd125, "SUB");
         
@@ -206,8 +230,7 @@ module test_end_to_end;
         // AND/OR/XOR指令测试
         //----------------------------------------------------------------------
         $display("\n--- Logic Instructions ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 0xFF
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'h00FF);
@@ -222,6 +245,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
         
+        release_reset();
         wait_cycles(14);
         check_register(10, 32'h00F0, "AND");
         check_register(11, 32'h00FF, "OR");
@@ -231,8 +255,7 @@ module test_end_to_end;
         // SLT指令测试
         //----------------------------------------------------------------------
         $display("\n--- SLT Instruction ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 10
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd10);
@@ -245,6 +268,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         
+        release_reset();
         wait_cycles(14);
         check_register(10, 32'd1, "SLT (less)");
         check_register(11, 32'd0, "SLT (greater)");
@@ -254,8 +278,7 @@ module test_end_to_end;
         //======================================================================
         $display("\n=== Property 12.2: Shift Instructions ===");
         
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 0x80
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'h0080);
@@ -266,6 +289,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         
+        release_reset();
         wait_cycles(12);
         check_register(9, 32'h0800, "SLL");
         check_register(10, 32'h0020, "SRL");
@@ -279,8 +303,7 @@ module test_end_to_end;
         // ADDI/ADDIU测试
         //----------------------------------------------------------------------
         $display("\n--- ADDI/ADDIU Instructions ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 1000
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd1000);
@@ -289,6 +312,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         
+        release_reset();
         wait_cycles(10);
         check_register(8, 32'd1000, "ADDI positive");
         check_register(9, 32'd500, "ADDI negative");
@@ -297,8 +321,7 @@ module test_end_to_end;
         // ANDI/ORI/XORI测试
         //----------------------------------------------------------------------
         $display("\n--- ANDI/ORI/XORI Instructions ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 0xFFFF
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDIU, 5'd0, 5'd8, 16'hFFFF);
@@ -309,6 +332,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         
+        release_reset();
         wait_cycles(12);
         check_register(9, 32'h00FF, "ANDI");
         check_register(10, 32'h0000ABCD, "ORI");
@@ -317,14 +341,14 @@ module test_end_to_end;
         // LUI测试
         //----------------------------------------------------------------------
         $display("\n--- LUI Instruction ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // lui $t0, 0x1234
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_LUI, 5'd0, 5'd8, 16'h1234);
         u_dut.u_if_stage.u_imem.mem[1] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         
+        release_reset();
         wait_cycles(10);
         check_register(8, 32'h12340000, "LUI");
         
@@ -333,8 +357,7 @@ module test_end_to_end;
         //======================================================================
         $display("\n=== Property 12.4: Memory Access (LW/SW) ===");
         
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 0x5678
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDIU, 5'd0, 5'd8, 16'h5678);
@@ -346,6 +369,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         
+        release_reset();
         wait_cycles(14);
         check_register(9, 32'h00005678, "LW after SW");
         
@@ -358,23 +382,25 @@ module test_end_to_end;
         // BEQ taken测试
         //----------------------------------------------------------------------
         $display("\n--- BEQ Taken ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 5
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd5);
         // addi $t1, $zero, 5
         u_dut.u_if_stage.u_imem.mem[1] = encode_itype(`OP_ADDI, 5'd0, 5'd9, 16'd5);
+        // nop (avoid branch data hazard)
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         // beq $t0, $t1, +2 (skip next 2 instructions)
-        u_dut.u_if_stage.u_imem.mem[2] = encode_itype(`OP_BEQ, 5'd8, 5'd9, 16'd2);
+        u_dut.u_if_stage.u_imem.mem[3] = encode_itype(`OP_BEQ, 5'd8, 5'd9, 16'd2);
         // addi $s0, $zero, 1 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[3] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
+        u_dut.u_if_stage.u_imem.mem[4] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
         // addi $s1, $zero, 2 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[4] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
+        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
         // addi $s2, $zero, 3 (should execute)
-        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
+        release_reset();
         wait_cycles(16);
         check_register(16, 32'd0, "BEQ skip $s0");
         check_register(17, 32'd0, "BEQ skip $s1");
@@ -384,23 +410,25 @@ module test_end_to_end;
         // BNE taken测试
         //----------------------------------------------------------------------
         $display("\n--- BNE Taken ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 5
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd5);
         // addi $t1, $zero, 10
         u_dut.u_if_stage.u_imem.mem[1] = encode_itype(`OP_ADDI, 5'd0, 5'd9, 16'd10);
+        // nop (avoid branch data hazard)
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         // bne $t0, $t1, +2
-        u_dut.u_if_stage.u_imem.mem[2] = encode_itype(`OP_BNE, 5'd8, 5'd9, 16'd2);
+        u_dut.u_if_stage.u_imem.mem[3] = encode_itype(`OP_BNE, 5'd8, 5'd9, 16'd2);
         // addi $s0, $zero, 1 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[3] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
+        u_dut.u_if_stage.u_imem.mem[4] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
         // addi $s1, $zero, 2 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[4] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
+        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
         // addi $s2, $zero, 3 (should execute)
-        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
         
+        release_reset();
         wait_cycles(16);
         check_register(16, 32'd0, "BNE skip $s0");
         check_register(18, 32'd3, "BNE target $s2");
@@ -414,8 +442,7 @@ module test_end_to_end;
         // J指令测试
         //----------------------------------------------------------------------
         $display("\n--- J Instruction ---");
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 1
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd1);
@@ -431,6 +458,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd19, 16'd4);
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
         
+        release_reset();
         wait_cycles(16);
         check_register(16, 32'd0, "J skip $s0");
         check_register(17, 32'd0, "J skip $s1");
@@ -442,8 +470,7 @@ module test_end_to_end;
         //======================================================================
         $display("\n=== Property 12.7: Data Forwarding ===");
         
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // 连续依赖链测试
         // addi $t0, $zero, 1
@@ -457,6 +484,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         
+        release_reset();
         wait_cycles(14);
         check_register(8, 32'd1, "Forwarding chain $t0");
         check_register(9, 32'd2, "Forwarding chain $t1");
@@ -468,8 +496,7 @@ module test_end_to_end;
         //======================================================================
         $display("\n=== Property 12.8: Load-Use Hazard ===");
         
-        reset_cpu();
-        clear_imem();
+        load_and_reset();
         
         // addi $t0, $zero, 100
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd100);
@@ -483,6 +510,7 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
         
+        release_reset();
         wait_cycles(16);
         check_register(9, 32'd100, "Load-Use $t1");
         check_register(10, 32'd200, "Load-Use $t2");
