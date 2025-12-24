@@ -56,7 +56,46 @@ module test_basic_instructions;
             rst_n = 1'b0;
             #(CLK_PERIOD * 5);
             rst_n = 1'b1;
-            #(CLK_PERIOD);
+            @(posedge clk);  // 等待一个时钟边沿同步
+        end
+    endtask
+    
+    // 清空指令存储器
+    task clear_imem;
+        integer idx;
+        begin
+            for (idx = 0; idx < 64; idx = idx + 1) begin
+                u_dut.u_if_stage.u_imem.mem[idx] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 清空寄存器文件
+    task clear_regs;
+        integer idx;
+        begin
+            for (idx = 0; idx < 32; idx = idx + 1) begin
+                u_dut.u_id_stage.u_regfile.registers[idx] = 32'h00000000;
+            end
+        end
+    endtask
+    
+    // 加载指令并复位CPU（在复位期间加载指令）
+    task load_and_reset;
+        begin
+            rst_n = 1'b0;
+            clear_imem();
+            clear_regs();
+            #(CLK_PERIOD * 2);
+        end
+    endtask
+    
+    // 释放复位
+    task release_reset;
+        begin
+            #(CLK_PERIOD * 2);
+            rst_n = 1'b1;
+            @(posedge clk);
         end
     endtask
     
@@ -95,12 +134,11 @@ module test_basic_instructions;
         $display("MIPS CPU Basic Instructions Test");
         $display("========================================");
         
-        reset_cpu();
-        
         //----------------------------------------------------------------------
         // 测试1: ADDI指令
         //----------------------------------------------------------------------
         $display("\n--- Test 1: ADDI ---");
+        load_and_reset();
         // addi $t0, $zero, 100
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080064;
         // addi $t1, $t0, 50
@@ -109,6 +147,7 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        release_reset();
         
         wait_cycles(10);
         check_register(8, 32'd100);  // $t0 = 100
@@ -118,19 +157,22 @@ module test_basic_instructions;
         // 测试2: ADD/SUB指令
         //----------------------------------------------------------------------
         $display("\n--- Test 2: ADD/SUB ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 30
         u_dut.u_if_stage.u_imem.mem[0] = 32'h2008001E;
         // addi $t1, $zero, 20
         u_dut.u_if_stage.u_imem.mem[1] = 32'h20090014;
-        // add $t2, $t0, $t1
+        // add $t2, $t0, $t1 (需要前推)
         u_dut.u_if_stage.u_imem.mem[2] = 32'h01095020;
         // sub $t3, $t0, $t1
         u_dut.u_if_stage.u_imem.mem[3] = 32'h01095822;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        release_reset();
         
-        wait_cycles(12);
+        wait_cycles(16);
         check_register(10, 32'd50);  // $t2 = 50
         check_register(11, 32'd10);  // $t3 = 10
         
@@ -138,12 +180,12 @@ module test_basic_instructions;
         // 测试3: AND/OR/XOR/NOR指令
         //----------------------------------------------------------------------
         $display("\n--- Test 3: AND/OR/XOR/NOR ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 0x0F0F
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080F0F;
         // addi $t1, $zero, 0x00FF
         u_dut.u_if_stage.u_imem.mem[1] = 32'h200900FF;
-        // and $t2, $t0, $t1
+        // and $t2, $t0, $t1 (需要前推)
         u_dut.u_if_stage.u_imem.mem[2] = 32'h01095024;
         // or $t3, $t0, $t1
         u_dut.u_if_stage.u_imem.mem[3] = 32'h01095825;
@@ -151,8 +193,11 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h01096026;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[8] = 32'h00000000;
+        release_reset();
         
-        wait_cycles(14);
+        wait_cycles(18);
         check_register(10, 32'h000F);   // $t2 = 0x0F0F & 0x00FF = 0x000F
         check_register(11, 32'h0FFF);   // $t3 = 0x0F0F | 0x00FF = 0x0FFF
         check_register(12, 32'h0FF0);   // $t4 = 0x0F0F ^ 0x00FF = 0x0FF0
@@ -161,7 +206,7 @@ module test_basic_instructions;
         // 测试4: SLT/SLTU指令
         //----------------------------------------------------------------------
         $display("\n--- Test 4: SLT/SLTU ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 10
         u_dut.u_if_stage.u_imem.mem[0] = 32'h2008000A;
         // addi $t1, $zero, 20
@@ -172,6 +217,7 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h0128582A;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        release_reset();
         
         wait_cycles(12);
         check_register(10, 32'd1);  // $t2 = 1
@@ -181,7 +227,7 @@ module test_basic_instructions;
         // 测试5: SLL/SRL/SRA指令
         //----------------------------------------------------------------------
         $display("\n--- Test 5: SLL/SRL/SRA ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 8
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080008;
         // sll $t1, $t0, 2  (8 << 2 = 32)
@@ -190,6 +236,7 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00085042;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        release_reset();
         
         wait_cycles(12);
         check_register(9, 32'd32);  // $t1 = 32
@@ -199,11 +246,12 @@ module test_basic_instructions;
         // 测试6: LUI指令
         //----------------------------------------------------------------------
         $display("\n--- Test 6: LUI ---");
-        reset_cpu();
+        load_and_reset();
         // lui $t0, 0x1234
         u_dut.u_if_stage.u_imem.mem[0] = 32'h3C081234;
         u_dut.u_if_stage.u_imem.mem[1] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
+        release_reset();
         
         wait_cycles(8);
         check_register(8, 32'h12340000);  // $t0 = 0x12340000
@@ -212,7 +260,7 @@ module test_basic_instructions;
         // 测试7: LW/SW指令
         //----------------------------------------------------------------------
         $display("\n--- Test 7: LW/SW ---");
-        reset_cpu();
+        load_and_reset();
         // addi $t0, $zero, 0x5678
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20085678;
         // sw $t0, 0($zero)
@@ -222,6 +270,7 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        release_reset();
         
         wait_cycles(12);
         check_register(9, 32'h5678);  // $t1 = 0x5678
@@ -230,7 +279,7 @@ module test_basic_instructions;
         // 测试8: ORI/ANDI/XORI指令
         //----------------------------------------------------------------------
         $display("\n--- Test 8: ORI/ANDI/XORI ---");
-        reset_cpu();
+        load_and_reset();
         // ori $t0, $zero, 0xFF00
         u_dut.u_if_stage.u_imem.mem[0] = 32'h3408FF00;
         // andi $t1, $t0, 0xF0F0
@@ -239,6 +288,7 @@ module test_basic_instructions;
         u_dut.u_if_stage.u_imem.mem[2] = 32'h390A0F0F;
         u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
         u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        release_reset();
         
         wait_cycles(12);
         check_register(8, 32'h0000FF00);  // $t0 = 0xFF00

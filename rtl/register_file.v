@@ -49,12 +49,16 @@ module register_file (
     end
     
     //--------------------------------------------------------------------------
-    // 读操作 - 组合逻辑读取
+    // 读操作 - 组合逻辑读取（带写后读旁路）
     //--------------------------------------------------------------------------
-    // 读端口1：$0寄存器始终返回0
-    assign read_data1 = (read_addr1 == 5'd0) ? 32'd0 : registers[read_addr1];
+    // 读端口1：$0寄存器始终返回0，支持写后读旁路
+    assign read_data1 = (read_addr1 == 5'd0) ? 32'd0 :
+                        (write_en && (write_addr == read_addr1)) ? write_data :
+                        registers[read_addr1];
     
-    // 读端口2：$0寄存器始终返回0
-    assign read_data2 = (read_addr2 == 5'd0) ? 32'd0 : registers[read_addr2];
+    // 读端口2：$0寄存器始终返回0，支持写后读旁路
+    assign read_data2 = (read_addr2 == 5'd0) ? 32'd0 :
+                        (write_en && (write_addr == read_addr2)) ? write_data :
+                        registers[read_addr2];
 
 endmodule
