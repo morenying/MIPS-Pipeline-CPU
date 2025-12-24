@@ -211,35 +211,39 @@ module test_branch_predictor;
         // WNT -> WT -> ST -> ST (连续taken)
         $display("Testing: WNT -> WT -> ST (consecutive taken)");
         
+        // 初始状态是 WNT，预测不跳转
+        check_prediction(32'h00000100, 1'b0);  // WNT预测不跳转
+        
         update_branch(32'h00000100, 1'b1);  // WNT -> WT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b1);  // WT预测跳转
         
         update_branch(32'h00000100, 1'b1);  // WT -> ST
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b1);  // ST预测跳转
         
         update_branch(32'h00000100, 1'b1);  // ST -> ST (饱和)
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b1);  // ST预测跳转
         
         // ST -> WT -> WNT -> SNT (连续not taken)
         $display("Testing: ST -> WT -> WNT -> SNT (consecutive not taken)");
         
         update_branch(32'h00000100, 1'b0);  // ST -> WT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b1);  // WT预测跳转
         
         update_branch(32'h00000100, 1'b0);  // WT -> WNT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b0);  // WNT预测不跳转
         
         update_branch(32'h00000100, 1'b0);  // WNT -> SNT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b0);  // SNT预测不跳转
         
         update_branch(32'h00000100, 1'b0);  // SNT -> SNT (饱和)
         @(posedge clk);
+        #1;
         check_prediction(32'h00000100, 1'b0);  // SNT预测不跳转
         
         //======================================================================
@@ -251,15 +255,17 @@ module test_branch_predictor;
         reset_predictor();
         
         // 从WNT开始，连续not taken应该强化到SNT
+        check_prediction(32'h00000200, 1'b0);  // 初始WNT预测不跳转
+        
         update_branch(32'h00000200, 1'b0);  // WNT -> SNT
-        @(posedge clk);
+        #1;
         
         // 验证状态为SNT
         check_prediction(32'h00000200, 1'b0);
         
         // 再次not taken，应保持SNT
         update_branch(32'h00000200, 1'b0);  // SNT -> SNT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000200, 1'b0);
         
         $display("Reinforcement test completed");
@@ -272,14 +278,17 @@ module test_branch_predictor;
         
         reset_predictor();
         
+        // 初始WNT预测不跳转
+        check_prediction(32'h00000300, 1'b0);
+        
         // 从WNT开始，taken应该转到WT
         update_branch(32'h00000300, 1'b1);  // WNT -> WT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000300, 1'b1);  // WT预测跳转
         
         // 从WT，not taken应该转到WNT
         update_branch(32'h00000300, 1'b0);  // WT -> WNT
-        @(posedge clk);
+        #1;
         check_prediction(32'h00000300, 1'b0);  // WNT预测不跳转
         
         $display("Misprediction transition test completed");
@@ -318,13 +327,14 @@ module test_branch_predictor;
             
             pred_valid = 1'b0;
             
+            // 先更新期望状态
+            expected_state[j] = next_state(expected_state[j], actual_taken);
+            
             // 执行更新
             update_en = 1'b1;
             @(posedge clk);
             update_en = 1'b0;
-            
-            // 更新期望状态
-            expected_state[j] = next_state(expected_state[j], actual_taken);
+            #1;
         end
         
         //======================================================================
@@ -337,11 +347,11 @@ module test_branch_predictor;
         
         // 更新条目0
         update_branch(32'h00000000, 1'b1);  // 条目0: WNT -> WT
-        @(posedge clk);
+        #1;
         
         // 更新条目1
         update_branch(32'h00000004, 1'b0);  // 条目1: WNT -> SNT
-        @(posedge clk);
+        #1;
         
         // 验证条目0仍然是WT
         check_prediction(32'h00000000, 1'b1);
