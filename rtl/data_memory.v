@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA (使用Block RAM)
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module data_memory #(
     parameter MEM_SIZE = `DMEM_SIZE,           // 存储器大小（字数）
@@ -49,10 +49,10 @@ module data_memory #(
     //--------------------------------------------------------------------------
     // 初始化（用于仿真）
     //--------------------------------------------------------------------------
+    integer j;
     initial begin
-        integer i;
-        for (i = 0; i < MEM_SIZE; i = i + 1) begin
-            mem[i] = 32'd0;
+        for (j = 0; j < MEM_SIZE; j = j + 1) begin
+            mem[j] = 32'd0;
         end
     end
 

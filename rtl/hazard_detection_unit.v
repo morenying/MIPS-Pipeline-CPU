@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module hazard_detection_unit (
     // IF/ID阶段信息

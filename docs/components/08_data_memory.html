@@ -3,305 +3,380 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Memory - MIPS CPU</title>
+    <title>Data Memory - MIPS CPU Components</title>
+    <link rel="stylesheet" href="styles/global.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #fff;
+        .page-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
         }
-        .container { max-width: 1000px; margin: 0 auto; }
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2em;
-            background: linear-gradient(90deg, #74b9ff, #0984e3);
+        
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-fast);
+        }
+        
+        .nav-back:hover { color: var(--accent-blue); }
+        
+        .nav-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .nav-title h1 {
+            font-size: var(--font-size-xl);
+            background: var(--gradient-blue);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .main-layout {
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 30px;
+        
+        .diagram-section {
+            position: sticky;
+            top: var(--space-xl);
         }
-        /* Memory Diagram */
-        .mem-diagram {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        
+        .mem-visual {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
         }
-        .mem-box {
-            background: linear-gradient(145deg, #0984e3, #74b9ff);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(9,132,227,0.4);
+        
+        .mem-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            margin: var(--space-lg) 0;
         }
-        .mem-title {
-            text-align: center;
-            font-size: 1.4em;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-        .mem-ports {
-            display: flex;
-            justify-content: space-between;
-        }
-        .port-col {
+        
+        .mem-body {
+            position: absolute;
+            width: 200px;
+            height: 240px;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            background: var(--gradient-blue);
+            border-radius: var(--radius-lg);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg), 0 0 60px rgba(116, 185, 255, 0.3);
+            transition: all var(--transition-normal);
         }
+        
+        .mem-body:hover {
+            box-shadow: var(--shadow-lg), 0 0 80px rgba(116, 185, 255, 0.5);
+            transform: translateX(-50%) scale(1.02);
+        }
+        
+        .mem-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .mem-sublabel {
+            font-size: var(--font-size-sm);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .port-group {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .port-group.left { left: 0; top: 40px; }
+        .port-group.right { right: 0; top: 100px; }
+        
         .port-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.8em;
-            padding: 6px 10px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 6px;
+            gap: var(--space-xs);
+            font-size: var(--font-size-xs);
+            padding: var(--space-xs) var(--space-sm);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
         }
+        
         .port-dot {
             width: 8px;
             height: 8px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
         }
-        .dot-in { background: #fdcb6e; }
-        .dot-out { background: #00b894; }
-        .dot-ctrl { background: #e17055; }
-        /* Memory Specs */
+        
+        .port-dot.input { background: var(--accent-yellow); }
+        .port-dot.output { background: var(--accent-green); }
+        .port-dot.control { background: var(--accent-orange); }
+        
         .mem-specs {
-            margin-top: 20px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
         }
+        
         .spec-row {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
+        
         .spec-row:last-child { border-bottom: none; }
-        .spec-label { color: #b2bec3; }
-        .spec-value { color: #fdcb6e; font-family: 'Courier New', monospace; }
-        /* Memory Simulator */
-        .mem-simulator {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        .spec-label { color: var(--text-secondary); font-size: var(--font-size-sm); }
+        .spec-value { color: var(--accent-yellow); font-family: var(--font-mono); font-size: var(--font-size-sm); }
+        
+        .simulator-section {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
         }
-        .mem-simulator h2 {
-            color: #74b9ff;
-            margin-bottom: 20px;
+        
+        .section-title {
+            color: var(--accent-blue);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-lg);
         }
+        
         .sim-controls {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
         }
+        
         .sim-row {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin: 10px 0;
+            gap: var(--space-md);
+            margin: var(--space-md) 0;
         }
+        
         .sim-row label {
-            width: 100px;
-            color: #dfe6e9;
-            font-size: 0.9em;
+            width: 90px;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
         }
+        
         .sim-row input {
             flex: 1;
-            padding: 10px;
-            border: 2px solid #636e72;
-            border-radius: 8px;
-            background: #1e272e;
-            color: #fff;
-            font-family: 'Courier New', monospace;
+            padding: var(--space-md);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
         }
+        
         .sim-row input:focus {
-            border-color: #74b9ff;
             outline: none;
+            border-color: var(--accent-blue);
         }
+        
         .sim-btns {
             display: flex;
-            gap: 10px;
-            margin-top: 15px;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
         }
+        
         .sim-btn {
             flex: 1;
-            padding: 12px;
+            padding: var(--space-md);
             border: none;
-            border-radius: 8px;
-            font-weight: bold;
+            border-radius: var(--radius-md);
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all var(--transition-normal);
         }
+        
         .btn-read {
-            background: linear-gradient(145deg, #00b894, #55efc4);
-            color: #fff;
+            background: var(--gradient-green);
+            color: var(--text-primary);
         }
+        
         .btn-write {
-            background: linear-gradient(145deg, #e17055, #d63031);
-            color: #fff;
+            background: var(--gradient-orange);
+            color: var(--text-primary);
         }
+        
         .sim-btn:hover { transform: scale(1.02); }
-        /* Memory View */
-        .mem-view {
-            background: #1e272e;
-            border-radius: 10px;
-            padding: 15px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        .mem-view h3 {
-            color: #74b9ff;
-            margin-bottom: 15px;
-            font-size: 0.95em;
-        }
-        .mem-table {
-            width: 100%;
-            font-family: 'Courier New', monospace;
-            font-size: 0.85em;
-        }
-        .mem-row {
-            display: grid;
-            grid-template-columns: 100px 1fr;
-            padding: 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            transition: all 0.3s;
-        }
-        .mem-row:hover { background: rgba(116,185,255,0.1); }
-        .mem-row.highlight {
-            background: rgba(0,184,148,0.2);
-            animation: flash 0.5s;
-        }
-        @keyframes flash {
-            0%, 100% { background: rgba(0,184,148,0.2); }
-            50% { background: rgba(0,184,148,0.5); }
-        }
-        .mem-addr { color: #636e72; }
-        .mem-data { color: #fdcb6e; }
-        /* Result Display */
+        
         .result-display {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
             text-align: center;
         }
-        .result-display .label { color: #b2bec3; font-size: 0.9em; }
-        .result-display .value {
-            font-family: 'Courier New', monospace;
-            font-size: 1.5em;
-            color: #00b894;
-            margin-top: 5px;
+        
+        .result-display .label {
+            color: var(--text-muted);
+            font-size: var(--font-size-sm);
         }
-        /* Info Section */
+        
+        .result-display .value {
+            font-family: var(--font-mono);
+            font-size: var(--font-size-2xl);
+            color: var(--accent-green);
+            margin-top: var(--space-xs);
+        }
+        
+        .mem-view {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        
+        .mem-view h3 {
+            color: var(--accent-blue);
+            font-size: var(--font-size-md);
+            margin-bottom: var(--space-md);
+        }
+        
+        .mem-table {
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: var(--font-size-sm);
+        }
+        
+        .mem-row {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            padding: var(--space-sm) var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all var(--transition-fast);
+        }
+        
+        .mem-row:hover { background: rgba(116, 185, 255, 0.1); }
+        
+        .mem-row.highlight {
+            background: rgba(0, 184, 148, 0.2);
+            animation: flash 0.5s;
+        }
+        
+        @keyframes flash {
+            0%, 100% { background: rgba(0, 184, 148, 0.2); }
+            50% { background: rgba(0, 184, 148, 0.5); }
+        }
+        
+        .mem-addr { color: var(--text-muted); }
+        .mem-data { color: var(--accent-yellow); }
+        
         .info-section {
             grid-column: 1 / -1;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
-            margin-top: 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-top: var(--space-xl);
         }
-        .info-section h2 {
-            color: #74b9ff;
-            margin-bottom: 15px;
-        }
+        
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
         }
+        
         .info-card {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
-            border-left: 4px solid #74b9ff;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            border-left: 4px solid var(--accent-blue);
         }
+        
         .info-card h3 {
-            color: #fdcb6e;
-            margin-bottom: 10px;
-            font-size: 0.95em;
+            color: var(--accent-yellow);
+            font-size: var(--font-size-md);
+            margin-bottom: var(--space-md);
         }
-        .info-card p, .info-card ul {
-            color: #dfe6e9;
-            font-size: 0.85em;
-            line-height: 1.6;
+        
+        .info-card ul {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            padding-left: var(--space-lg);
+            line-height: 1.8;
         }
-        .info-card ul { padding-left: 20px; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
+        
+        @media (max-width: 1024px) {
+            .page-layout { grid-template-columns: 1fr; }
+            .diagram-section { position: static; }
+            .info-grid { grid-template-columns: 1fr; }
         }
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        th { color: #74b9ff; }
-        td { color: #dfe6e9; }
-        td:first-child { font-family: 'Courier New', monospace; color: #fdcb6e; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💾 Data Memory (数据存储器)</h1>
-        
-        <div class="main-layout">
-            <div class="mem-diagram">
-                <div class="mem-box">
-                    <div class="mem-title">Data Memory</div>
-                    <div class="mem-ports">
-                        <div class="port-col">
-                            <div class="port-item"><div class="port-dot dot-ctrl"></div>clk</div>
-                            <div class="port-item"><div class="port-dot dot-ctrl"></div>MemWrite</div>
-                            <div class="port-item"><div class="port-dot dot-ctrl"></div>MemRead</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>Address [31:0]</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>WriteData [31:0]</div>
-                        </div>
-                        <div class="port-col">
-                            <div class="port-item">ReadData [31:0]<div class="port-dot dot-out"></div></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="mem-specs">
-                    <div class="spec-row">
-                        <span class="spec-label">存储器大小</span>
-                        <span class="spec-value">4 KB (1024 Words)</span>
-                    </div>
-                    <div class="spec-row">
-                        <span class="spec-label">数据宽度</span>
-                        <span class="spec-value">32 bits</span>
-                    </div>
-                    <div class="spec-row">
-                        <span class="spec-label">地址范围</span>
-                        <span class="spec-value">0x000 - 0xFFC</span>
-                    </div>
-                    <div class="spec-row">
-                        <span class="spec-label">对齐要求</span>
-                        <span class="spec-value">4字节对齐</span>
-                    </div>
-                    <div class="spec-row">
-                        <span class="spec-label">读操作</span>
-                        <span class="spec-value">组合逻辑</span>
-                    </div>
-                    <div class="spec-row">
-                        <span class="spec-label">写操作</span>
-                        <span class="spec-value">时钟同步</span>
-                    </div>
-                </div>
+        <nav class="nav-bar">
+            <a href="index.html" class="nav-back">← 返回组件列表</a>
+            <div class="nav-title">
+                <span style="font-size: 1.5rem;">💾</span>
+                <h1>Data Memory</h1>
             </div>
+            <div></div>
+        </nav>
+        
+        <div class="page-layout">
+            <aside class="diagram-section">
+                <div class="mem-visual">
+                    <h3 style="color: var(--text-secondary); text-align: center;">模块结构</h3>
+                    
+                    <div class="mem-container">
+                        <div class="port-group left">
+                            <div class="port-item"><span class="port-dot control"></span><span>clk</span></div>
+                            <div class="port-item"><span class="port-dot control"></span><span>MemWrite</span></div>
+                            <div class="port-item"><span class="port-dot control"></span><span>MemRead</span></div>
+                            <div class="port-item"><span class="port-dot input"></span><span>Address [31:0]</span></div>
+                            <div class="port-item"><span class="port-dot input"></span><span>WriteData [31:0]</span></div>
+                        </div>
+                        
+                        <div class="mem-body">
+                            <span class="mem-label">Data</span>
+                            <span class="mem-sublabel">Memory</span>
+                        </div>
+                        
+                        <div class="port-group right">
+                            <div class="port-item"><span>ReadData [31:0]</span><span class="port-dot output"></span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mem-specs">
+                        <div class="spec-row"><span class="spec-label">存储器大小</span><span class="spec-value">4 KB (1024 Words)</span></div>
+                        <div class="spec-row"><span class="spec-label">数据宽度</span><span class="spec-value">32 bits</span></div>
+                        <div class="spec-row"><span class="spec-label">地址范围</span><span class="spec-value">0x000 - 0xFFC</span></div>
+                        <div class="spec-row"><span class="spec-label">对齐要求</span><span class="spec-value">4字节对齐</span></div>
+                        <div class="spec-row"><span class="spec-label">读操作</span><span class="spec-value">组合逻辑</span></div>
+                        <div class="spec-row"><span class="spec-label">写操作</span><span class="spec-value">时钟同步</span></div>
+                    </div>
+                </div>
+            </aside>
             
-            <div class="mem-simulator">
-                <h2>🔧 存储器模拟器</h2>
+            <main class="simulator-section">
+                <h2 class="section-title">🔧 存储器模拟器</h2>
                 
                 <div class="sim-controls">
                     <div class="sim-row">
@@ -325,25 +400,25 @@
                 
                 <div class="mem-view">
                     <h3>📋 存储器内容</h3>
-                    <div class="mem-table" id="mem-table">
-                        <!-- Generated by JS -->
-                    </div>
+                    <div class="mem-table" id="mem-table"></div>
                 </div>
-            </div>
+            </main>
             
-            <div class="info-section">
-                <h2>📊 端口定义</h2>
-                <table>
-                    <tr><th>端口名</th><th>方向</th><th>位宽</th><th>描述</th></tr>
-                    <tr><td>clk</td><td>Input</td><td>1</td><td>时钟信号</td></tr>
-                    <tr><td>mem_write</td><td>Input</td><td>1</td><td>写使能（SW指令）</td></tr>
-                    <tr><td>mem_read</td><td>Input</td><td>1</td><td>读使能（LW指令）</td></tr>
-                    <tr><td>addr</td><td>Input</td><td>32</td><td>访问地址（字节地址）</td></tr>
-                    <tr><td>write_data</td><td>Input</td><td>32</td><td>写入数据</td></tr>
-                    <tr><td>read_data</td><td>Output</td><td>32</td><td>读出数据</td></tr>
+            <section class="info-section">
+                <h2 class="section-title">📊 端口定义</h2>
+                <table class="table">
+                    <thead><tr><th>端口名</th><th>方向</th><th>位宽</th><th>描述</th></tr></thead>
+                    <tbody>
+                        <tr><td>clk</td><td>Input</td><td>1</td><td>时钟信号</td></tr>
+                        <tr><td>mem_write</td><td>Input</td><td>1</td><td>写使能（SW指令）</td></tr>
+                        <tr><td>mem_read</td><td>Input</td><td>1</td><td>读使能（LW指令）</td></tr>
+                        <tr><td>addr</td><td>Input</td><td>32</td><td>访问地址（字节地址）</td></tr>
+                        <tr><td>write_data</td><td>Input</td><td>32</td><td>写入数据</td></tr>
+                        <tr><td>read_data</td><td>Output</td><td>32</td><td>读出数据</td></tr>
+                    </tbody>
                 </table>
                 
-                <div class="info-grid" style="margin-top: 25px;">
+                <div class="info-grid">
                     <div class="info-card">
                         <h3>读操作 (LW)</h3>
                         <ul>
@@ -363,14 +438,12 @@
                         </ul>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
     
     <script>
-        // Initialize memory (1024 words)
         const memory = new Array(64).fill(0);
-        // Pre-fill some values
         memory[0] = 0x12345678;
         memory[1] = 0xABCDEF00;
         memory[2] = 0xDEADBEEF;
@@ -378,12 +451,12 @@
         
         function renderMemory() {
             const table = document.getElementById('mem-table');
-            table.innerHTML = memory.map((val, i) => `
-                <div class="mem-row" id="mem-row-${i}">
-                    <span class="mem-addr">0x${(i * 4).toString(16).toUpperCase().padStart(8, '0')}</span>
-                    <span class="mem-data">0x${val.toString(16).toUpperCase().padStart(8, '0')}</span>
-                </div>
-            `).join('');
+            table.innerHTML = memory.map((val, i) => 
+                '<div class="mem-row" id="mem-row-' + i + '">' +
+                '<span class="mem-addr">0x' + (i * 4).toString(16).toUpperCase().padStart(8, '0') + '</span>' +
+                '<span class="mem-data">0x' + val.toString(16).toUpperCase().padStart(8, '0') + '</span>' +
+                '</div>'
+            ).join('');
         }
         
         function readMem() {
@@ -391,12 +464,10 @@
             const wordAddr = Math.floor(addr / 4) % memory.length;
             const value = memory[wordAddr];
             
-            document.getElementById('read-result').textContent = 
-                '0x' + value.toString(16).toUpperCase().padStart(8, '0');
+            document.getElementById('read-result').textContent = '0x' + value.toString(16).toUpperCase().padStart(8, '0');
             
-            // Highlight row
             document.querySelectorAll('.mem-row').forEach(r => r.classList.remove('highlight'));
-            document.getElementById(`mem-row-${wordAddr}`).classList.add('highlight');
+            document.getElementById('mem-row-' + wordAddr).classList.add('highlight');
         }
         
         function writeMem() {
@@ -407,9 +478,8 @@
             memory[wordAddr] = data >>> 0;
             renderMemory();
             
-            // Highlight row
-            setTimeout(() => {
-                document.getElementById(`mem-row-${wordAddr}`).classList.add('highlight');
+            setTimeout(function() {
+                document.getElementById('mem-row-' + wordAddr).classList.add('highlight');
             }, 50);
         }
         

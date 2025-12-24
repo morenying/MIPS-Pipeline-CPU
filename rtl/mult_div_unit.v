@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module mult_div_unit (
     input  wire        clk,           // 时钟信号

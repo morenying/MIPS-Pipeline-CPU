@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA (使用Block RAM)
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module instruction_memory #(
     parameter MEM_SIZE = `IMEM_SIZE,           // 存储器大小（字数）

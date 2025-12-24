@@ -6,7 +6,7 @@
 
 `timescale 1ns / 1ps
 
-`include "../rtl/include/defines.vh"
+`include "defines.vh"
 
 module test_alu;
 

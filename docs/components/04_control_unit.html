@@ -3,291 +3,515 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control Unit - MIPS CPU</title>
+    <title>Control Unit - MIPS CPU Components</title>
+    <link rel="stylesheet" href="styles/global.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #fff;
+        /* Page Layout */
+        .page-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
         }
-        .container { max-width: 1200px; margin: 0 auto; }
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2em;
-            background: linear-gradient(90deg, #a29bfe, #6c5ce7);
+        
+        /* Navigation */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-fast);
+        }
+        
+        .nav-back:hover { color: var(--accent-purple); }
+        
+        .nav-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .nav-title h1 {
+            font-size: var(--font-size-xl);
+            background: var(--gradient-purple);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .main-layout {
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 30px;
+        
+        /* Control Unit Diagram */
+        .diagram-section {
+            position: sticky;
+            top: var(--space-xl);
         }
-        /* Control Unit Box */
-        .cu-diagram {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        
+        .cu-visual {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
         }
-        .cu-box {
-            background: linear-gradient(145deg, #6c5ce7, #a29bfe);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(108,92,231,0.4);
+        
+        .cu-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            margin: var(--space-lg) 0;
         }
-        .cu-title {
-            text-align: center;
-            font-size: 1.5em;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-        .cu-ports {
-            display: flex;
-            justify-content: space-between;
-        }
-        .port-col {
+        
+        .cu-body {
+            position: absolute;
+            width: 200px;
+            height: 280px;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            background: var(--gradient-purple);
+            border-radius: var(--radius-lg);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg), 0 0 60px rgba(108, 92, 231, 0.3);
+            transition: all var(--transition-normal);
         }
+        
+        .cu-body:hover {
+            box-shadow: var(--shadow-lg), 0 0 80px rgba(108, 92, 231, 0.5);
+            transform: translateX(-50%) scale(1.02);
+        }
+        
+        .cu-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .cu-sublabel {
+            font-size: var(--font-size-sm);
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: var(--space-xs);
+        }
+        
+        /* Port Groups */
+        .port-group {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+        
+        .port-group.left {
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .port-group.right {
+            right: 0;
+            top: 30px;
+        }
+        
         .port-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.8em;
-            padding: 6px 10px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 6px;
+            gap: var(--space-xs);
+            font-size: var(--font-size-xs);
+            padding: var(--space-xs) var(--space-sm);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            white-space: nowrap;
         }
+        
         .port-dot {
             width: 8px;
             height: 8px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
         }
-        .dot-in { background: #74b9ff; }
-        .dot-out { background: #00b894; }
+        
+        .port-dot.input { background: var(--accent-blue); }
+        .port-dot.output { background: var(--accent-green); }
+        
         /* Instruction Selector */
         .inst-selector {
-            margin-top: 25px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
         }
+        
         .inst-selector h3 {
-            color: #fdcb6e;
-            margin-bottom: 10px;
-            font-size: 0.95em;
+            color: var(--accent-yellow);
+            font-size: var(--font-size-md);
+            margin-bottom: var(--space-md);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
         }
+        
         .inst-select {
             width: 100%;
-            padding: 10px;
-            border: 2px solid #6c5ce7;
-            border-radius: 8px;
-            background: #1e272e;
-            color: #fff;
-            font-size: 1em;
+            padding: var(--space-md);
+            border: 2px solid rgba(108, 92, 231, 0.5);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: var(--font-size-md);
             cursor: pointer;
+            transition: all var(--transition-fast);
         }
+        
         .inst-select:focus {
             outline: none;
-            border-color: #a29bfe;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
         }
+        
         /* Signal Display */
         .signal-display {
-            margin-top: 20px;
+            margin-top: var(--space-lg);
+            display: grid;
+            gap: var(--space-sm);
         }
+        
         .signal-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 12px;
-            margin: 5px 0;
-            background: rgba(0,0,0,0.2);
-            border-radius: 6px;
-            font-size: 0.85em;
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
         }
-        .signal-name { color: #dfe6e9; }
+        
+        .signal-name {
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+        
         .signal-value {
-            font-family: 'Courier New', monospace;
-            padding: 3px 10px;
-            border-radius: 4px;
-            font-weight: bold;
+            font-family: var(--font-mono);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: var(--font-size-sm);
         }
-        .signal-1 { background: #00b894; color: #fff; }
-        .signal-0 { background: #636e72; color: #b2bec3; }
-        .signal-multi { background: #fdcb6e; color: #2d3436; }
-        /* Truth Table */
-        .truth-table {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        
+        .signal-1 { background: var(--accent-green); color: var(--text-primary); }
+        .signal-0 { background: rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+        .signal-multi { background: var(--accent-yellow); color: var(--bg-primary); }
+        
+        /* Truth Table Section */
+        .truth-table-section {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+        
+        .section-title {
+            color: var(--accent-purple);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .table-wrapper {
             overflow-x: auto;
+            border-radius: var(--radius-md);
         }
-        .truth-table h2 {
-            color: #6c5ce7;
-            margin-bottom: 20px;
-        }
-        table {
+        
+        .truth-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.85em;
+            font-size: var(--font-size-sm);
         }
-        th, td {
-            padding: 10px 8px;
+        
+        .truth-table th,
+        .truth-table td {
+            padding: var(--space-md) var(--space-sm);
             text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        th {
-            background: rgba(108,92,231,0.3);
-            color: #a29bfe;
-            font-weight: bold;
+        
+        .truth-table th {
+            background: rgba(108, 92, 231, 0.2);
+            color: var(--accent-purple);
+            font-weight: 600;
             position: sticky;
             top: 0;
         }
-        td { color: #dfe6e9; }
-        tr:hover { background: rgba(108,92,231,0.1); }
-        .highlight-row { background: rgba(0,184,148,0.2) !important; }
-        .cell-1 { color: #00b894; font-weight: bold; }
-        .cell-0 { color: #636e72; }
-        .cell-x { color: #fdcb6e; }
+        
+        .truth-table tr:hover {
+            background: rgba(108, 92, 231, 0.1);
+        }
+        
+        .truth-table tr.highlight-row {
+            background: rgba(0, 184, 148, 0.2) !important;
+        }
+        
+        .cell-1 { color: var(--accent-green); font-weight: 600; }
+        .cell-0 { color: var(--text-muted); }
+        .cell-x { color: var(--accent-yellow); }
+        
         /* Instruction Types */
         .inst-types {
-            margin-top: 30px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: var(--space-md);
+            margin-top: var(--space-xl);
         }
+        
         .type-card {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
-            border-left: 4px solid #6c5ce7;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            border-left: 4px solid var(--accent-purple);
+            transition: all var(--transition-normal);
         }
+        
+        .type-card:hover {
+            transform: translateY(-2px);
+            border-left-color: var(--accent-cyan);
+        }
+        
         .type-card h3 {
-            color: #a29bfe;
-            margin-bottom: 10px;
-            font-size: 1em;
+            color: var(--accent-purple);
+            font-size: var(--font-size-md);
+            margin-bottom: var(--space-md);
         }
+        
         .type-card ul {
-            color: #dfe6e9;
-            font-size: 0.85em;
-            padding-left: 20px;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            padding-left: var(--space-lg);
             line-height: 1.8;
+        }
+        
+        /* Info Section */
+        .info-section {
+            margin-top: var(--space-xl);
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+            .diagram-section {
+                position: static;
+            }
+            .inst-types {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎛️ Control Unit (控制单元)</h1>
+        <nav class="nav-bar">
+            <a href="index.html" class="nav-back">← 返回组件列表</a>
+            <div class="nav-title">
+                <span style="font-size: 1.5rem;">🎛️</span>
+                <h1>Control Unit</h1>
+            </div>
+            <div></div>
+        </nav>
         
-        <div class="main-layout">
-            <div class="cu-diagram">
-                <div class="cu-box">
-                    <div class="cu-title">Control Unit</div>
-                    <div class="cu-ports">
-                        <div class="port-col">
-                            <div class="port-item"><div class="port-dot dot-in"></div>opcode[5:0]</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>funct[5:0]</div>
+        <div class="page-layout">
+            <!-- Left: Control Unit Diagram -->
+            <aside class="diagram-section">
+                <div class="cu-visual">
+                    <h3 style="color: var(--text-secondary); margin-bottom: var(--space-md); text-align: center;">模块结构</h3>
+                    
+                    <div class="cu-container">
+                        <div class="port-group left">
+                            <div class="port-item">
+                                <span class="port-dot input"></span>
+                                <span>opcode [5:0]</span>
+                            </div>
+                            <div class="port-item">
+                                <span class="port-dot input"></span>
+                                <span>funct [5:0]</span>
+                            </div>
                         </div>
-                        <div class="port-col">
-                            <div class="port-item">RegWrite<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">MemToReg<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">MemWrite<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">MemRead<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">ALUSrc<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">ALUOp[3:0]<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">RegDst<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">Branch<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">Jump<div class="port-dot dot-out"></div></div>
+                        
+                        <div class="cu-body">
+                            <span class="cu-label">Control</span>
+                            <span class="cu-sublabel">Unit</span>
+                        </div>
+                        
+                        <div class="port-group right">
+                            <div class="port-item">
+                                <span>RegWrite</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>MemToReg</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>MemWrite</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>MemRead</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>ALUSrc</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>ALUOp [3:0]</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>RegDst</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>Branch</span>
+                                <span class="port-dot output"></span>
+                            </div>
+                            <div class="port-item">
+                                <span>Jump</span>
+                                <span class="port-dot output"></span>
+                            </div>
                         </div>
                     </div>
+                    
+                    <div class="inst-selector">
+                        <h3>🔍 选择指令查看控制信号</h3>
+                        <select class="inst-select" id="inst-select" onchange="updateSignals()">
+                            <optgroup label="R-Type 指令">
+                                <option value="add">ADD</option>
+                                <option value="sub">SUB</option>
+                                <option value="and">AND</option>
+                                <option value="or">OR</option>
+                                <option value="slt">SLT</option>
+                                <option value="sll">SLL</option>
+                                <option value="jr">JR</option>
+                            </optgroup>
+                            <optgroup label="I-Type 指令">
+                                <option value="addi">ADDI</option>
+                                <option value="andi">ANDI</option>
+                                <option value="ori">ORI</option>
+                                <option value="lw">LW</option>
+                                <option value="sw">SW</option>
+                                <option value="beq">BEQ</option>
+                                <option value="bne">BNE</option>
+                                <option value="lui">LUI</option>
+                            </optgroup>
+                            <optgroup label="J-Type 指令">
+                                <option value="j">J</option>
+                                <option value="jal">JAL</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="signal-display" id="signal-display"></div>
                 </div>
-                
-                <div class="inst-selector">
-                    <h3>🔍 选择指令查看控制信号</h3>
-                    <select class="inst-select" id="inst-select" onchange="updateSignals()">
-                        <option value="add">ADD (R-Type)</option>
-                        <option value="sub">SUB (R-Type)</option>
-                        <option value="and">AND (R-Type)</option>
-                        <option value="or">OR (R-Type)</option>
-                        <option value="slt">SLT (R-Type)</option>
-                        <option value="sll">SLL (R-Type)</option>
-                        <option value="jr">JR (R-Type)</option>
-                        <option value="addi">ADDI (I-Type)</option>
-                        <option value="andi">ANDI (I-Type)</option>
-                        <option value="ori">ORI (I-Type)</option>
-                        <option value="lw">LW (I-Type)</option>
-                        <option value="sw">SW (I-Type)</option>
-                        <option value="beq">BEQ (I-Type)</option>
-                        <option value="bne">BNE (I-Type)</option>
-                        <option value="lui">LUI (I-Type)</option>
-                        <option value="j">J (J-Type)</option>
-                        <option value="jal">JAL (J-Type)</option>
-                    </select>
-                </div>
-                
-                <div class="signal-display" id="signal-display">
-                    <!-- Generated by JS -->
-                </div>
-            </div>
+            </aside>
             
-            <div class="truth-table">
-                <h2>📊 控制信号真值表</h2>
-                <table id="truth-table">
-                    <thead>
-                        <tr>
-                            <th>指令</th>
-                            <th>RegWrite</th>
-                            <th>MemToReg</th>
-                            <th>MemWrite</th>
-                            <th>MemRead</th>
-                            <th>ALUSrc</th>
-                            <th>RegDst</th>
-                            <th>Branch</th>
-                            <th>Jump</th>
-                            <th>ALUOp</th>
-                        </tr>
-                    </thead>
-                    <tbody id="table-body">
-                        <!-- Generated by JS -->
-                    </tbody>
-                </table>
+            <!-- Right: Truth Table -->
+            <main>
+                <section class="truth-table-section">
+                    <h2 class="section-title">📊 控制信号真值表</h2>
+                    <div class="table-wrapper">
+                        <table class="truth-table" id="truth-table">
+                            <thead>
+                                <tr>
+                                    <th>指令</th>
+                                    <th>RegWrite</th>
+                                    <th>MemToReg</th>
+                                    <th>MemWrite</th>
+                                    <th>MemRead</th>
+                                    <th>ALUSrc</th>
+                                    <th>RegDst</th>
+                                    <th>Branch</th>
+                                    <th>Jump</th>
+                                    <th>ALUOp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="inst-types">
+                        <div class="type-card">
+                            <h3>R-Type 指令</h3>
+                            <ul>
+                                <li>ADD, ADDU, SUB, SUBU</li>
+                                <li>AND, OR, XOR, NOR</li>
+                                <li>SLT, SLTU</li>
+                                <li>SLL, SRL, SRA</li>
+                                <li>JR</li>
+                            </ul>
+                        </div>
+                        <div class="type-card">
+                            <h3>I-Type 指令</h3>
+                            <ul>
+                                <li>ADDI, ADDIU</li>
+                                <li>ANDI, ORI, XORI</li>
+                                <li>SLTI, SLTIU</li>
+                                <li>LW, SW</li>
+                                <li>BEQ, BNE, LUI</li>
+                            </ul>
+                        </div>
+                        <div class="type-card">
+                            <h3>J-Type 指令</h3>
+                            <ul>
+                                <li>J (无条件跳转)</li>
+                                <li>JAL (跳转并链接)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
                 
-                <div class="inst-types">
-                    <div class="type-card">
-                        <h3>R-Type 指令</h3>
-                        <ul>
-                            <li>ADD, ADDU, SUB, SUBU</li>
-                            <li>AND, OR, XOR, NOR</li>
-                            <li>SLT, SLTU</li>
-                            <li>SLL, SRL, SRA</li>
-                            <li>JR</li>
-                        </ul>
-                    </div>
-                    <div class="type-card">
-                        <h3>I-Type 指令</h3>
-                        <ul>
-                            <li>ADDI, ADDIU</li>
-                            <li>ANDI, ORI, XORI</li>
-                            <li>SLTI, SLTIU</li>
-                            <li>LW, SW</li>
-                            <li>BEQ, BNE</li>
-                            <li>LUI</li>
-                        </ul>
-                    </div>
-                    <div class="type-card">
-                        <h3>J-Type 指令</h3>
-                        <ul>
-                            <li>J (无条件跳转)</li>
-                            <li>JAL (跳转并链接)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+                <section class="info-section">
+                    <h2 class="section-title">📋 端口定义</h2>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>端口名</th>
+                                <th>方向</th>
+                                <th>位宽</th>
+                                <th>描述</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>opcode</td><td>Input</td><td>6</td><td>指令操作码</td></tr>
+                            <tr><td>funct</td><td>Input</td><td>6</td><td>功能码 (R-Type)</td></tr>
+                            <tr><td>reg_write</td><td>Output</td><td>1</td><td>寄存器写使能</td></tr>
+                            <tr><td>mem_to_reg</td><td>Output</td><td>1</td><td>存储器到寄存器选择</td></tr>
+                            <tr><td>mem_write</td><td>Output</td><td>1</td><td>存储器写使能</td></tr>
+                            <tr><td>mem_read</td><td>Output</td><td>1</td><td>存储器读使能</td></tr>
+                            <tr><td>alu_src</td><td>Output</td><td>1</td><td>ALU源选择</td></tr>
+                            <tr><td>alu_op</td><td>Output</td><td>4</td><td>ALU操作码</td></tr>
+                            <tr><td>reg_dst</td><td>Output</td><td>1</td><td>目标寄存器选择</td></tr>
+                            <tr><td>branch</td><td>Output</td><td>1</td><td>分支指令标志</td></tr>
+                            <tr><td>jump</td><td>Output</td><td>1</td><td>跳转指令标志</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </main>
         </div>
     </div>
     
@@ -330,7 +554,6 @@
                 </div>`;
             }).join('');
             
-            // Highlight table row
             document.querySelectorAll('#table-body tr').forEach(row => {
                 row.classList.remove('highlight-row');
                 if (row.dataset.inst === inst) row.classList.add('highlight-row');
@@ -342,13 +565,14 @@
         Object.entries(instructions).forEach(([key, data]) => {
             const row = document.createElement('tr');
             row.dataset.inst = key;
-            row.innerHTML = `<td>${data.name}</td>` + signals.map(sig => {
-                const val = data[sig];
-                let cls = 'cell-0';
-                if (val === 1) cls = 'cell-1';
-                else if (typeof val === 'string' && val.includes('x')) cls = 'cell-x';
-                return `<td class="${cls}">${val}</td>`;
-            }).join('');
+            row.innerHTML = `<td style="color: var(--accent-yellow); font-family: var(--font-mono);">${data.name}</td>` + 
+                signals.map(sig => {
+                    const val = data[sig];
+                    let cls = 'cell-0';
+                    if (val === 1) cls = 'cell-1';
+                    else if (typeof val === 'string' && val.includes('x')) cls = 'cell-x';
+                    return `<td class="${cls}">${val}</td>`;
+                }).join('');
             tbody.appendChild(row);
         });
         

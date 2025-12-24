@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPS CPU - Component Viewer</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --accent-cyan: #00cec9;
+            --accent-purple: #6c5ce7;
+            --text-primary: #ffffff;
+            --text-secondary: #b2bec3;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .header h1 {
+            font-size: 1.2rem;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 8px 24px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+        
+        .nav-tab.active {
+            background: var(--bg-primary);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-bottom: none;
+        }
+        
+        .nav-tab .icon {
+            font-size: 1.1rem;
+        }
+        
+        /* Content Area */
+        .content {
+            flex: 1;
+            position: relative;
+        }
+        
+        .content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: var(--bg-primary);
+        }
+        
+        /* Loading */
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-secondary);
+            display: none;
+        }
+        
+        .loading.show { display: block; }
+        
+        /* Footer */
+        .footer {
+            padding: 8px 24px;
+            background: var(--bg-secondary);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🖥️ MIPS 5-Stage Pipeline CPU</h1>
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">Interactive Component Viewer</span>
+    </header>
+    
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-src="components/index.html">
+            <span class="icon">🏠</span>
+            <span>Overview</span>
+        </button>
+        <button class="nav-tab" data-src="components/01_pc.html">
+            <span class="icon">🔢</span>
+            <span>PC</span>
+        </button>
+        <button class="nav-tab" data-src="components/02_register_file.html">
+            <span class="icon">📁</span>
+            <span>Register File</span>
+        </button>
+        <button class="nav-tab" data-src="components/03_alu.html">
+            <span class="icon">⚡</span>
+            <span>ALU</span>
+        </button>
+        <button class="nav-tab" data-src="components/04_control_unit.html">
+            <span class="icon">🎛️</span>
+            <span>Control Unit</span>
+        </button>
+        <button class="nav-tab" data-src="components/05_forwarding_unit.html">
+            <span class="icon">🔄</span>
+            <span>Forwarding</span>
+        </button>
+        <button class="nav-tab" data-src="components/06_hazard_detection.html">
+            <span class="icon">⚠️</span>
+            <span>Hazard Detection</span>
+        </button>
+        <button class="nav-tab" data-src="components/07_branch_predictor.html">
+            <span class="icon">🔮</span>
+            <span>Branch Predictor</span>
+        </button>
+        <button class="nav-tab" data-src="components/08_data_memory.html">
+            <span class="icon">💾</span>
+            <span>Data Memory</span>
+        </button>
+    </nav>
+    
+    <main class="content">
+        <div class="loading" id="loading">Loading...</div>
+        <iframe id="viewer" src="components/index.html"></iframe>
+    </main>
+    
+    <footer class="footer">
+        <span>MIPS CPU Documentation</span>
+        <div>
+            <a href="mips_datapath.svg" target="_blank">📊 Datapath SVG</a>
+        </div>
+    </footer>
+    
+    <script>
+        const tabs = document.querySelectorAll('.nav-tab');
+        const viewer = document.getElementById('viewer');
+        const loading = document.getElementById('loading');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show loading
+                loading.classList.add('show');
+                
+                // Load content
+                viewer.src = tab.dataset.src;
+            });
+        });
+        
+        viewer.addEventListener('load', () => {
+            loading.classList.remove('show');
+        });
+    </script>
+</body>
+</html>

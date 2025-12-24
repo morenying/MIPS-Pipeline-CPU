@@ -3,314 +3,410 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hazard Detection Unit - MIPS CPU</title>
+    <title>Hazard Detection Unit - MIPS CPU Components</title>
+    <link rel="stylesheet" href="styles/global.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #fff;
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
         }
-        .container { max-width: 1100px; margin: 0 auto; }
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2em;
-            background: linear-gradient(90deg, #fd79a8, #e84393);
+        
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-fast);
+        }
+        
+        .nav-back:hover { color: var(--accent-pink); }
+        
+        .nav-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .nav-title h1 {
+            font-size: var(--font-size-xl);
+            background: var(--gradient-pink);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .main-layout {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
+        
+        .hdu-visual {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
         }
-        /* Hazard Unit Box */
-        .hdu-diagram {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        
+        .hdu-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: var(--space-lg) 0;
         }
-        .hdu-box {
-            background: linear-gradient(145deg, #e84393, #fd79a8);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(232,67,147,0.4);
-        }
-        .hdu-title {
-            text-align: center;
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-        .hdu-ports {
-            display: flex;
-            justify-content: space-between;
-        }
-        .port-col {
+        
+        .hdu-body {
+            position: absolute;
+            width: 240px;
+            height: 260px;
+            left: 50%;
+            top: 20px;
+            transform: translateX(-50%);
+            background: var(--gradient-pink);
+            border-radius: var(--radius-lg);
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-lg), 0 0 60px rgba(253, 121, 168, 0.3);
+            transition: all var(--transition-normal);
         }
+        
+        .hdu-body:hover {
+            box-shadow: var(--shadow-lg), 0 0 80px rgba(253, 121, 168, 0.5);
+            transform: translateX(-50%) scale(1.02);
+        }
+        
+        .hdu-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .hdu-sublabel {
+            font-size: var(--font-size-sm);
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .port-group {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+        
+        .port-group.left { left: 0; top: 30px; }
+        .port-group.right { right: 0; top: 60px; }
+        
         .port-item {
             display: flex;
             align-items: center;
-            gap: 5px;
-            font-size: 0.75em;
-            padding: 5px 8px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 5px;
+            gap: var(--space-xs);
+            font-size: 0.7rem;
+            padding: var(--space-xs) var(--space-sm);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
         }
+        
         .port-dot {
             width: 7px;
             height: 7px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
         }
-        .dot-in { background: #74b9ff; }
-        .dot-out { background: #00b894; }
-        /* Hazard Types */
+        
+        .port-dot.input { background: var(--accent-blue); }
+        .port-dot.output { background: var(--accent-green); }
+        
         .hazard-types {
-            margin-top: 25px;
+            margin-top: var(--space-lg);
         }
+        
         .hazard-card {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
-            margin: 10px 0;
-            border-left: 4px solid #fd79a8;
-            transition: all 0.3s;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin: var(--space-sm) 0;
+            border-left: 4px solid var(--accent-pink);
             cursor: pointer;
+            transition: all var(--transition-normal);
         }
+        
         .hazard-card:hover {
             transform: translateX(5px);
-            border-left-color: #00b894;
+            border-left-color: var(--accent-green);
         }
+        
         .hazard-card.active {
-            border-left-color: #00b894;
-            background: rgba(0,184,148,0.1);
+            border-left-color: var(--accent-green);
+            background: rgba(0, 184, 148, 0.1);
         }
+        
         .hazard-card h3 {
-            color: #fd79a8;
-            font-size: 1em;
-            margin-bottom: 8px;
+            color: var(--accent-pink);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-xs);
         }
-        .hazard-card.active h3 { color: #00b894; }
+        
+        .hazard-card.active h3 { color: var(--accent-green); }
+        
         .hazard-card p {
-            color: #dfe6e9;
-            font-size: 0.85em;
+            color: var(--text-secondary);
+            font-size: var(--font-size-xs);
             line-height: 1.5;
         }
+        
         .hazard-card .action {
-            margin-top: 10px;
-            padding: 8px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 5px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8em;
-            color: #fdcb6e;
+            margin-top: var(--space-sm);
+            padding: var(--space-sm);
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: var(--font-size-xs);
+            color: var(--accent-yellow);
         }
-        /* Pipeline Visualization */
-        .pipeline-viz {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
+        
+        .pipeline-section {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
         }
-        .pipeline-viz h2 {
-            color: #fd79a8;
-            margin-bottom: 20px;
+        
+        .section-title {
+            color: var(--accent-pink);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-lg);
         }
+        
+        .scenario-selector {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        
+        .scenario-selector h3 {
+            color: var(--accent-yellow);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-md);
+        }
+        
+        .scenario-btns {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+        }
+        
+        .scenario-btn {
+            padding: var(--space-sm) var(--space-md);
+            border: 2px solid var(--accent-pink);
+            border-radius: var(--radius-full);
+            background: transparent;
+            color: var(--accent-pink);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--font-size-xs);
+        }
+        
+        .scenario-btn:hover, .scenario-btn.active {
+            background: var(--accent-pink);
+            color: var(--text-primary);
+        }
+        
+        .cycle-header {
+            display: flex;
+            gap: 5px;
+            margin-left: 90px;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .cycle-num {
+            width: 50px;
+            text-align: center;
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+        }
+        
         .timeline {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: var(--space-sm);
         }
+        
         .timeline-row {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: var(--space-sm);
         }
+        
         .timeline-label {
-            width: 80px;
-            font-size: 0.85em;
-            color: #b2bec3;
+            width: 85px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
+        
         .timeline-stages {
             display: flex;
             gap: 5px;
             flex: 1;
         }
+        
         .timeline-cell {
             width: 50px;
-            height: 35px;
-            border-radius: 5px;
+            height: 32px;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75em;
-            font-weight: bold;
+            font-size: var(--font-size-xs);
+            font-weight: 600;
         }
+        
         .cell-if { background: #636e72; }
         .cell-id { background: #6c5ce7; }
         .cell-ex { background: #e17055; }
         .cell-mem { background: #00cec9; }
         .cell-wb { background: #00b894; }
-        .cell-stall { background: #d63031; border: 2px dashed #fff; }
-        .cell-flush { background: transparent; border: 2px dashed #d63031; color: #d63031; }
-        .cell-empty { background: transparent; border: 1px solid #636e72; }
-        .cycle-header {
-            display: flex;
-            gap: 5px;
-            margin-left: 90px;
-            margin-bottom: 10px;
-        }
-        .cycle-num {
-            width: 50px;
-            text-align: center;
-            font-size: 0.75em;
-            color: #636e72;
-        }
-        /* Scenario Selector */
-        .scenario-selector {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-        .scenario-selector h3 {
-            color: #fdcb6e;
-            margin-bottom: 10px;
-            font-size: 0.95em;
-        }
-        .scenario-btns {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .scenario-btn {
-            padding: 8px 15px;
-            border: 2px solid #fd79a8;
-            border-radius: 20px;
-            background: transparent;
-            color: #fd79a8;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.85em;
-        }
-        .scenario-btn:hover, .scenario-btn.active {
-            background: #fd79a8;
-            color: #fff;
-        }
-        /* Legend */
+        .cell-stall { background: var(--accent-red); border: 2px dashed #fff; }
+        .cell-flush { background: transparent; border: 2px dashed var(--accent-red); color: var(--accent-red); }
+        .cell-empty { background: transparent; border: 1px solid rgba(255,255,255,0.1); }
+        
         .legend {
             display: flex;
-            gap: 15px;
+            gap: var(--space-md);
             flex-wrap: wrap;
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 8px;
+            margin-top: var(--space-lg);
+            padding: var(--space-md);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-md);
         }
+        
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 5px;
-            font-size: 0.8em;
+            gap: var(--space-xs);
+            font-size: var(--font-size-xs);
         }
+        
         .legend-box {
-            width: 20px;
-            height: 20px;
-            border-radius: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: var(--radius-sm);
         }
-        /* Info Section */
+        
         .info-section {
             grid-column: 1 / -1;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 25px;
-            margin-top: 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-top: var(--space-xl);
         }
-        .info-section h2 {
-            color: #fd79a8;
-            margin-bottom: 15px;
-        }
+        
         .logic-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: var(--space-lg);
         }
+        
         .logic-card {
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
         }
+        
         .logic-card h3 {
-            color: #fdcb6e;
-            margin-bottom: 10px;
-            font-size: 0.95em;
+            color: var(--accent-yellow);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-md);
         }
+        
         .logic-card pre {
-            font-family: 'Courier New', monospace;
-            font-size: 0.8em;
-            color: #dfe6e9;
+            font-family: var(--font-mono);
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
             line-height: 1.6;
             overflow-x: auto;
         }
-        .logic-card .keyword { color: #e17055; }
-        .logic-card .signal { color: #fdcb6e; }
-        .logic-card .comment { color: #636e72; }
+        
+        .logic-card .keyword { color: var(--accent-orange); }
+        .logic-card .signal { color: var(--accent-yellow); }
+        .logic-card .comment { color: var(--text-muted); }
+        
+        @media (max-width: 1024px) {
+            .page-layout { grid-template-columns: 1fr; }
+            .logic-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚠️ Hazard Detection Unit (冒险检测单元)</h1>
+        <nav class="nav-bar">
+            <a href="index.html" class="nav-back">← 返回组件列表</a>
+            <div class="nav-title">
+                <span style="font-size: 1.5rem;">⚠️</span>
+                <h1>Hazard Detection Unit</h1>
+            </div>
+            <div></div>
+        </nav>
         
-        <div class="main-layout">
-            <div class="hdu-diagram">
-                <div class="hdu-box">
-                    <div class="hdu-title">Hazard Detection Unit</div>
-                    <div class="hdu-ports">
-                        <div class="port-col">
-                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Rs [4:0]</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Rt [4:0]</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Branch</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Jump</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>EX_Rt [4:0]</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>EX_MemRead</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>Branch_Taken</div>
-                            <div class="port-item"><div class="port-dot dot-in"></div>Pred_Taken</div>
-                        </div>
-                        <div class="port-col">
-                            <div class="port-item">Stall_IF<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">Stall_ID<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">Flush_IF_ID<div class="port-dot dot-out"></div></div>
-                            <div class="port-item">Flush_ID_EX<div class="port-dot dot-out"></div></div>
-                        </div>
+        <div class="page-layout">
+            <section class="hdu-visual">
+                <h3 style="color: var(--text-secondary); text-align: center;">模块结构</h3>
+                <div class="hdu-container">
+                    <div class="port-group left">
+                        <div class="port-item"><span class="port-dot input"></span><span>ID_Rs [4:0]</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>ID_Rt [4:0]</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>ID_Branch</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>ID_Jump</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>EX_Rt [4:0]</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>EX_MemRead</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>Branch_Taken</span></div>
+                        <div class="port-item"><span class="port-dot input"></span><span>Pred_Taken</span></div>
+                    </div>
+                    <div class="hdu-body">
+                        <span class="hdu-label">Hazard Detection</span>
+                        <span class="hdu-sublabel">Unit</span>
+                    </div>
+                    <div class="port-group right">
+                        <div class="port-item"><span>Stall_IF</span><span class="port-dot output"></span></div>
+                        <div class="port-item"><span>Stall_ID</span><span class="port-dot output"></span></div>
+                        <div class="port-item"><span>Flush_IF_ID</span><span class="port-dot output"></span></div>
+                        <div class="port-item"><span>Flush_ID_EX</span><span class="port-dot output"></span></div>
                     </div>
                 </div>
                 
                 <div class="hazard-types">
                     <div class="hazard-card active" data-type="load-use">
                         <h3>🔴 Load-Use 数据冒险</h3>
-                        <p>LW指令后紧跟使用加载数据的指令，需要停顿一个周期等待数据从存储器返回。</p>
-                        <div class="action">Action: Stall IF, Stall ID, Flush ID/EX</div>
+                        <p>LW指令后紧跟使用加载数据的指令，需要停顿一个周期。</p>
+                        <div class="action">Stall IF, Stall ID, Flush ID/EX</div>
                     </div>
                     <div class="hazard-card" data-type="branch">
                         <h3>🟡 分支预测错误</h3>
                         <p>分支预测失败时，需要冲刷已经错误取出的指令。</p>
-                        <div class="action">Action: Flush IF/ID</div>
+                        <div class="action">Flush IF/ID</div>
                     </div>
                     <div class="hazard-card" data-type="jump">
                         <h3>🟢 跳转冒险</h3>
-                        <p>无条件跳转指令(J/JAL/JR)需要冲刷延迟槽中的指令。</p>
-                        <div class="action">Action: Flush IF/ID</div>
+                        <p>无条件跳转指令需要冲刷延迟槽中的指令。</p>
+                        <div class="action">Flush IF/ID</div>
                     </div>
                 </div>
-            </div>
+            </section>
             
-            <div class="pipeline-viz">
-                <h2>📊 流水线时序图</h2>
+            <section class="pipeline-section">
+                <h2 class="section-title">📊 流水线时序图</h2>
                 
                 <div class="scenario-selector">
                     <h3>选择场景</h3>
@@ -332,9 +428,7 @@
                     <div class="cycle-num">CC8</div>
                 </div>
                 
-                <div class="timeline" id="timeline">
-                    <!-- Generated by JS -->
-                </div>
+                <div class="timeline" id="timeline"></div>
                 
                 <div class="legend">
                     <div class="legend-item"><div class="legend-box cell-if"></div>IF</div>
@@ -345,10 +439,10 @@
                     <div class="legend-item"><div class="legend-box cell-stall"></div>Stall</div>
                     <div class="legend-item"><div class="legend-box cell-flush"></div>Flush</div>
                 </div>
-            </div>
+            </section>
             
-            <div class="info-section">
-                <h2>📝 检测逻辑</h2>
+            <section class="info-section">
+                <h2 class="section-title">📝 检测逻辑</h2>
                 <div class="logic-grid">
                     <div class="logic-card">
                         <h3>Load-Use 冒险检测</h3>
@@ -364,7 +458,7 @@
                         <h3>分支冒险检测</h3>
                         <pre><span class="comment">// 检测分支预测错误</span>
 <span class="keyword">if</span> (Branch_Taken != Pred_Taken) {
-    <span class="signal">Flush_IF_ID</span> = 1;  <span class="comment">// 冲刷错误指令</span>
+    <span class="signal">Flush_IF_ID</span> = 1;
 }
 
 <span class="comment">// 检测跳转指令</span>
@@ -373,7 +467,22 @@
 }</pre>
                     </div>
                 </div>
-            </div>
+                
+                <h2 class="section-title" style="margin-top: var(--space-xl);">📋 端口定义</h2>
+                <table class="table">
+                    <thead><tr><th>端口名</th><th>方向</th><th>位宽</th><th>描述</th></tr></thead>
+                    <tbody>
+                        <tr><td>id_rs</td><td>Input</td><td>5</td><td>ID阶段源寄存器Rs</td></tr>
+                        <tr><td>id_rt</td><td>Input</td><td>5</td><td>ID阶段源寄存器Rt</td></tr>
+                        <tr><td>ex_rt</td><td>Input</td><td>5</td><td>EX阶段目标寄存器Rt</td></tr>
+                        <tr><td>ex_mem_read</td><td>Input</td><td>1</td><td>EX阶段存储器读信号</td></tr>
+                        <tr><td>stall_if</td><td>Output</td><td>1</td><td>IF阶段停顿信号</td></tr>
+                        <tr><td>stall_id</td><td>Output</td><td>1</td><td>ID阶段停顿信号</td></tr>
+                        <tr><td>flush_if_id</td><td>Output</td><td>1</td><td>IF/ID寄存器冲刷</td></tr>
+                        <tr><td>flush_id_ex</td><td>Output</td><td>1</td><td>ID/EX寄存器冲刷</td></tr>
+                    </tbody>
+                </table>
+            </section>
         </div>
     </div>
     
@@ -410,17 +519,14 @@
             const scenario = scenarios[type];
             const timeline = document.getElementById('timeline');
             
-            // Update buttons
             document.querySelectorAll('.scenario-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
             
-            // Update hazard cards
             document.querySelectorAll('.hazard-card').forEach(card => {
                 card.classList.remove('active');
                 if (card.dataset.type === scenario.highlight) card.classList.add('active');
             });
             
-            // Generate timeline
             timeline.innerHTML = scenario.instructions.map(inst => `
                 <div class="timeline-row">
                     <div class="timeline-label">${inst.name}</div>
@@ -429,7 +535,7 @@
                             if (!s) return '<div class="timeline-cell cell-empty"></div>';
                             if (s === 'stall') return '<div class="timeline-cell cell-stall">⏸</div>';
                             if (s === 'flush') return '<div class="timeline-cell cell-flush">✕</div>';
-                            return `<div class="timeline-cell cell-${s.toLowerCase()}">${s}</div>`;
+                            return '<div class="timeline-cell cell-' + s.toLowerCase() + '">' + s + '</div>';
                         }).join('')}
                     </div>
                 </div>

@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module alu_control (
     input  wire [1:0]  alu_op,        // 来自主控制单元的ALU操作类型

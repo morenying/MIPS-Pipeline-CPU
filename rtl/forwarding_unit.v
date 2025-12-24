@@ -5,7 +5,7 @@
 // 目标平台: Xilinx Artix-7 FPGA
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module forwarding_unit (
     // ID/EX阶段的源寄存器

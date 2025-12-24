@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module branch_predictor #(
     parameter BHT_SIZE = `BHT_SIZE,           // 分支历史表大小

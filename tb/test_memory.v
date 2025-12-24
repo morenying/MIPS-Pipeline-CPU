@@ -6,7 +6,7 @@
 
 `timescale 1ns / 1ps
 
-`include "../rtl/include/defines.vh"
+`include "defines.vh"
 
 module test_memory;
 
@@ -30,6 +30,10 @@ module test_memory;
     integer test_fail;
     integer i;
     integer seed;
+    
+    // 临时变量
+    reg [31:0] rand_addr;
+    reg [31:0] rand_data;
     
     //--------------------------------------------------------------------------
     // DUT实例化
@@ -158,10 +162,7 @@ module test_memory;
         $display("\n--- Test 4: Random Address Access (100 iterations) ---");
         
         for (i = 0; i < 100; i = i + 1) begin
-            reg [31:0] rand_addr;
-            reg [31:0] rand_data;
-            
-            rand_addr = ($random(seed) % 256) * 4;  // 字对齐地址
+            rand_addr = ($unsigned($random(seed)) % 256) * 4;  // 字对齐地址
             rand_data = $random(seed);
             
             write_memory(rand_addr, rand_data);

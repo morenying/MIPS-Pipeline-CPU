@@ -4,201 +4,294 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIPS CPU Components - Interactive Documentation</title>
+    <link rel="stylesheet" href="styles/global.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(135deg, #0c0c1e 0%, #1a1a3e 50%, #0c0c1e 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-            color: #fff;
-        }
-        .container { max-width: 1200px; margin: 0 auto; }
-        
-        /* Header */
-        .header {
+        /* Page Specific Styles */
+        .page-header {
             text-align: center;
-            margin-bottom: 50px;
+            padding: var(--space-2xl) 0;
+            position: relative;
         }
-        .header h1 {
-            font-size: 3em;
-            margin-bottom: 15px;
-            background: linear-gradient(90deg, #00d4ff, #7b2cbf, #ff6b6b);
+        
+        .page-header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: var(--space-md);
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2cbf 50%, #ff6b6b 100%);
+            background-size: 200% 200%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: gradient 5s ease infinite;
-            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
         }
-        @keyframes gradient {
-            0% { background-position: 0% 50%; }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
         }
-        .header p {
-            color: #b2bec3;
-            font-size: 1.2em;
+        
+        .page-header .subtitle {
+            color: var(--text-secondary);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-sm);
         }
-        .header .subtitle {
-            margin-top: 10px;
-            color: #636e72;
-            font-size: 0.95em;
+        
+        .page-header .hint {
+            color: var(--text-muted);
+            font-size: var(--font-size-sm);
         }
         
         /* Stats Bar */
         .stats-bar {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            margin: 30px 0;
-            padding: 20px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            padding: var(--space-xl);
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            margin: var(--space-xl) 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
+        
         .stat-item {
             text-align: center;
+            padding: var(--space-md);
         }
+        
         .stat-value {
-            font-size: 2em;
-            font-weight: bold;
-            background: linear-gradient(90deg, #00cec9, #74b9ff);
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            background: var(--gradient-cyan);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        
         .stat-label {
-            color: #b2bec3;
-            font-size: 0.9em;
-            margin-top: 5px;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-xs);
         }
         
         /* Component Grid */
         .component-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 25px;
-            margin-top: 40px;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-xl);
         }
         
         /* Component Card */
         .component-card {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 25px;
-            transition: all 0.4s ease;
-            cursor: pointer;
             position: relative;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            cursor: pointer;
+            transition: all var(--transition-normal);
             overflow: hidden;
         }
+        
         .component-card::before {
             content: '';
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--card-color), transparent);
+            height: 3px;
+            background: var(--card-gradient);
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity var(--transition-normal);
         }
-        .component-card:hover {
-            transform: translateY(-10px);
-            border-color: var(--card-color);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px var(--card-glow);
-        }
-        .component-card:hover::before { opacity: 1; }
         
+        .component-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--card-glow) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity var(--transition-slow);
+            pointer-events: none;
+        }
+        
+        .component-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--card-color);
+            box-shadow: var(--shadow-lg), 0 0 40px var(--card-glow);
+        }
+        
+        .component-card:hover::before { opacity: 1; }
+        .component-card:hover::after { opacity: 0.1; }
+        
+        /* Card Content */
         .card-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
+            font-size: 3rem;
+            margin-bottom: var(--space-md);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
         }
+        
         .card-title {
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #fff;
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
         }
+        
         .card-subtitle {
             color: var(--card-color);
-            font-size: 0.9em;
-            margin-bottom: 15px;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            margin-bottom: var(--space-md);
         }
+        
         .card-desc {
-            color: #b2bec3;
-            font-size: 0.9em;
-            line-height: 1.6;
-            margin-bottom: 20px;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+            line-height: 1.7;
+            margin-bottom: var(--space-lg);
         }
+        
         .card-features {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
         }
+        
         .feature-tag {
-            padding: 5px 12px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 20px;
-            font-size: 0.75em;
-            color: #dfe6e9;
+            padding: var(--space-xs) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            font-size: var(--font-size-xs);
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
         }
+        
+        .component-card:hover .feature-tag {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--card-color);
+        }
+        
         .card-link {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background: var(--card-color);
-            border-radius: 25px;
-            color: #fff;
+            gap: var(--space-sm);
+            padding: var(--space-md) var(--space-lg);
+            background: var(--card-gradient);
+            border-radius: var(--radius-full);
+            color: var(--text-primary);
             text-decoration: none;
-            font-weight: bold;
-            font-size: 0.9em;
-            transition: all 0.3s;
-        }
-        .card-link:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px var(--card-glow);
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            transition: all var(--transition-normal);
         }
         
-        /* Card Colors */
-        .card-pc { --card-color: #00cec9; --card-glow: rgba(0,206,201,0.3); }
-        .card-regfile { --card-color: #6c5ce7; --card-glow: rgba(108,92,231,0.3); }
-        .card-alu { --card-color: #e17055; --card-glow: rgba(225,112,85,0.3); }
-        .card-control { --card-color: #a29bfe; --card-glow: rgba(162,155,254,0.3); }
-        .card-forward { --card-color: #00b894; --card-glow: rgba(0,184,148,0.3); }
-        .card-hazard { --card-color: #fd79a8; --card-glow: rgba(253,121,168,0.3); }
-        .card-branch { --card-color: #fdcb6e; --card-glow: rgba(253,203,110,0.3); }
-        .card-memory { --card-color: #74b9ff; --card-glow: rgba(116,185,255,0.3); }
+        .card-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px var(--card-glow);
+        }
+        
+        .card-link .arrow {
+            transition: transform var(--transition-fast);
+        }
+        
+        .component-card:hover .card-link .arrow {
+            transform: translateX(4px);
+        }
+        
+        /* Card Color Variants */
+        .card-pc { 
+            --card-color: var(--accent-cyan);
+            --card-gradient: var(--gradient-cyan);
+            --card-glow: rgba(0, 206, 201, 0.3);
+        }
+        .card-regfile { 
+            --card-color: var(--accent-purple);
+            --card-gradient: var(--gradient-purple);
+            --card-glow: rgba(108, 92, 231, 0.3);
+        }
+        .card-alu { 
+            --card-color: var(--accent-orange);
+            --card-gradient: var(--gradient-orange);
+            --card-glow: rgba(225, 112, 85, 0.3);
+        }
+        .card-control { 
+            --card-color: #a29bfe;
+            --card-gradient: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            --card-glow: rgba(162, 155, 254, 0.3);
+        }
+        .card-forward { 
+            --card-color: var(--accent-green);
+            --card-gradient: var(--gradient-green);
+            --card-glow: rgba(0, 184, 148, 0.3);
+        }
+        .card-hazard { 
+            --card-color: var(--accent-pink);
+            --card-gradient: var(--gradient-pink);
+            --card-glow: rgba(253, 121, 168, 0.3);
+        }
+        .card-branch { 
+            --card-color: var(--accent-yellow);
+            --card-gradient: var(--gradient-yellow);
+            --card-glow: rgba(253, 203, 110, 0.3);
+        }
+        .card-memory { 
+            --card-color: var(--accent-blue);
+            --card-gradient: var(--gradient-blue);
+            --card-glow: rgba(116, 185, 255, 0.3);
+        }
         
         /* Footer */
         .footer {
             text-align: center;
-            margin-top: 60px;
-            padding: 30px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            color: #636e72;
+            padding: var(--space-2xl);
+            margin-top: var(--space-2xl);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .footer a {
-            color: #74b9ff;
+        
+        .footer p {
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-xl);
+        }
+        
+        .footer-link {
+            color: var(--accent-cyan);
             text-decoration: none;
+            font-size: var(--font-size-sm);
+            transition: color var(--transition-fast);
+        }
+        
+        .footer-link:hover {
+            color: var(--text-primary);
         }
         
         /* Responsive */
         @media (max-width: 768px) {
-            .header h1 { font-size: 2em; }
-            .stats-bar { flex-wrap: wrap; gap: 20px; }
-            .component-grid { grid-template-columns: 1fr; }
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
+        <header class="page-header animate-fade-in">
             <h1>🖥️ MIPS 5-Stage Pipeline CPU</h1>
-            <p>Interactive Component Documentation</p>
-            <div class="subtitle">点击任意组件卡片查看详细的交互式文档</div>
-        </div>
+            <p class="subtitle">Interactive Component Documentation</p>
+            <p class="hint">点击任意组件卡片查看详细的交互式文档</p>
+        </header>
         
-        <div class="stats-bar">
+        <div class="stats-bar animate-fade-in" style="animation-delay: 0.1s;">
             <div class="stat-item">
                 <div class="stat-value">5</div>
                 <div class="stat-label">流水线阶段</div>
@@ -219,140 +312,141 @@
         
         <div class="component-grid">
             <!-- PC -->
-            <div class="component-card card-pc" onclick="location.href='01_pc.html'">
+            <article class="component-card card-pc animate-fade-in" style="animation-delay: 0.15s;" onclick="location.href='01_pc.html'">
                 <div class="card-icon">🔢</div>
-                <div class="card-title">Program Counter</div>
-                <div class="card-subtitle">程序计数器</div>
-                <div class="card-desc">
-                    保存当前执行指令的地址，支持顺序执行、分支跳转和无条件跳转三种更新模式。
-                </div>
+                <h2 class="card-title">Program Counter</h2>
+                <p class="card-subtitle">程序计数器</p>
+                <p class="card-desc">保存当前执行指令的地址，支持顺序执行、分支跳转和无条件跳转三种更新模式。</p>
                 <div class="card-features">
                     <span class="feature-tag">32-bit</span>
                     <span class="feature-tag">MUX选择</span>
                     <span class="feature-tag">+4加法器</span>
                 </div>
-                <a href="01_pc.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="01_pc.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Register File -->
-            <div class="component-card card-regfile" onclick="location.href='02_register_file.html'">
+            <article class="component-card card-regfile animate-fade-in" style="animation-delay: 0.2s;" onclick="location.href='02_register_file.html'">
                 <div class="card-icon">📁</div>
-                <div class="card-title">Register File</div>
-                <div class="card-subtitle">寄存器堆</div>
-                <div class="card-desc">
-                    32个32位通用寄存器，支持2个读端口和1个写端口，$0寄存器硬连线为0。
-                </div>
+                <h2 class="card-title">Register File</h2>
+                <p class="card-subtitle">寄存器堆</p>
+                <p class="card-desc">32个32位通用寄存器，支持2个读端口和1个写端口，$0寄存器硬连线为0。</p>
                 <div class="card-features">
-                    <span class="feature-tag">32x32-bit</span>
+                    <span class="feature-tag">32×32-bit</span>
                     <span class="feature-tag">2读1写</span>
                     <span class="feature-tag">异步读</span>
                 </div>
-                <a href="02_register_file.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="02_register_file.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- ALU -->
-            <div class="component-card card-alu" onclick="location.href='03_alu.html'">
+            <article class="component-card card-alu animate-fade-in" style="animation-delay: 0.25s;" onclick="location.href='03_alu.html'">
                 <div class="card-icon">⚡</div>
-                <div class="card-title">ALU</div>
-                <div class="card-subtitle">算术逻辑单元</div>
-                <div class="card-desc">
-                    执行所有算术和逻辑运算，支持13种操作，包括加减、逻辑运算、移位和比较。
-                </div>
+                <h2 class="card-title">ALU</h2>
+                <p class="card-subtitle">算术逻辑单元</p>
+                <p class="card-desc">执行所有算术和逻辑运算，支持13种操作，包括加减、逻辑运算、移位和比较。</p>
                 <div class="card-features">
                     <span class="feature-tag">13种操作</span>
                     <span class="feature-tag">Zero标志</span>
-                    <span class="feature-tag">Overflow检测</span>
+                    <span class="feature-tag">Overflow</span>
                 </div>
-                <a href="03_alu.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="03_alu.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Control Unit -->
-            <div class="component-card card-control" onclick="location.href='04_control_unit.html'">
+            <article class="component-card card-control animate-fade-in" style="animation-delay: 0.3s;" onclick="location.href='04_control_unit.html'">
                 <div class="card-icon">🎛️</div>
-                <div class="card-title">Control Unit</div>
-                <div class="card-subtitle">控制单元</div>
-                <div class="card-desc">
-                    根据指令的opcode和funct字段生成所有控制信号，支持R/I/J三种指令类型。
-                </div>
+                <h2 class="card-title">Control Unit</h2>
+                <p class="card-subtitle">控制单元</p>
+                <p class="card-desc">根据指令的opcode和funct字段生成所有控制信号，支持R/I/J三种指令类型。</p>
                 <div class="card-features">
                     <span class="feature-tag">组合逻辑</span>
-                    <span class="feature-tag">9个控制信号</span>
+                    <span class="feature-tag">9个信号</span>
                     <span class="feature-tag">真值表</span>
                 </div>
-                <a href="04_control_unit.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="04_control_unit.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Forwarding Unit -->
-            <div class="component-card card-forward" onclick="location.href='05_forwarding_unit.html'">
+            <article class="component-card card-forward animate-fade-in" style="animation-delay: 0.35s;" onclick="location.href='05_forwarding_unit.html'">
                 <div class="card-icon">🔄</div>
-                <div class="card-title">Forwarding Unit</div>
-                <div class="card-subtitle">前推单元</div>
-                <div class="card-desc">
-                    检测数据冒险并选择正确的数据源，支持从MEM和WB阶段前推数据到EX阶段。
-                </div>
+                <h2 class="card-title">Forwarding Unit</h2>
+                <p class="card-subtitle">前推单元</p>
+                <p class="card-desc">检测数据冒险并选择正确的数据源，支持从MEM和WB阶段前推数据到EX阶段。</p>
                 <div class="card-features">
                     <span class="feature-tag">RAW冒险</span>
-                    <span class="feature-tag">优先级选择</span>
+                    <span class="feature-tag">优先级</span>
                     <span class="feature-tag">2-bit控制</span>
                 </div>
-                <a href="05_forwarding_unit.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="05_forwarding_unit.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Hazard Detection -->
-            <div class="component-card card-hazard" onclick="location.href='06_hazard_detection.html'">
+            <article class="component-card card-hazard animate-fade-in" style="animation-delay: 0.4s;" onclick="location.href='06_hazard_detection.html'">
                 <div class="card-icon">⚠️</div>
-                <div class="card-title">Hazard Detection</div>
-                <div class="card-subtitle">冒险检测单元</div>
-                <div class="card-desc">
-                    检测Load-Use冒险和控制冒险，生成流水线停顿(Stall)和冲刷(Flush)信号。
-                </div>
+                <h2 class="card-title">Hazard Detection</h2>
+                <p class="card-subtitle">冒险检测单元</p>
+                <p class="card-desc">检测Load-Use冒险和控制冒险，生成流水线停顿(Stall)和冲刷(Flush)信号。</p>
                 <div class="card-features">
                     <span class="feature-tag">Load-Use</span>
                     <span class="feature-tag">分支冒险</span>
                     <span class="feature-tag">Stall/Flush</span>
                 </div>
-                <a href="06_hazard_detection.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="06_hazard_detection.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Branch Predictor -->
-            <div class="component-card card-branch" onclick="location.href='07_branch_predictor.html'">
+            <article class="component-card card-branch animate-fade-in" style="animation-delay: 0.45s;" onclick="location.href='07_branch_predictor.html'">
                 <div class="card-icon">🔮</div>
-                <div class="card-title">Branch Predictor</div>
-                <div class="card-subtitle">分支预测器</div>
-                <div class="card-desc">
-                    使用两位饱和计数器进行分支预测，64项BHT表，减少分支惩罚周期。
-                </div>
+                <h2 class="card-title">Branch Predictor</h2>
+                <p class="card-subtitle">分支预测器</p>
+                <p class="card-desc">使用两位饱和计数器进行分支预测，64项BHT表，减少分支惩罚周期。</p>
                 <div class="card-features">
                     <span class="feature-tag">2-bit计数器</span>
                     <span class="feature-tag">64项BHT</span>
                     <span class="feature-tag">状态机</span>
                 </div>
-                <a href="07_branch_predictor.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="07_branch_predictor.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
             
             <!-- Data Memory -->
-            <div class="component-card card-memory" onclick="location.href='08_data_memory.html'">
+            <article class="component-card card-memory animate-fade-in" style="animation-delay: 0.5s;" onclick="location.href='08_data_memory.html'">
                 <div class="card-icon">💾</div>
-                <div class="card-title">Data Memory</div>
-                <div class="card-subtitle">数据存储器</div>
-                <div class="card-desc">
-                    4KB数据存储器，支持LW/SW指令，读操作组合逻辑，写操作时钟同步。
-                </div>
+                <h2 class="card-title">Data Memory</h2>
+                <p class="card-subtitle">数据存储器</p>
+                <p class="card-desc">4KB数据存储器，支持LW/SW指令，读操作组合逻辑，写操作时钟同步。</p>
                 <div class="card-features">
                     <span class="feature-tag">4KB容量</span>
                     <span class="feature-tag">字对齐</span>
                     <span class="feature-tag">LW/SW</span>
                 </div>
-                <a href="08_data_memory.html" class="card-link">查看详情 →</a>
-            </div>
+                <a href="08_data_memory.html" class="card-link">
+                    查看详情 <span class="arrow">→</span>
+                </a>
+            </article>
         </div>
         
-        <div class="footer">
+        <footer class="footer">
             <p>MIPS 5-Stage Pipeline CPU Documentation</p>
-            <p style="margin-top: 10px;">
-                <a href="../mips_datapath.svg" target="_blank">📊 查看完整数据通路图</a>
-            </p>
-        </div>
+            <div class="footer-links">
+                <a href="../mips_datapath.svg" target="_blank" class="footer-link">📊 完整数据通路图</a>
+                <a href="../../.kiro/specs/mips-cpu-pipeline/design.md" class="footer-link">📄 设计文档</a>
+            </div>
+        </footer>
     </div>
 </body>
 </html>

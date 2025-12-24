@@ -6,7 +6,7 @@
 
 `timescale 1ns / 1ps
 
-`include "../rtl/include/defines.vh"
+`include "defines.vh"
 
 module test_register_file;
 
@@ -33,6 +33,11 @@ module test_register_file;
     integer test_fail;
     integer i;
     integer seed;
+    
+    // 临时变量
+    reg [31:0] test_value;
+    reg [4:0]  rand_addr;
+    reg [31:0] rand_data;
     
     //--------------------------------------------------------------------------
     // DUT实例化
@@ -140,7 +145,6 @@ module test_register_file;
         
         // 对所有非零寄存器进行写入读取测试
         for (i = 1; i < 32; i = i + 1) begin
-            reg [31:0] test_value;
             test_value = $random(seed);
             write_register(i[4:0], test_value);
             read_and_check(i[4:0], test_value);
@@ -192,10 +196,7 @@ module test_register_file;
         $display("\n--- Test 4: Random Write-Read (100 iterations) ---");
         
         for (i = 0; i < 100; i = i + 1) begin
-            reg [4:0]  rand_addr;
-            reg [31:0] rand_data;
-            
-            rand_addr = ($random(seed) % 31) + 1;  // 1-31
+            rand_addr = ($unsigned($random(seed)) % 31) + 1;  // 1-31，避免负数
             rand_data = $random(seed);
             
             write_register(rand_addr, rand_data);

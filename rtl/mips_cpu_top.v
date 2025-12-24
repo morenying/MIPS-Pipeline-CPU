@@ -4,7 +4,7 @@
 // 目标平台: Xilinx Artix-7 FPGA (xc7a35tcsg324-1)
 //==============================================================================
 
-`include "include/defines.vh"
+`include "defines.vh"
 
 module mips_cpu_top (
     input  wire        clk,            // 系统时钟
