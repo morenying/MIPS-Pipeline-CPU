@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Unit - MIPS CPU</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(90deg, #a29bfe, #6c5ce7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+        /* Control Unit Box */
+        .cu-diagram {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .cu-box {
+            background: linear-gradient(145deg, #6c5ce7, #a29bfe);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(108,92,231,0.4);
+        }
+        .cu-title {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .cu-ports {
+            display: flex;
+            justify-content: space-between;
+        }
+        .port-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .port-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8em;
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        .port-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-in { background: #74b9ff; }
+        .dot-out { background: #00b894; }
+        /* Instruction Selector */
+        .inst-selector {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .inst-selector h3 {
+            color: #fdcb6e;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .inst-select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #6c5ce7;
+            border-radius: 8px;
+            background: #1e272e;
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .inst-select:focus {
+            outline: none;
+            border-color: #a29bfe;
+        }
+        /* Signal Display */
+        .signal-display {
+            margin-top: 20px;
+        }
+        .signal-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+        .signal-name { color: #dfe6e9; }
+        .signal-value {
+            font-family: 'Courier New', monospace;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .signal-1 { background: #00b894; color: #fff; }
+        .signal-0 { background: #636e72; color: #b2bec3; }
+        .signal-multi { background: #fdcb6e; color: #2d3436; }
+        /* Truth Table */
+        .truth-table {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+        .truth-table h2 {
+            color: #6c5ce7;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+        }
+        th, td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(108,92,231,0.3);
+            color: #a29bfe;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+        td { color: #dfe6e9; }
+        tr:hover { background: rgba(108,92,231,0.1); }
+        .highlight-row { background: rgba(0,184,148,0.2) !important; }
+        .cell-1 { color: #00b894; font-weight: bold; }
+        .cell-0 { color: #636e72; }
+        .cell-x { color: #fdcb6e; }
+        /* Instruction Types */
+        .inst-types {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .type-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #6c5ce7;
+        }
+        .type-card h3 {
+            color: #a29bfe;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        .type-card ul {
+            color: #dfe6e9;
+            font-size: 0.85em;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎛️ Control Unit (控制单元)</h1>
+        
+        <div class="main-layout">
+            <div class="cu-diagram">
+                <div class="cu-box">
+                    <div class="cu-title">Control Unit</div>
+                    <div class="cu-ports">
+                        <div class="port-col">
+                            <div class="port-item"><div class="port-dot dot-in"></div>opcode[5:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>funct[5:0]</div>
+                        </div>
+                        <div class="port-col">
+                            <div class="port-item">RegWrite<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">MemToReg<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">MemWrite<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">MemRead<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">ALUSrc<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">ALUOp[3:0]<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">RegDst<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">Branch<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">Jump<div class="port-dot dot-out"></div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="inst-selector">
+                    <h3>🔍 选择指令查看控制信号</h3>
+                    <select class="inst-select" id="inst-select" onchange="updateSignals()">
+                        <option value="add">ADD (R-Type)</option>
+                        <option value="sub">SUB (R-Type)</option>
+                        <option value="and">AND (R-Type)</option>
+                        <option value="or">OR (R-Type)</option>
+                        <option value="slt">SLT (R-Type)</option>
+                        <option value="sll">SLL (R-Type)</option>
+                        <option value="jr">JR (R-Type)</option>
+                        <option value="addi">ADDI (I-Type)</option>
+                        <option value="andi">ANDI (I-Type)</option>
+                        <option value="ori">ORI (I-Type)</option>
+                        <option value="lw">LW (I-Type)</option>
+                        <option value="sw">SW (I-Type)</option>
+                        <option value="beq">BEQ (I-Type)</option>
+                        <option value="bne">BNE (I-Type)</option>
+                        <option value="lui">LUI (I-Type)</option>
+                        <option value="j">J (J-Type)</option>
+                        <option value="jal">JAL (J-Type)</option>
+                    </select>
+                </div>
+                
+                <div class="signal-display" id="signal-display">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+            
+            <div class="truth-table">
+                <h2>📊 控制信号真值表</h2>
+                <table id="truth-table">
+                    <thead>
+                        <tr>
+                            <th>指令</th>
+                            <th>RegWrite</th>
+                            <th>MemToReg</th>
+                            <th>MemWrite</th>
+                            <th>MemRead</th>
+                            <th>ALUSrc</th>
+                            <th>RegDst</th>
+                            <th>Branch</th>
+                            <th>Jump</th>
+                            <th>ALUOp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Generated by JS -->
+                    </tbody>
+                </table>
+                
+                <div class="inst-types">
+                    <div class="type-card">
+                        <h3>R-Type 指令</h3>
+                        <ul>
+                            <li>ADD, ADDU, SUB, SUBU</li>
+                            <li>AND, OR, XOR, NOR</li>
+                            <li>SLT, SLTU</li>
+                            <li>SLL, SRL, SRA</li>
+                            <li>JR</li>
+                        </ul>
+                    </div>
+                    <div class="type-card">
+                        <h3>I-Type 指令</h3>
+                        <ul>
+                            <li>ADDI, ADDIU</li>
+                            <li>ANDI, ORI, XORI</li>
+                            <li>SLTI, SLTIU</li>
+                            <li>LW, SW</li>
+                            <li>BEQ, BNE</li>
+                            <li>LUI</li>
+                        </ul>
+                    </div>
+                    <div class="type-card">
+                        <h3>J-Type 指令</h3>
+                        <ul>
+                            <li>J (无条件跳转)</li>
+                            <li>JAL (跳转并链接)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const instructions = {
+            add:  { name: 'ADD',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '0000' },
+            sub:  { name: 'SUB',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '0001' },
+            and:  { name: 'AND',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '0010' },
+            or:   { name: 'OR',   RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '0011' },
+            slt:  { name: 'SLT',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '0110' },
+            sll:  { name: 'SLL',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 1, Branch: 0, Jump: 0, ALUOp: '1000' },
+            jr:   { name: 'JR',   RegWrite: 0, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 0, Branch: 0, Jump: 1, ALUOp: 'xxxx' },
+            addi: { name: 'ADDI', RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '0000' },
+            andi: { name: 'ANDI', RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '0010' },
+            ori:  { name: 'ORI',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '0011' },
+            lw:   { name: 'LW',   RegWrite: 1, MemToReg: 1, MemWrite: 0, MemRead: 1, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '0000' },
+            sw:   { name: 'SW',   RegWrite: 0, MemToReg: 0, MemWrite: 1, MemRead: 0, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '0000' },
+            beq:  { name: 'BEQ',  RegWrite: 0, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 0, Branch: 1, Jump: 0, ALUOp: '0001' },
+            bne:  { name: 'BNE',  RegWrite: 0, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 0, Branch: 1, Jump: 0, ALUOp: '0001' },
+            lui:  { name: 'LUI',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 1, RegDst: 0, Branch: 0, Jump: 0, ALUOp: '1011' },
+            j:    { name: 'J',    RegWrite: 0, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 0, Branch: 0, Jump: 1, ALUOp: 'xxxx' },
+            jal:  { name: 'JAL',  RegWrite: 1, MemToReg: 0, MemWrite: 0, MemRead: 0, ALUSrc: 0, RegDst: 0, Branch: 0, Jump: 1, ALUOp: 'xxxx' },
+        };
+        
+        const signals = ['RegWrite', 'MemToReg', 'MemWrite', 'MemRead', 'ALUSrc', 'RegDst', 'Branch', 'Jump', 'ALUOp'];
+        
+        function updateSignals() {
+            const inst = document.getElementById('inst-select').value;
+            const data = instructions[inst];
+            const display = document.getElementById('signal-display');
+            
+            display.innerHTML = signals.map(sig => {
+                const val = data[sig];
+                let cls = 'signal-0';
+                if (val === 1) cls = 'signal-1';
+                else if (typeof val === 'string') cls = 'signal-multi';
+                return `<div class="signal-row">
+                    <span class="signal-name">${sig}</span>
+                    <span class="signal-value ${cls}">${val}</span>
+                </div>`;
+            }).join('');
+            
+            // Highlight table row
+            document.querySelectorAll('#table-body tr').forEach(row => {
+                row.classList.remove('highlight-row');
+                if (row.dataset.inst === inst) row.classList.add('highlight-row');
+            });
+        }
+        
+        // Generate truth table
+        const tbody = document.getElementById('table-body');
+        Object.entries(instructions).forEach(([key, data]) => {
+            const row = document.createElement('tr');
+            row.dataset.inst = key;
+            row.innerHTML = `<td>${data.name}</td>` + signals.map(sig => {
+                const val = data[sig];
+                let cls = 'cell-0';
+                if (val === 1) cls = 'cell-1';
+                else if (typeof val === 'string' && val.includes('x')) cls = 'cell-x';
+                return `<td class="${cls}">${val}</td>`;
+            }).join('');
+            tbody.appendChild(row);
+        });
+        
+        updateSignals();
+    </script>
+</body>
+</html>

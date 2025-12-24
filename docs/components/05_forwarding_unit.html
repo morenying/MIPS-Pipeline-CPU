@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forwarding Unit - MIPS CPU</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(90deg, #00cec9, #0984e3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        /* Forwarding Unit Diagram */
+        .fw-diagram {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .fw-box {
+            background: linear-gradient(145deg, #00cec9, #0984e3);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,206,201,0.4);
+            margin-bottom: 20px;
+        }
+        .fw-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .fw-ports {
+            display: flex;
+            justify-content: space-between;
+        }
+        .port-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .port-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8em;
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        .port-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-in { background: #fdcb6e; }
+        .dot-out { background: #00b894; }
+        /* Logic Display */
+        .logic-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .logic-box h3 {
+            color: #00cec9;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        .logic-code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.8;
+            color: #dfe6e9;
+        }
+        .logic-code .keyword { color: #e17055; }
+        .logic-code .signal { color: #fdcb6e; }
+        .logic-code .value { color: #00b894; }
+        .logic-code .comment { color: #636e72; }
+        /* Pipeline Visualization */
+        .pipeline-viz {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .pipeline-viz h2 {
+            color: #00cec9;
+            margin-bottom: 20px;
+        }
+        .pipeline-stages {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .stage {
+            width: 100px;
+            height: 80px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+        }
+        .stage-if { background: linear-gradient(145deg, #636e72, #2d3436); }
+        .stage-id { background: linear-gradient(145deg, #6c5ce7, #a29bfe); }
+        .stage-ex { background: linear-gradient(145deg, #e17055, #d63031); }
+        .stage-mem { background: linear-gradient(145deg, #00cec9, #0984e3); }
+        .stage-wb { background: linear-gradient(145deg, #00b894, #55efc4); }
+        .stage-name { font-size: 1.2em; }
+        .stage-reg { font-size: 0.7em; color: rgba(255,255,255,0.7); margin-top: 5px; }
+        /* Forward Paths */
+        .forward-paths {
+            position: relative;
+            height: 100px;
+            margin: 20px 0;
+        }
+        .forward-path {
+            position: absolute;
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .path-mem-ex {
+            background: linear-gradient(90deg, #00cec9, #e17055);
+            top: 20px;
+            left: 50%;
+            width: 25%;
+        }
+        .path-wb-ex {
+            background: linear-gradient(90deg, #00b894, #e17055);
+            top: 50px;
+            left: 25%;
+            width: 50%;
+        }
+        .path-label {
+            position: absolute;
+            font-size: 0.75em;
+            color: #fdcb6e;
+            background: rgba(0,0,0,0.5);
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        /* Simulator */
+        .simulator {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .simulator h3 {
+            color: #fdcb6e;
+            margin-bottom: 15px;
+        }
+        .sim-row {
+            display: grid;
+            grid-template-columns: 120px 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+            align-items: center;
+        }
+        .sim-row label { color: #dfe6e9; font-size: 0.9em; }
+        .sim-row input, .sim-row select {
+            padding: 8px;
+            border: 2px solid #636e72;
+            border-radius: 6px;
+            background: #1e272e;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+        .sim-row input:focus, .sim-row select:focus {
+            border-color: #00cec9;
+            outline: none;
+        }
+        .sim-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(145deg, #00cec9, #0984e3);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .sim-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,206,201,0.4);
+        }
+        .result-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .result-card {
+            background: #1e272e;
+            border: 2px solid #00cec9;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .result-card .label { color: #b2bec3; font-size: 0.85em; }
+        .result-card .value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            color: #00cec9;
+            margin-top: 5px;
+        }
+        .result-card .desc {
+            font-size: 0.75em;
+            color: #636e72;
+            margin-top: 5px;
+        }
+        /* Info Section */
+        .info-section {
+            grid-column: 1 / -1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .info-section h2 {
+            color: #00cec9;
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th { color: #00cec9; background: rgba(0,206,201,0.1); }
+        td { color: #dfe6e9; }
+        td:first-child { font-family: 'Courier New', monospace; color: #fdcb6e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Forwarding Unit (前推单元)</h1>
+        
+        <div class="main-layout">
+            <div class="fw-diagram">
+                <div class="fw-box">
+                    <div class="fw-title">Forwarding Unit</div>
+                    <div class="fw-ports">
+                        <div class="port-col">
+                            <div class="port-item"><div class="port-dot dot-in"></div>EX_Rs [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>EX_Rt [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>MEM_Rd [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>MEM_RegWrite</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>WB_Rd [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>WB_RegWrite</div>
+                        </div>
+                        <div class="port-col">
+                            <div class="port-item">ForwardA [1:0]<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">ForwardB [1:0]<div class="port-dot dot-out"></div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="logic-box">
+                    <h3>📝 前推逻辑</h3>
+                    <div class="logic-code">
+                        <span class="comment">// ForwardA 逻辑</span><br>
+                        <span class="keyword">if</span> (MEM_RegWrite && MEM_Rd != 0 && MEM_Rd == EX_Rs)<br>
+                        &nbsp;&nbsp;<span class="signal">ForwardA</span> = <span class="value">2'b10</span>; <span class="comment">// 从MEM前推</span><br>
+                        <span class="keyword">else if</span> (WB_RegWrite && WB_Rd != 0 && WB_Rd == EX_Rs)<br>
+                        &nbsp;&nbsp;<span class="signal">ForwardA</span> = <span class="value">2'b01</span>; <span class="comment">// 从WB前推</span><br>
+                        <span class="keyword">else</span><br>
+                        &nbsp;&nbsp;<span class="signal">ForwardA</span> = <span class="value">2'b00</span>; <span class="comment">// 无前推</span><br><br>
+                        <span class="comment">// ForwardB 逻辑类似，检查 EX_Rt</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pipeline-viz">
+                <h2>🔀 数据前推路径</h2>
+                
+                <div class="pipeline-stages">
+                    <div class="stage stage-if"><span class="stage-name">IF</span></div>
+                    <div class="stage stage-id"><span class="stage-name">ID</span><span class="stage-reg">IF/ID</span></div>
+                    <div class="stage stage-ex"><span class="stage-name">EX</span><span class="stage-reg">ID/EX</span></div>
+                    <div class="stage stage-mem"><span class="stage-name">MEM</span><span class="stage-reg">EX/MEM</span></div>
+                    <div class="stage stage-wb"><span class="stage-name">WB</span><span class="stage-reg">MEM/WB</span></div>
+                </div>
+                
+                <div style="position: relative; height: 80px;">
+                    <svg width="100%" height="80" style="position: absolute; top: 0; left: 0;">
+                        <!-- MEM to EX forward path -->
+                        <path d="M 75% 10 Q 60% 10, 50% 40" stroke="#00cec9" stroke-width="3" fill="none" marker-end="url(#arrow1)"/>
+                        <!-- WB to EX forward path -->
+                        <path d="M 90% 10 Q 70% 60, 50% 40" stroke="#00b894" stroke-width="3" fill="none" marker-end="url(#arrow2)"/>
+                        <defs>
+                            <marker id="arrow1" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <path d="M0,0 L0,6 L9,3 z" fill="#00cec9"/>
+                            </marker>
+                            <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <path d="M0,0 L0,6 L9,3 z" fill="#00b894"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                    <span class="path-label" style="top: 0; left: 55%;">ForwardA/B = 10</span>
+                    <span class="path-label" style="top: 50px; left: 65%;">ForwardA/B = 01</span>
+                </div>
+                
+                <div class="simulator">
+                    <h3>🧪 前推模拟器</h3>
+                    <div class="sim-row">
+                        <label>EX_Rs:</label>
+                        <input type="number" id="ex-rs" value="5" min="0" max="31">
+                        <input type="number" id="ex-rt" value="6" min="0" max="31" placeholder="EX_Rt">
+                    </div>
+                    <div class="sim-row">
+                        <label>MEM阶段:</label>
+                        <input type="number" id="mem-rd" value="5" min="0" max="31" placeholder="MEM_Rd">
+                        <select id="mem-regwrite">
+                            <option value="1">RegWrite=1</option>
+                            <option value="0">RegWrite=0</option>
+                        </select>
+                    </div>
+                    <div class="sim-row">
+                        <label>WB阶段:</label>
+                        <input type="number" id="wb-rd" value="6" min="0" max="31" placeholder="WB_Rd">
+                        <select id="wb-regwrite">
+                            <option value="1">RegWrite=1</option>
+                            <option value="0">RegWrite=0</option>
+                        </select>
+                    </div>
+                    <button class="sim-btn" onclick="simulate()">计算前推信号</button>
+                    
+                    <div class="result-panel">
+                        <div class="result-card">
+                            <div class="label">ForwardA</div>
+                            <div class="value" id="forward-a">2'b10</div>
+                            <div class="desc" id="forward-a-desc">从MEM前推</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="label">ForwardB</div>
+                            <div class="value" id="forward-b">2'b01</div>
+                            <div class="desc" id="forward-b-desc">从WB前推</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>📊 前推选择信号编码</h2>
+                <table>
+                    <tr>
+                        <th>Forward值</th>
+                        <th>数据来源</th>
+                        <th>描述</th>
+                        <th>优先级</th>
+                    </tr>
+                    <tr>
+                        <td>2'b00</td>
+                        <td>ID/EX 寄存器</td>
+                        <td>无数据冒险，使用寄存器堆读出的值</td>
+                        <td>最低</td>
+                    </tr>
+                    <tr>
+                        <td>2'b01</td>
+                        <td>MEM/WB 寄存器</td>
+                        <td>从WB阶段前推（2周期前的指令结果）</td>
+                        <td>中</td>
+                    </tr>
+                    <tr>
+                        <td>2'b10</td>
+                        <td>EX/MEM 寄存器</td>
+                        <td>从MEM阶段前推（1周期前的指令结果）</td>
+                        <td>最高</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function simulate() {
+            const exRs = parseInt(document.getElementById('ex-rs').value);
+            const exRt = parseInt(document.getElementById('ex-rt').value);
+            const memRd = parseInt(document.getElementById('mem-rd').value);
+            const memRegWrite = document.getElementById('mem-regwrite').value === '1';
+            const wbRd = parseInt(document.getElementById('wb-rd').value);
+            const wbRegWrite = document.getElementById('wb-regwrite').value === '1';
+            
+            // ForwardA logic
+            let forwardA = 0, forwardADesc = '无前推';
+            if (memRegWrite && memRd !== 0 && memRd === exRs) {
+                forwardA = 2; forwardADesc = '从MEM前推';
+            } else if (wbRegWrite && wbRd !== 0 && wbRd === exRs) {
+                forwardA = 1; forwardADesc = '从WB前推';
+            }
+            
+            // ForwardB logic
+            let forwardB = 0, forwardBDesc = '无前推';
+            if (memRegWrite && memRd !== 0 && memRd === exRt) {
+                forwardB = 2; forwardBDesc = '从MEM前推';
+            } else if (wbRegWrite && wbRd !== 0 && wbRd === exRt) {
+                forwardB = 1; forwardBDesc = '从WB前推';
+            }
+            
+            document.getElementById('forward-a').textContent = `2'b${forwardA.toString(2).padStart(2, '0')}`;
+            document.getElementById('forward-a-desc').textContent = forwardADesc;
+            document.getElementById('forward-b').textContent = `2'b${forwardB.toString(2).padStart(2, '0')}`;
+            document.getElementById('forward-b-desc').textContent = forwardBDesc;
+        }
+        
+        simulate();
+    </script>
+</body>
+</html>

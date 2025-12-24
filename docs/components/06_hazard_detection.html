@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hazard Detection Unit - MIPS CPU</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(90deg, #fd79a8, #e84393);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        /* Hazard Unit Box */
+        .hdu-diagram {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .hdu-box {
+            background: linear-gradient(145deg, #e84393, #fd79a8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(232,67,147,0.4);
+        }
+        .hdu-title {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .hdu-ports {
+            display: flex;
+            justify-content: space-between;
+        }
+        .port-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .port-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75em;
+            padding: 5px 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+        .port-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+        .dot-in { background: #74b9ff; }
+        .dot-out { background: #00b894; }
+        /* Hazard Types */
+        .hazard-types {
+            margin-top: 25px;
+        }
+        .hazard-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #fd79a8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .hazard-card:hover {
+            transform: translateX(5px);
+            border-left-color: #00b894;
+        }
+        .hazard-card.active {
+            border-left-color: #00b894;
+            background: rgba(0,184,148,0.1);
+        }
+        .hazard-card h3 {
+            color: #fd79a8;
+            font-size: 1em;
+            margin-bottom: 8px;
+        }
+        .hazard-card.active h3 { color: #00b894; }
+        .hazard-card p {
+            color: #dfe6e9;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+        .hazard-card .action {
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #fdcb6e;
+        }
+        /* Pipeline Visualization */
+        .pipeline-viz {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .pipeline-viz h2 {
+            color: #fd79a8;
+            margin-bottom: 20px;
+        }
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .timeline-label {
+            width: 80px;
+            font-size: 0.85em;
+            color: #b2bec3;
+        }
+        .timeline-stages {
+            display: flex;
+            gap: 5px;
+            flex: 1;
+        }
+        .timeline-cell {
+            width: 50px;
+            height: 35px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        .cell-if { background: #636e72; }
+        .cell-id { background: #6c5ce7; }
+        .cell-ex { background: #e17055; }
+        .cell-mem { background: #00cec9; }
+        .cell-wb { background: #00b894; }
+        .cell-stall { background: #d63031; border: 2px dashed #fff; }
+        .cell-flush { background: transparent; border: 2px dashed #d63031; color: #d63031; }
+        .cell-empty { background: transparent; border: 1px solid #636e72; }
+        .cycle-header {
+            display: flex;
+            gap: 5px;
+            margin-left: 90px;
+            margin-bottom: 10px;
+        }
+        .cycle-num {
+            width: 50px;
+            text-align: center;
+            font-size: 0.75em;
+            color: #636e72;
+        }
+        /* Scenario Selector */
+        .scenario-selector {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .scenario-selector h3 {
+            color: #fdcb6e;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .scenario-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .scenario-btn {
+            padding: 8px 15px;
+            border: 2px solid #fd79a8;
+            border-radius: 20px;
+            background: transparent;
+            color: #fd79a8;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85em;
+        }
+        .scenario-btn:hover, .scenario-btn.active {
+            background: #fd79a8;
+            color: #fff;
+        }
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8em;
+        }
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        /* Info Section */
+        .info-section {
+            grid-column: 1 / -1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .info-section h2 {
+            color: #fd79a8;
+            margin-bottom: 15px;
+        }
+        .logic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .logic-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .logic-card h3 {
+            color: #fdcb6e;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .logic-card pre {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #dfe6e9;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        .logic-card .keyword { color: #e17055; }
+        .logic-card .signal { color: #fdcb6e; }
+        .logic-card .comment { color: #636e72; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚠️ Hazard Detection Unit (冒险检测单元)</h1>
+        
+        <div class="main-layout">
+            <div class="hdu-diagram">
+                <div class="hdu-box">
+                    <div class="hdu-title">Hazard Detection Unit</div>
+                    <div class="hdu-ports">
+                        <div class="port-col">
+                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Rs [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Rt [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Branch</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>ID_Jump</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>EX_Rt [4:0]</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>EX_MemRead</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>Branch_Taken</div>
+                            <div class="port-item"><div class="port-dot dot-in"></div>Pred_Taken</div>
+                        </div>
+                        <div class="port-col">
+                            <div class="port-item">Stall_IF<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">Stall_ID<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">Flush_IF_ID<div class="port-dot dot-out"></div></div>
+                            <div class="port-item">Flush_ID_EX<div class="port-dot dot-out"></div></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hazard-types">
+                    <div class="hazard-card active" data-type="load-use">
+                        <h3>🔴 Load-Use 数据冒险</h3>
+                        <p>LW指令后紧跟使用加载数据的指令，需要停顿一个周期等待数据从存储器返回。</p>
+                        <div class="action">Action: Stall IF, Stall ID, Flush ID/EX</div>
+                    </div>
+                    <div class="hazard-card" data-type="branch">
+                        <h3>🟡 分支预测错误</h3>
+                        <p>分支预测失败时，需要冲刷已经错误取出的指令。</p>
+                        <div class="action">Action: Flush IF/ID</div>
+                    </div>
+                    <div class="hazard-card" data-type="jump">
+                        <h3>🟢 跳转冒险</h3>
+                        <p>无条件跳转指令(J/JAL/JR)需要冲刷延迟槽中的指令。</p>
+                        <div class="action">Action: Flush IF/ID</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pipeline-viz">
+                <h2>📊 流水线时序图</h2>
+                
+                <div class="scenario-selector">
+                    <h3>选择场景</h3>
+                    <div class="scenario-btns">
+                        <button class="scenario-btn active" onclick="showScenario('load-use')">Load-Use冒险</button>
+                        <button class="scenario-btn" onclick="showScenario('branch')">分支预测错误</button>
+                        <button class="scenario-btn" onclick="showScenario('normal')">正常执行</button>
+                    </div>
+                </div>
+                
+                <div class="cycle-header" id="cycle-header">
+                    <div class="cycle-num">CC1</div>
+                    <div class="cycle-num">CC2</div>
+                    <div class="cycle-num">CC3</div>
+                    <div class="cycle-num">CC4</div>
+                    <div class="cycle-num">CC5</div>
+                    <div class="cycle-num">CC6</div>
+                    <div class="cycle-num">CC7</div>
+                    <div class="cycle-num">CC8</div>
+                </div>
+                
+                <div class="timeline" id="timeline">
+                    <!-- Generated by JS -->
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-box cell-if"></div>IF</div>
+                    <div class="legend-item"><div class="legend-box cell-id"></div>ID</div>
+                    <div class="legend-item"><div class="legend-box cell-ex"></div>EX</div>
+                    <div class="legend-item"><div class="legend-box cell-mem"></div>MEM</div>
+                    <div class="legend-item"><div class="legend-box cell-wb"></div>WB</div>
+                    <div class="legend-item"><div class="legend-box cell-stall"></div>Stall</div>
+                    <div class="legend-item"><div class="legend-box cell-flush"></div>Flush</div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>📝 检测逻辑</h2>
+                <div class="logic-grid">
+                    <div class="logic-card">
+                        <h3>Load-Use 冒险检测</h3>
+                        <pre><span class="comment">// 检测 Load-Use 冒险</span>
+<span class="keyword">if</span> (EX_MemRead && 
+    ((EX_Rt == ID_Rs) || (EX_Rt == ID_Rt))) {
+    <span class="signal">Stall_IF</span>   = 1;
+    <span class="signal">Stall_ID</span>   = 1;
+    <span class="signal">Flush_ID_EX</span> = 1;  <span class="comment">// 插入气泡</span>
+}</pre>
+                    </div>
+                    <div class="logic-card">
+                        <h3>分支冒险检测</h3>
+                        <pre><span class="comment">// 检测分支预测错误</span>
+<span class="keyword">if</span> (Branch_Taken != Pred_Taken) {
+    <span class="signal">Flush_IF_ID</span> = 1;  <span class="comment">// 冲刷错误指令</span>
+}
+
+<span class="comment">// 检测跳转指令</span>
+<span class="keyword">if</span> (ID_Jump) {
+    <span class="signal">Flush_IF_ID</span> = 1;
+}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const scenarios = {
+            'load-use': {
+                instructions: [
+                    { name: 'LW $t1, 0($t0)', stages: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', ''] },
+                    { name: 'ADD $t2, $t1, $t3', stages: ['', 'IF', 'ID', 'stall', 'EX', 'MEM', 'WB', ''] },
+                    { name: 'SUB $t4, $t2, $t5', stages: ['', '', 'IF', 'stall', 'ID', 'EX', 'MEM', 'WB'] },
+                ],
+                highlight: 'load-use'
+            },
+            'branch': {
+                instructions: [
+                    { name: 'BEQ $t0, $t1, label', stages: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', ''] },
+                    { name: '(wrong path)', stages: ['', 'IF', 'flush', '', '', '', '', ''] },
+                    { name: 'label: ADD ...', stages: ['', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''] },
+                ],
+                highlight: 'branch'
+            },
+            'normal': {
+                instructions: [
+                    { name: 'ADD $t0, $t1, $t2', stages: ['IF', 'ID', 'EX', 'MEM', 'WB', '', '', ''] },
+                    { name: 'SUB $t3, $t0, $t4', stages: ['', 'IF', 'ID', 'EX', 'MEM', 'WB', '', ''] },
+                    { name: 'AND $t5, $t3, $t6', stages: ['', '', 'IF', 'ID', 'EX', 'MEM', 'WB', ''] },
+                    { name: 'OR $t7, $t5, $t8', stages: ['', '', '', 'IF', 'ID', 'EX', 'MEM', 'WB'] },
+                ],
+                highlight: null
+            }
+        };
+        
+        function showScenario(type) {
+            const scenario = scenarios[type];
+            const timeline = document.getElementById('timeline');
+            
+            // Update buttons
+            document.querySelectorAll('.scenario-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update hazard cards
+            document.querySelectorAll('.hazard-card').forEach(card => {
+                card.classList.remove('active');
+                if (card.dataset.type === scenario.highlight) card.classList.add('active');
+            });
+            
+            // Generate timeline
+            timeline.innerHTML = scenario.instructions.map(inst => `
+                <div class="timeline-row">
+                    <div class="timeline-label">${inst.name}</div>
+                    <div class="timeline-stages">
+                        ${inst.stages.map(s => {
+                            if (!s) return '<div class="timeline-cell cell-empty"></div>';
+                            if (s === 'stall') return '<div class="timeline-cell cell-stall">⏸</div>';
+                            if (s === 'flush') return '<div class="timeline-cell cell-flush">✕</div>';
+                            return `<div class="timeline-cell cell-${s.toLowerCase()}">${s}</div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        showScenario('load-use');
+    </script>
+</body>
+</html>

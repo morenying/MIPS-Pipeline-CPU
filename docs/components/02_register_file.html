@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register File - MIPS CPU</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        /* Register File Diagram */
+        .reg-file-diagram {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            position: relative;
+        }
+        .reg-file-box {
+            background: linear-gradient(145deg, #2d3436, #636e72);
+            border: 3px solid #6c5ce7;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .reg-file-title {
+            text-align: center;
+            font-size: 1.3em;
+            color: #6c5ce7;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        /* Ports */
+        .ports-container {
+            display: flex;
+            justify-content: space-between;
+        }
+        .port-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .port-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .port-item:hover {
+            background: rgba(108,92,231,0.3);
+            transform: translateX(5px);
+        }
+        .port-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .port-in { background: #e17055; }
+        .port-out { background: #00b894; }
+        .port-ctrl { background: #fdcb6e; }
+        /* Register Grid */
+        .register-grid {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .register-grid h2 {
+            color: #00cec9;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .reg-table {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .reg-cell {
+            background: linear-gradient(145deg, #2d3436, #1e272e);
+            border: 1px solid #636e72;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75em;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .reg-cell:hover {
+            border-color: #00cec9;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,206,201,0.3);
+        }
+        .reg-cell.zero {
+            background: linear-gradient(145deg, #636e72, #2d3436);
+            border-color: #e17055;
+        }
+        .reg-cell .reg-name {
+            color: #fdcb6e;
+            font-weight: bold;
+        }
+        .reg-cell .reg-value {
+            color: #74b9ff;
+            font-size: 0.9em;
+            margin-top: 3px;
+        }
+        /* Info Section */
+        .info-section {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .info-section h2 {
+            color: #00cec9;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #00cec9;
+            padding-bottom: 10px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .feature-card {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #6c5ce7;
+        }
+        .feature-card h3 {
+            color: #fdcb6e;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            color: #dfe6e9;
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9em;
+        }
+        th { color: #00cec9; }
+        td { color: #dfe6e9; }
+        td:first-child { font-family: 'Courier New', monospace; }
+        /* Animation */
+        @keyframes highlight {
+            0%, 100% { box-shadow: 0 0 0 rgba(0,206,201,0); }
+            50% { box-shadow: 0 0 20px rgba(0,206,201,0.8); }
+        }
+        .reg-cell.active { animation: highlight 1s infinite; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📁 Register File (寄存器堆)</h1>
+        
+        <div class="main-content">
+            <div class="reg-file-diagram">
+                <h2 style="color: #6c5ce7; margin-bottom: 15px;">模块结构</h2>
+                
+                <div class="reg-file-box">
+                    <div class="reg-file-title">32 x 32-bit Register File</div>
+                    
+                    <div class="ports-container">
+                        <div class="port-group">
+                            <div class="port-item">
+                                <div class="port-dot port-in"></div>
+                                <span>read_addr1 [4:0]</span>
+                            </div>
+                            <div class="port-item">
+                                <div class="port-dot port-in"></div>
+                                <span>read_addr2 [4:0]</span>
+                            </div>
+                            <div class="port-item">
+                                <div class="port-dot port-in"></div>
+                                <span>write_addr [4:0]</span>
+                            </div>
+                            <div class="port-item">
+                                <div class="port-dot port-in"></div>
+                                <span>write_data [31:0]</span>
+                            </div>
+                            <div class="port-item">
+                                <div class="port-dot port-ctrl"></div>
+                                <span>write_en</span>
+                            </div>
+                            <div class="port-item">
+                                <div class="port-dot port-ctrl"></div>
+                                <span>clk</span>
+                            </div>
+                        </div>
+                        
+                        <div class="port-group">
+                            <div class="port-item">
+                                <span>read_data1 [31:0]</span>
+                                <div class="port-dot port-out"></div>
+                            </div>
+                            <div class="port-item">
+                                <span>read_data2 [31:0]</span>
+                                <div class="port-dot port-out"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-top: 15px;">
+                    <h3 style="color: #fdcb6e; margin-bottom: 10px;">⚡ 关键特性</h3>
+                    <ul style="color: #dfe6e9; font-size: 0.9em; padding-left: 20px; line-height: 1.8;">
+                        <li>2个读端口，1个写端口</li>
+                        <li>读操作：组合逻辑（异步）</li>
+                        <li>写操作：时钟上升沿同步</li>
+                        <li>$0 寄存器硬连线为 0</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="register-grid">
+                <h2>32个通用寄存器</h2>
+                <div class="reg-table" id="reg-table">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>📊 MIPS 寄存器约定</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>$zero ($0)</h3>
+                    <p>常量0，写入被忽略</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$at ($1)</h3>
+                    <p>汇编器临时寄存器</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$v0-$v1 ($2-$3)</h3>
+                    <p>函数返回值</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$a0-$a3 ($4-$7)</h3>
+                    <p>函数参数</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$t0-$t9 ($8-$15,$24-$25)</h3>
+                    <p>临时寄存器（调用者保存）</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$s0-$s7 ($16-$23)</h3>
+                    <p>保存寄存器（被调用者保存）</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$gp ($28)</h3>
+                    <p>全局指针</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$sp ($29)</h3>
+                    <p>栈指针</p>
+                </div>
+                <div class="feature-card">
+                    <h3>$ra ($31)</h3>
+                    <p>返回地址</p>
+                </div>
+            </div>
+            
+            <h2 style="margin-top: 25px;">📋 端口定义</h2>
+            <table>
+                <tr><th>端口名</th><th>方向</th><th>位宽</th><th>描述</th></tr>
+                <tr><td>clk</td><td>Input</td><td>1</td><td>时钟信号</td></tr>
+                <tr><td>rst_n</td><td>Input</td><td>1</td><td>异步复位</td></tr>
+                <tr><td>read_addr1</td><td>Input</td><td>5</td><td>读端口1地址 (rs)</td></tr>
+                <tr><td>read_addr2</td><td>Input</td><td>5</td><td>读端口2地址 (rt)</td></tr>
+                <tr><td>write_en</td><td>Input</td><td>1</td><td>写使能</td></tr>
+                <tr><td>write_addr</td><td>Input</td><td>5</td><td>写端口地址</td></tr>
+                <tr><td>write_data</td><td>Input</td><td>32</td><td>写入数据</td></tr>
+                <tr><td>read_data1</td><td>Output</td><td>32</td><td>读端口1数据</td></tr>
+                <tr><td>read_data2</td><td>Output</td><td>32</td><td>读端口2数据</td></tr>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const regNames = [
+            '$zero', '$at', '$v0', '$v1', '$a0', '$a1', '$a2', '$a3',
+            '$t0', '$t1', '$t2', '$t3', '$t4', '$t5', '$t6', '$t7',
+            '$s0', '$s1', '$s2', '$s3', '$s4', '$s5', '$s6', '$s7',
+            '$t8', '$t9', '$k0', '$k1', '$gp', '$sp', '$fp', '$ra'
+        ];
+        
+        const regTable = document.getElementById('reg-table');
+        for (let i = 0; i < 32; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'reg-cell' + (i === 0 ? ' zero' : '');
+            cell.innerHTML = `
+                <div class="reg-name">${regNames[i]}</div>
+                <div class="reg-value">$${i}</div>
+            `;
+            cell.onclick = () => {
+                document.querySelectorAll('.reg-cell').forEach(c => c.classList.remove('active'));
+                cell.classList.add('active');
+            };
+            regTable.appendChild(cell);
+        }
+    </script>
+</body>
+</html>
