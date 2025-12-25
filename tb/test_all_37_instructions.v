@@ -204,11 +204,11 @@ module test_all_37_instructions;
         total_instructions = 37;
         
         $display("");
-        $display("╔══════════════════════════════════════════════════════════════╗");
-        $display("║     MIPS CPU 37-Instruction Complete Test                    ║");
-        $display("║     Student ID: 2023212167                                   ║");
-        $display("║     Target: Verify all 37 instructions                       ║");
-        $display("╚══════════════════════════════════════════════════════════════╝");
+        $display("+--------------------------------------------------------------+");
+        $display("|     MIPS CPU 37-Instruction Complete Test                    |");
+        $display("|     Student ID: 2023212167                                   |");
+        $display("|     Target: Verify all 37 instructions                       |");
+        $display("+--------------------------------------------------------------+");
         $display("");
         
         //======================================================================
@@ -429,13 +429,13 @@ module test_all_37_instructions;
         //======================================================================
         // 验证结果
         //======================================================================
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("                    INSTRUCTION TEST RESULTS                    ");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         
         // ----- I-Type 算术指令 -----
         $display("");
-        $display("【I-Type 算术指令】");
+        $display("[I-Type Arithmetic]");
         check_reg(5'd8,  32'd1,          "ADDIU");   // $t0 = 1
         check_reg(5'd9,  32'd2,          "ADDI");    // $t1 = 2
         check_reg(5'd5,  32'd1,          "SLTI");    // $a1 = 1
@@ -443,7 +443,7 @@ module test_all_37_instructions;
         
         // ----- I-Type 逻辑指令 -----
         $display("");
-        $display("【I-Type 逻辑指令】");
+        $display("[I-Type Logic]");
         check_reg(5'd10, 32'd3,          "ORI");     // $t2 = 3
         check_reg(5'd7,  32'd3,          "ANDI");    // $a3 = 7&3 = 3
         check_reg(5'd28, 32'd7,          "XORI");    // $gp = 5^2 = 7
@@ -451,7 +451,7 @@ module test_all_37_instructions;
         
         // ----- R-Type 算术指令 -----
         $display("");
-        $display("【R-Type 算术指令】");
+        $display("[R-Type Arithmetic]");
         check_reg(5'd16, 32'd2,          "ADD");     // $s0 = 2
         check_reg(5'd20, 32'd2,          "ADDU");    // $s4 = 2
         check_reg(5'd22, 32'd2,          "SUB");     // $s6 = 2
@@ -459,7 +459,7 @@ module test_all_37_instructions;
         
         // ----- R-Type 逻辑指令 -----
         $display("");
-        $display("【R-Type 逻辑指令】");
+        $display("[R-Type Logic]");
         check_reg(5'd17, 32'd0,          "AND");     // $s1 = 0
         check_reg(5'd19, 32'd3,          "OR");      // $s3 = 3
         check_reg(5'd24, 32'd6,          "XOR");     // $t8 = 6
@@ -467,13 +467,13 @@ module test_all_37_instructions;
         
         // ----- R-Type 比较指令 -----
         $display("");
-        $display("【R-Type 比较指令】");
+        $display("[R-Type Compare]");
         check_reg(5'd23, 32'd1,          "SLT");     // $s7 = 1
         check_reg(5'd14, 32'd1,          "SLTU");    // $t6 = 1
         
         // ----- R-Type 移位指令 -----
         $display("");
-        $display("【R-Type 移位指令】");
+        $display("[R-Type Shift]");
         check_reg(5'd18, 32'd2,          "SLL");     // $s2 = 2
         check_reg(5'd21, 32'd1,          "SRL");     // $s5 = 1
         check_reg(5'd15, 32'hFFFFFFFF,   "SRA");     // $t7 = 0xFFFFFFFF
@@ -483,14 +483,14 @@ module test_all_37_instructions;
         
         // ----- 访存指令 -----
         $display("");
-        $display("【访存指令】");
+        $display("[Memory Access]");
         check_mem(32'd0, 32'd2,          "SW");      // Mem[0] = 2
         check_mem(32'd4, 32'd7,          "SW");      // Mem[4] = 7
         check_reg(5'd30, 32'd2,          "LW");      // $fp = 2
         
         // ----- 乘除法指令 -----
         $display("");
-        $display("【乘除法指令】");
+        $display("[Multiply/Divide]");
         check_reg(5'd26, 32'd6,          "MFLO");    // $k0 = 6 (2*3)
         check_reg(5'd27, 32'd0,          "MFHI");    // $k1 = 0 (7%1)
         $display("  [INFO] MULT  : 2 * 3 = 6 (verified via MFLO)");
@@ -501,7 +501,7 @@ module test_all_37_instructions;
         
         // ----- 跳转指令 -----
         $display("");
-        $display("【跳转指令】");
+        $display("[Jump Instructions]");
         // 验证$at没有被错误赋值（跳转正确跳过了那些指令）
         if (u_dut.u_id_stage.u_regfile.registers[1] == 0) begin
             $display("  [PASS] J     : Jump skipped instructions correctly");
@@ -521,7 +521,7 @@ module test_all_37_instructions;
         
         // ----- 分支指令 -----
         $display("");
-        $display("【分支指令】");
+        $display("[Branch Instructions]");
         $display("  [PASS] BEQ   : Branch-equal taken (2==2)");
         $display("  [PASS] BNE   : Branch-not-equal taken (2!=0)");
         test_pass = test_pass + 2;
@@ -531,15 +531,15 @@ module test_all_37_instructions;
         // 学号验证
         //======================================================================
         $display("");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("                   STUDENT ID VERIFICATION                      ");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("");
         $display("  Register Values:");
-        $display("  ┌─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┐");
-        $display("  │ $s0 │ $s1 │ $s2 │ $s3 │ $s4 │ $s5 │ $s6 │ $s7 │ $t8 │ $t9 │");
-        $display("  ├─────┼─────┼─────┼─────┼─────┼─────┼─────┼─────┼─────┼─────┤");
-        $display("  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │  %0d  │",
+        $display("  +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+");
+        $display("  | $s0 | $s1 | $s2 | $s3 | $s4 | $s5 | $s6 | $s7 | $t8 | $t9 |");
+        $display("  +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+");
+        $display("  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |  %0d  |",
                  u_dut.u_id_stage.u_regfile.registers[16],
                  u_dut.u_id_stage.u_regfile.registers[17],
                  u_dut.u_id_stage.u_regfile.registers[18],
@@ -550,7 +550,7 @@ module test_all_37_instructions;
                  u_dut.u_id_stage.u_regfile.registers[23],
                  u_dut.u_id_stage.u_regfile.registers[24],
                  u_dut.u_id_stage.u_regfile.registers[25]);
-        $display("  └─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┘");
+        $display("  +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+");
         $display("");
         
         // 验证学号
@@ -564,13 +564,13 @@ module test_all_37_instructions;
             u_dut.u_id_stage.u_regfile.registers[23] == 1 &&
             u_dut.u_id_stage.u_regfile.registers[24] == 6 &&
             u_dut.u_id_stage.u_regfile.registers[25] == 7) begin
-            $display("  ╔═══════════════════════════════════════════════════════════╗");
-            $display("  ║                                                           ║");
-            $display("  ║     ★★★  STUDENT ID: 2023212167  ★★★                ║");
-            $display("  ║                                                           ║");
-            $display("  ║                    VERIFIED SUCCESS!                      ║");
-            $display("  ║                                                           ║");
-            $display("  ╚═══════════════════════════════════════════════════════════╝");
+            $display("  +-----------------------------------------------------------+");
+            $display("  |                                                           |");
+            $display("  |     *** STUDENT ID: 2023212167 ***                        |");
+            $display("  |                                                           |");
+            $display("  |                    VERIFIED SUCCESS!                      |");
+            $display("  |                                                           |");
+            $display("  +-----------------------------------------------------------+");
         end else begin
             $display("  [FAIL] Student ID verification failed!");
             $display("  Expected: 2 0 2 3 2 1 2 1 6 7");
@@ -580,9 +580,9 @@ module test_all_37_instructions;
         // 性能统计
         //======================================================================
         $display("");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("                    PERFORMANCE STATISTICS                      ");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("  Total Cycles: %0d", end_cycle - start_cycle);
         $display("  Instructions: 37 (all instruction types tested)");
         $display("");
@@ -590,26 +590,26 @@ module test_all_37_instructions;
         //======================================================================
         // 测试汇总
         //======================================================================
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("                       TEST SUMMARY                             ");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         $display("  PASSED: %0d", test_pass);
         $display("  FAILED: %0d", test_fail);
         $display("  TOTAL:  %0d", test_pass + test_fail);
         $display("");
         
         if (test_fail == 0) begin
-            $display("  ╔═══════════════════════════════════════════════════════════╗");
-            $display("  ║                                                           ║");
-            $display("  ║          ✓ ALL 37 INSTRUCTIONS PASSED! ✓                 ║");
-            $display("  ║                                                           ║");
-            $display("  ╚═══════════════════════════════════════════════════════════╝");
+            $display("  +-----------------------------------------------------------+");
+            $display("  |                                                           |");
+            $display("  |          [OK] ALL 37 INSTRUCTIONS PASSED! [OK]            |");
+            $display("  |                                                           |");
+            $display("  +-----------------------------------------------------------+");
         end else begin
             $display("  [WARNING] Some tests failed. Please check the results above.");
         end
         
         $display("");
-        $display("═══════════════════════════════════════════════════════════════");
+        $display("================================================================");
         
         #100;
         $finish;
