@@ -362,6 +362,66 @@ gtkwave mips_cpu_tb.vcd
 | test_pipeline_regs | 407 | ALL PASSED |
 | test_load_use_hazard | 4 | ALL PASSED (学号: 2023212167) |
 | test_branch_data_hazard | 12 | ALL PASSED (学号: 2023212167) |
+| **test_all_37_instructions** | **38** | **ALL PASSED (学号: 2023212167)** |
+
+---
+
+## 17. 37条指令完整测试 (学号验证版)
+
+**文件：** `tb/test_all_37_instructions.v`
+**功能：** 测试全部37条MIPS指令，通过计算在寄存器中产生学号
+**学号：** 2023212167
+
+**编译运行：**
+```cmd
+iverilog -o test_all_37_instructions.vvp -I rtl/include -g2012 rtl/*.v tb/test_all_37_instructions.v
+vvp test_all_37_instructions.vvp
+```
+
+**查看波形：**
+```cmd
+gtkwave test_all_37_instructions.vcd
+```
+
+**预期结果：** 
+- PASSED: 38, FAILED: 0
+- 学号验证表格：
+  ```
+  │ $s0 │ $s1 │ $s2 │ $s3 │ $s4 │ $s5 │ $s6 │ $s7 │ $t8 │ $t9 │
+  │  2  │  0  │  2  │  3  │  2  │  1  │  2  │  1  │  6  │  7  │
+  ```
+- 显示 `★★★ STUDENT ID: 2023212167 ★★★ VERIFIED SUCCESS!`
+- 显示 `✓ ALL 37 INSTRUCTIONS PASSED! ✓`
+
+**测试的37条指令：**
+
+| 类型 | 指令 |
+|------|------|
+| R-Type算术 | ADD, ADDU, SUB, SUBU |
+| R-Type逻辑 | AND, OR, XOR, NOR |
+| R-Type比较 | SLT, SLTU |
+| R-Type移位 | SLL, SRL, SRA, SLLV, SRLV, SRAV |
+| R-Type跳转 | JR |
+| R-Type乘除 | MULT, MULTU, DIV, DIVU, MFHI, MFLO |
+| I-Type算术 | ADDI, ADDIU, SLTI, SLTIU |
+| I-Type逻辑 | ANDI, ORI, XORI, LUI |
+| I-Type访存 | LW, SW |
+| I-Type分支 | BEQ, BNE |
+| J-Type | J, JAL |
+
+**学号计算方式：**
+- $s0 = ADD(1+1) = 2
+- $s1 = AND(1&0) = 0
+- $s2 = SLL(1<<1) = 2
+- $s3 = OR(1|2) = 3
+- $s4 = ADDU(1+1) = 2
+- $s5 = SRL(2>>1) = 1
+- $s6 = SUB(3-1) = 2
+- $s7 = SLT(1<2) = 1
+- $t8 = XOR(5^3) = 6
+- $t9 = SUBU(7-0) = 7
+
+**详细文档：** 参见 `docs/instruction_test_guide.md`
 
 ---
 
