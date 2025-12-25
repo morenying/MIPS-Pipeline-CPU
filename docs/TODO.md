@@ -8,6 +8,16 @@
 **当前状态：**
 - 需要程序员手动在分支指令前插入NOP
 - 测试代码中使用NOP来避免冒险（取巧方案）
+- `test_end_to_end.v` 中 BEQ 测试需要 3 个 NOP 才能正确工作
+- `test_branch.v` 中只用 1 个 NOP 能通过是因为它是第一个测试，没有状态污染
+
+**根本原因：**
+分支比较在 ID 阶段进行，直接使用 `id_read_data1` 和 `id_read_data2`：
+```verilog
+// mips_cpu_top.v
+assign branch_equal = (id_read_data1 == id_read_data2);
+```
+这些值来自寄存器堆的异步读取，没有前推机制。当前面的 ADDI 指令还在流水线中时，寄存器堆中的值是旧的。
 
 **示例：**
 ```asm
@@ -34,7 +44,15 @@ beq  $t0, $t1, skip   # 读 $t0, $t1 - 此时$t0/$t1可能还没写回！
 - `rtl/hazard_detection_unit.v`
 - `rtl/mips_cpu_top.v`
 
-**优先级：** 中
+**优先级：** 高（影响程序正确性）
+
+**测试验证：**
+修复后应能通过以下测试（无需额外NOP）：
+```asm
+addi $t0, $zero, 5
+addi $t1, $zero, 5
+beq  $t0, $t1, target  # 应该能正确跳转
+```
 
 ---
 

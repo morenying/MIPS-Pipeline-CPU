@@ -99,12 +99,32 @@ module test_end_to_end;
         end
     endtask
     
+    // 清空分支预测器
+    task clear_bht;
+        begin
+            for (i = 0; i < 64; i = i + 1) begin
+                u_dut.u_branch_pred.bht[i] = 2'b01;  // WNT - 弱不跳转
+            end
+        end
+    endtask
+    
+    // 清空数据存储器
+    task clear_dmem;
+        begin
+            for (i = 0; i < 1024; i = i + 1) begin
+                u_dut.u_mem_stage.u_dmem.mem[i] = 32'h00000000;
+            end
+        end
+    endtask
+    
     // 在复位期间加载指令并清空状态
     task load_and_reset;
         begin
             rst_n = 1'b0;
             clear_imem();
             clear_regs();
+            clear_bht();
+            clear_dmem();
             #(CLK_PERIOD * 2);
         end
     endtask
@@ -388,20 +408,24 @@ module test_end_to_end;
         u_dut.u_if_stage.u_imem.mem[0] = encode_itype(`OP_ADDI, 5'd0, 5'd8, 16'd5);
         // addi $t1, $zero, 5
         u_dut.u_if_stage.u_imem.mem[1] = encode_itype(`OP_ADDI, 5'd0, 5'd9, 16'd5);
-        // nop (avoid branch data hazard)
+        // nop (等待数据写回)
         u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
-        // beq $t0, $t1, +2 (skip next 2 instructions)
-        u_dut.u_if_stage.u_imem.mem[3] = encode_itype(`OP_BEQ, 5'd8, 5'd9, 16'd2);
+        // nop (等待数据写回)
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h00000000;
+        // nop (等待数据写回)
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h00000000;
+        // beq $t0, $t1, +2 (跳过2条指令)
+        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_BEQ, 5'd8, 5'd9, 16'd2);
         // addi $s0, $zero, 1 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[4] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
+        u_dut.u_if_stage.u_imem.mem[6] = encode_itype(`OP_ADDI, 5'd0, 5'd16, 16'd1);
         // addi $s1, $zero, 2 (should be skipped)
-        u_dut.u_if_stage.u_imem.mem[5] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
-        // addi $s2, $zero, 3 (should execute)
-        u_dut.u_if_stage.u_imem.mem[6] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
-        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[7] = encode_itype(`OP_ADDI, 5'd0, 5'd17, 16'd2);
+        // addi $s2, $zero, 3 (should execute - target)
+        u_dut.u_if_stage.u_imem.mem[8] = encode_itype(`OP_ADDI, 5'd0, 5'd18, 16'd3);
+        u_dut.u_if_stage.u_imem.mem[9] = 32'h00000000;
         
         release_reset();
-        wait_cycles(16);
+        wait_cycles(20);
         check_register(16, 32'd0, "BEQ skip $s0");
         check_register(17, 32'd0, "BEQ skip $s1");
         check_register(18, 32'd3, "BEQ target $s2");
