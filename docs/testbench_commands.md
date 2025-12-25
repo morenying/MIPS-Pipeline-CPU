@@ -184,7 +184,7 @@ vvp test_branch.vvp
 gtkwave test_branch.vcd
 ```
 
-**预期结果：** PASSED: 17, FAILED: 0, 显示 `ALL TESTS PASSED!`
+**预期结果：** PASSED: 18, FAILED: 0, 显示 `ALL TESTS PASSED!`
 
 ---
 
@@ -268,8 +268,63 @@ gtkwave test_pipeline_regs.vcd
 
 ---
 
-## 14. 主测试平台
-![1766631570144](image/testbench_commands/1766631570144.png)
+## 14. Load-Use冒险对比测试
+
+**文件：** `tb/test_load_use_hazard.v`
+**功能：** Load-Use冒险对比测试，验证停顿机制和前推机制
+**学号：** 2023212167 (结果: $3=0x00202321, $4=0x00002167)
+
+**编译运行：**
+```cmd
+iverilog -o test_load_use_hazard.vvp -I rtl/include tb/test_load_use_hazard.v rtl/mips_cpu_top.v rtl/if_stage.v rtl/id_stage.v rtl/ex_stage.v rtl/mem_stage.v rtl/wb_stage.v rtl/if_id_reg.v rtl/id_ex_reg.v rtl/ex_mem_reg.v rtl/mem_wb_reg.v rtl/instruction_memory.v rtl/register_file.v rtl/control_unit.v rtl/alu_control.v rtl/alu.v rtl/data_memory.v rtl/forwarding_unit.v rtl/hazard_detection_unit.v rtl/branch_predictor.v rtl/mult_div_unit.v
+vvp test_load_use_hazard.vvp
+```
+
+**查看波形：**
+```cmd
+gtkwave test_load_use_hazard.vcd
+```
+
+**预期结果：** 
+- PASSED: 4, FAILED: 0
+- $3 = 0x00202321 (202321)
+- $4 = 0x00002167 (2167)
+- 拼接 = 2023212167 (学号)
+
+**波形观察要点：**
+- Test1: `stall_if`, `stall_id` 在 LW→ADD 时触发
+- Test2: 无停顿，`forward_a` 或 `forward_b` 触发
+
+---
+
+## 15. 分支数据冒险测试
+
+**文件：** `tb/test_branch_data_hazard.v`
+**功能：** 分支数据冒险测试，验证无需手动插入NOP
+**学号：** 2023212167 (结果: $3=0x00202321, $4=0x00002167)
+
+**编译运行：**
+```cmd
+iverilog -o test_branch_data_hazard.vvp -I rtl/include tb/test_branch_data_hazard.v rtl/mips_cpu_top.v rtl/if_stage.v rtl/id_stage.v rtl/ex_stage.v rtl/mem_stage.v rtl/wb_stage.v rtl/if_id_reg.v rtl/id_ex_reg.v rtl/ex_mem_reg.v rtl/mem_wb_reg.v rtl/instruction_memory.v rtl/register_file.v rtl/control_unit.v rtl/alu_control.v rtl/alu.v rtl/data_memory.v rtl/forwarding_unit.v rtl/hazard_detection_unit.v rtl/branch_predictor.v rtl/mult_div_unit.v
+vvp test_branch_data_hazard.vvp
+```
+
+**查看波形：**
+```cmd
+gtkwave test_branch_data_hazard.vcd
+```
+
+**预期结果：** 
+- PASSED: 12, FAILED: 0
+- 分支数据冒险自动停顿，无需手动插入NOP
+- $3 = 0x00202321 (202321)
+- $4 = 0x00002167 (2167)
+- 拼接 = 2023212167 (学号)
+
+---
+
+## 16. 主测试平台
+
 **文件：** `tb/mips_cpu_tb.v`
 **功能：** CPU 主测试平台，提供时钟、复位，加载测试程序
 
@@ -300,11 +355,13 @@ gtkwave mips_cpu_tb.vcd
 | test_branch_predictor | 130+ | ALL PASSED |
 | test_mult_div | 110+ | ALL PASSED |
 | test_basic_instructions | 16 | ALL PASSED |
-| test_branch | 17 | ALL PASSED |
+| test_branch | 18 | ALL PASSED |
 | test_data_hazards | 10 | ALL PASSED |
 | test_reset_behavior | 15 | ALL PASSED |
 | test_end_to_end | 30+ | ALL PASSED |
 | test_pipeline_regs | 407 | ALL PASSED |
+| test_load_use_hazard | 4 | ALL PASSED (学号: 2023212167) |
+| test_branch_data_hazard | 12 | ALL PASSED (学号: 2023212167) |
 
 ---
 

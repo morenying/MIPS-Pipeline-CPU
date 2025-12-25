@@ -454,7 +454,11 @@ module mips_cpu_top (
         .if_id_rs       (id_rs),
         .if_id_rt       (id_rt),
         .id_ex_rt       (id_ex_rt),
+        .id_ex_rd       (ex_write_reg),        // ID/EX阶段的目标寄存器
         .id_ex_mem_read (id_ex_mem_read),
+        .id_ex_reg_write(id_ex_reg_write),     // ID/EX阶段的寄存器写信号
+        .ex_mem_rd      (ex_mem_write_reg),    // EX/MEM阶段的目标寄存器
+        .ex_mem_reg_write(ex_mem_reg_write),   // EX/MEM阶段的寄存器写信号
         .branch         (id_branch),
         .branch_taken   (branch_taken),
         .jump           (id_jump),

@@ -51,10 +51,33 @@ module test_branch;
     //--------------------------------------------------------------------------
     // 测试任务
     //--------------------------------------------------------------------------
-    task reset_cpu;
+    task clear_and_reset;
+        integer i;
         begin
             rst_n = 1'b0;
-            #(CLK_PERIOD * 5);
+            // 清理指令存储器
+            for (i = 0; i < 64; i = i + 1) begin
+                u_dut.u_if_stage.u_imem.mem[i] = 32'h00000000;
+            end
+            // 清理寄存器堆
+            for (i = 0; i < 32; i = i + 1) begin
+                u_dut.u_id_stage.u_regfile.registers[i] = 32'h00000000;
+            end
+            // 清理分支预测器
+            for (i = 0; i < 64; i = i + 1) begin
+                u_dut.u_branch_pred.bht[i] = 2'b01;  // WNT - 弱不跳转
+            end
+            // 清理数据存储器
+            for (i = 0; i < 256; i = i + 1) begin
+                u_dut.u_mem_stage.u_dmem.mem[i] = 32'h00000000;
+            end
+            #(CLK_PERIOD * 3);
+            // 注意：不释放复位，等指令加载后再释放
+        end
+    endtask
+    
+    task release_reset;
+        begin
             rst_n = 1'b1;
             #(CLK_PERIOD);
         end
@@ -99,24 +122,23 @@ module test_branch;
         // 测试1: BEQ跳转 (条件满足)
         //----------------------------------------------------------------------
         $display("\n--- Test 1: BEQ Taken ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 5
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 5
         u_dut.u_if_stage.u_imem.mem[1] = 32'h20090005;
-        // nop (等待数据写回)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
-        // beq $t0, $t1, skip (跳过2条指令)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h11090002;
+        // beq $t0, $t1, skip (跳过2条指令) - 分支数据冒险会自动停顿
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h11090002;
         // addi $s0, $zero, 1  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
         // addi $s1, $zero, 2  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
         // skip: addi $s2, $zero, 3  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
-        wait_cycles(20);
+        wait_cycles(30);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
         check_register(17, 32'd0);  // $s1 = 0 (未执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -125,24 +147,23 @@ module test_branch;
         // 测试2: BEQ不跳转 (条件不满足)
         //----------------------------------------------------------------------
         $display("\n--- Test 2: BEQ Not Taken ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 5
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 10
         u_dut.u_if_stage.u_imem.mem[1] = 32'h2009000A;
-        // nop (等待数据写回)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
-        // beq $t0, $t1, skip (不跳转)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h11090002;
+        // beq $t0, $t1, skip (不跳转) - 分支数据冒险会自动停顿
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h11090002;
         // addi $s0, $zero, 1  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
         // addi $s1, $zero, 2  (应该执行)
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
         // skip: addi $s2, $zero, 3
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
-        wait_cycles(20);
+        wait_cycles(30);
         check_register(16, 32'd1);  // $s0 = 1 (已执行)
         check_register(17, 32'd2);  // $s1 = 2 (已执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -151,24 +172,23 @@ module test_branch;
         // 测试3: BNE跳转
         //----------------------------------------------------------------------
         $display("\n--- Test 3: BNE Taken ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 5
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080005;
         // addi $t1, $zero, 10
         u_dut.u_if_stage.u_imem.mem[1] = 32'h2009000A;
-        // nop (等待数据写回)
-        u_dut.u_if_stage.u_imem.mem[2] = 32'h00000000;
-        // bne $t0, $t1, skip (跳转)
-        u_dut.u_if_stage.u_imem.mem[3] = 32'h15090002;
+        // bne $t0, $t1, skip (跳转) - 分支数据冒险会自动停顿
+        u_dut.u_if_stage.u_imem.mem[2] = 32'h15090002;
         // addi $s0, $zero, 1  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[4] = 32'h20100001;
+        u_dut.u_if_stage.u_imem.mem[3] = 32'h20100001;
         // addi $s1, $zero, 2  (不应执行)
-        u_dut.u_if_stage.u_imem.mem[5] = 32'h20110002;
+        u_dut.u_if_stage.u_imem.mem[4] = 32'h20110002;
         // skip: addi $s2, $zero, 3
-        u_dut.u_if_stage.u_imem.mem[6] = 32'h20120003;
-        u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        u_dut.u_if_stage.u_imem.mem[5] = 32'h20120003;
+        u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
-        wait_cycles(20);
+        wait_cycles(25);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
         check_register(17, 32'd0);  // $s1 = 0 (未执行)
         check_register(18, 32'd3);  // $s2 = 3 (已执行)
@@ -177,7 +197,7 @@ module test_branch;
         // 测试4: J跳转
         //----------------------------------------------------------------------
         $display("\n--- Test 4: J Jump ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 1
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080001;
         // j target (跳转到地址5)
@@ -191,6 +211,7 @@ module test_branch;
         // target: addi $s3, $zero, 4  (应该执行)
         u_dut.u_if_stage.u_imem.mem[5] = 32'h20130004;
         u_dut.u_if_stage.u_imem.mem[6] = 32'h00000000;
+        release_reset();
         
         wait_cycles(16);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
@@ -202,7 +223,7 @@ module test_branch;
         // 测试5: JAL跳转并链接
         //----------------------------------------------------------------------
         $display("\n--- Test 5: JAL Jump and Link ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 1
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080001;
         // jal target (跳转到地址4，$ra = PC+4 = 12)
@@ -214,6 +235,7 @@ module test_branch;
         // target: addi $s2, $zero, 3  (应该执行)
         u_dut.u_if_stage.u_imem.mem[4] = 32'h20120003;
         u_dut.u_if_stage.u_imem.mem[5] = 32'h00000000;
+        release_reset();
         
         wait_cycles(16);
         check_register(16, 32'd0);  // $s0 = 0 (未执行)
@@ -226,7 +248,7 @@ module test_branch;
         // 测试6: 循环测试 (多次分支)
         //----------------------------------------------------------------------
         $display("\n--- Test 6: Loop Test ---");
-        reset_cpu();
+        clear_and_reset();
         // addi $t0, $zero, 0     # $t0 = 0 (计数器)
         u_dut.u_if_stage.u_imem.mem[0] = 32'h20080000;
         // addi $t1, $zero, 3     # $t1 = 3 (循环次数)
@@ -241,6 +263,7 @@ module test_branch;
         // addi $s0, $zero, 99    # 循环结束后执行
         u_dut.u_if_stage.u_imem.mem[6] = 32'h20100063;
         u_dut.u_if_stage.u_imem.mem[7] = 32'h00000000;
+        release_reset();
         
         wait_cycles(80);
         check_register(8, 32'd3);   // $t0 = 3 (循环3次)
