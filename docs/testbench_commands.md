@@ -248,8 +248,28 @@ gtkwave test_end_to_end.vcd
 
 ---
 
-## 13. 主测试平台
+## 13. 流水线寄存器测试
 
+**文件：** `tb/test_pipeline_regs.v`
+**功能：** 流水线寄存器数据传递属性测试（IF/ID, ID/EX, EX/MEM, MEM/WB）
+
+**编译运行：**
+```cmd
+iverilog -o test_pipeline_regs.vvp -I rtl/include tb/test_pipeline_regs.v rtl/if_id_reg.v rtl/id_ex_reg.v rtl/ex_mem_reg.v rtl/mem_wb_reg.v
+vvp test_pipeline_regs.vvp
+```
+
+**查看波形：**
+```cmd
+gtkwave test_pipeline_regs.vcd
+```
+
+**预期结果：** PASSED: 407, FAILED: 0, 显示 `ALL PROPERTY TESTS PASSED!`
+
+---
+
+## 14. 主测试平台
+![1766631570144](image/testbench_commands/1766631570144.png)
 **文件：** `tb/mips_cpu_tb.v`
 **功能：** CPU 主测试平台，提供时钟、复位，加载测试程序
 
@@ -284,6 +304,7 @@ gtkwave mips_cpu_tb.vcd
 | test_data_hazards | 10 | ALL PASSED |
 | test_reset_behavior | 15 | ALL PASSED |
 | test_end_to_end | 30+ | ALL PASSED |
+| test_pipeline_regs | 407 | ALL PASSED |
 
 ---
 
