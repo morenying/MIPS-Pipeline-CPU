@@ -243,10 +243,10 @@ export class LayoutEngine {
 
   getObstacles(layouts: Map<string, ComponentLayout>): BoundingBox[] {
     return Array.from(layouts.values()).map(l => ({
-      x: l.boundingBox.x - 4,
-      y: l.boundingBox.y - 4,
-      width: l.boundingBox.width + 8,
-      height: l.boundingBox.height + 8
+      x: l.boundingBox.x - 8,
+      y: l.boundingBox.y - 8,
+      width: l.boundingBox.width + 16,
+      height: l.boundingBox.height + 16
     }));
   }
 }

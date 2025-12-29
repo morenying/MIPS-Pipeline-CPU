@@ -98,21 +98,21 @@
       </feMerge>
     </filter>
     
-    <!-- 箭头标记 -->
-    <marker id="arrow-data" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#00e5ff"/>
+    <!-- 箭头标记 - 精细化设计 -->
+    <marker id="arrow-data" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#00e5ff"/>
     </marker>
     
-    <marker id="arrow-control" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#00ffc8"/>
+    <marker id="arrow-control" markerWidth="5" markerHeight="4" refX="4" refY="2" orient="auto">
+      <polygon points="0 0, 5 2, 0 4" fill="#00ffc8"/>
     </marker>
     
-    <marker id="arrow-forward" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#a78bfa"/>
+    <marker id="arrow-forward" markerWidth="5" markerHeight="4" refX="4" refY="2" orient="auto">
+      <polygon points="0 0, 5 2, 0 4" fill="#a78bfa"/>
     </marker>
     
-    <marker id="arrow-writeback" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#00ffaa"/>
+    <marker id="arrow-writeback" markerWidth="5" markerHeight="4" refX="4" refY="2" orient="auto">
+      <polygon points="0 0, 5 2, 0 4" fill="#00ffaa"/>
     </marker>
   </defs>
 </template>

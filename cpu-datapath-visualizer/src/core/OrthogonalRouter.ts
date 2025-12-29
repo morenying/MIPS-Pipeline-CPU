@@ -1,4 +1,4 @@
-// 正交布线引擎 - A*算法实现正交路径
+// 正交布线引擎 - 改进的A*算法，避免穿过器件和线交叉
 // 学号: 2023212167 | 姓名: 莫仁鹰
 
 import type { Point, BoundingBox } from '../types/cpu';
@@ -14,89 +14,200 @@ interface GridNode {
   direction: Direction | null;
 }
 
+interface LineSegment {
+  p1: Point;
+  p2: Point;
+}
+
 const DEFAULT_CONFIG: RouterConfig = {
-  gridSize: 8,
-  minSpacing: 8,
-  turnPenalty: 15,
-  obstaclePadding: 4
+  gridSize: 10,
+  minSpacing: 12,
+  turnPenalty: 25,
+  obstaclePadding: 15
 };
 
 export class OrthogonalRouter {
   private config: RouterConfig;
+  private existingPaths: LineSegment[] = [];
 
   constructor(config: Partial<RouterConfig> = {}) {
     this.config = { ...DEFAULT_CONFIG, ...config };
+  }
+
+  // 重置已有路径（每次重新计算所有连线时调用）
+  resetExistingPaths(): void {
+    this.existingPaths = [];
+  }
+
+  // 添加已布好的路径作为障碍
+  addExistingPath(path: Point[]): void {
+    for (let i = 0; i < path.length - 1; i++) {
+      this.existingPaths.push({ p1: path[i], p2: path[i + 1] });
+    }
   }
 
   calculatePath(request: RouteRequest): Point[] {
     const { start, end, obstacles } = request;
     
     // 如果起点终点相同，直接返回
-    if (start.x === end.x && start.y === end.y) {
+    if (Math.abs(start.x - end.x) < 1 && Math.abs(start.y - end.y) < 1) {
       return [start, end];
     }
 
-    // 如果已经是正交的（水平或垂直），直接返回
-    if (start.x === end.x || start.y === end.y) {
-      return [start, end];
-    }
+    // 扩展障碍物边界
+    const expandedObstacles = obstacles.map(obs => this.expandObstacle(obs));
 
-    // 使用L形或Z形路径
-    const simplePath = this.calculateSimplePath(start, end, obstacles);
-    if (simplePath && !this.pathIntersectsObstacles(simplePath, obstacles)) {
+    // 首先尝试简单路径
+    const simplePath = this.trySimplePaths(start, end, expandedObstacles);
+    if (simplePath) {
       return simplePath;
     }
 
-    // 如果简单路径不行，使用A*
-    const path = this.aStarOrthogonal(start, end, obstacles);
+    // 使用改进的A*算法
+    const path = this.aStarRoute(start, end, expandedObstacles);
     return this.simplifyPath(path);
   }
 
-  private calculateSimplePath(start: Point, end: Point, obstacles: BoundingBox[]): Point[] | null {
-    // 尝试L形路径（先水平后垂直）
-    const midPoint1: Point = { x: end.x, y: start.y };
-    const lPath1 = [start, midPoint1, end];
-    if (!this.pathIntersectsObstacles(lPath1, obstacles)) {
-      return lPath1;
+  private expandObstacle(obs: BoundingBox): BoundingBox {
+    const padding = this.config.obstaclePadding;
+    return {
+      x: obs.x - padding,
+      y: obs.y - padding,
+      width: obs.width + padding * 2,
+      height: obs.height + padding * 2
+    };
+  }
+
+  private trySimplePaths(start: Point, end: Point, obstacles: BoundingBox[]): Point[] | null {
+    // 如果已经是正交的（水平或垂直），检查是否穿过障碍物
+    if (Math.abs(start.x - end.x) < 1) {
+      // 垂直线
+      if (!this.lineIntersectsAnyObstacle(start, end, obstacles)) {
+        return [start, end];
+      }
+    } else if (Math.abs(start.y - end.y) < 1) {
+      // 水平线
+      if (!this.lineIntersectsAnyObstacle(start, end, obstacles)) {
+        return [start, end];
+      }
     }
 
-    // 尝试L形路径（先垂直后水平）
-    const midPoint2: Point = { x: start.x, y: end.y };
-    const lPath2 = [start, midPoint2, end];
-    if (!this.pathIntersectsObstacles(lPath2, obstacles)) {
-      return lPath2;
-    }
-
-    // 尝试Z形路径
-    const midX = (start.x + end.x) / 2;
-    const zPath1 = [
-      start,
-      { x: midX, y: start.y },
-      { x: midX, y: end.y },
-      end
-    ];
-    if (!this.pathIntersectsObstacles(zPath1, obstacles)) {
-      return zPath1;
-    }
-
-    const midY = (start.y + end.y) / 2;
-    const zPath2 = [
-      start,
-      { x: start.x, y: midY },
-      { x: end.x, y: midY },
-      end
-    ];
-    if (!this.pathIntersectsObstacles(zPath2, obstacles)) {
-      return zPath2;
+    // 尝试多种L形和Z形路径
+    const paths = this.generateCandidatePaths(start, end);
+    
+    for (const path of paths) {
+      if (!this.pathIntersectsObstacles(path, obstacles) && 
+          !this.pathIntersectsExistingPaths(path)) {
+        return path;
+      }
     }
 
     return null;
   }
 
+  private generateCandidatePaths(start: Point, end: Point): Point[][] {
+    const paths: Point[][] = [];
+    const { minSpacing } = this.config;
+
+    // L形路径 - 先水平后垂直
+    paths.push([start, { x: end.x, y: start.y }, end]);
+    
+    // L形路径 - 先垂直后水平
+    paths.push([start, { x: start.x, y: end.y }, end]);
+
+    // Z形路径 - 多个中间点位置
+    const offsets = [0, -minSpacing * 2, minSpacing * 2, -minSpacing * 4, minSpacing * 4];
+    
+    for (const offset of offsets) {
+      const midX = (start.x + end.x) / 2 + offset;
+      paths.push([
+        start,
+        { x: midX, y: start.y },
+        { x: midX, y: end.y },
+        end
+      ]);
+
+      const midY = (start.y + end.y) / 2 + offset;
+      paths.push([
+        start,
+        { x: start.x, y: midY },
+        { x: end.x, y: midY },
+        end
+      ]);
+    }
+
+    // U形路径 - 绕过障碍物
+    const detourOffsets = [-50, 50, -80, 80, -120, 120];
+    for (const detour of detourOffsets) {
+      // 向上/下绕
+      paths.push([
+        start,
+        { x: start.x, y: start.y + detour },
+        { x: end.x, y: start.y + detour },
+        end
+      ]);
+      // 向左/右绕
+      paths.push([
+        start,
+        { x: start.x + detour, y: start.y },
+        { x: start.x + detour, y: end.y },
+        end
+      ]);
+    }
+
+    return paths;
+  }
+
   private pathIntersectsObstacles(path: Point[], obstacles: BoundingBox[]): boolean {
     for (let i = 0; i < path.length - 1; i++) {
-      for (const obstacle of obstacles) {
-        if (this.lineIntersectsBox(path[i], path[i + 1], obstacle)) {
+      if (this.lineIntersectsAnyObstacle(path[i], path[i + 1], obstacles)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private lineIntersectsAnyObstacle(p1: Point, p2: Point, obstacles: BoundingBox[]): boolean {
+    for (const obs of obstacles) {
+      if (this.lineIntersectsBox(p1, p2, obs)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private lineIntersectsBox(p1: Point, p2: Point, box: BoundingBox): boolean {
+    const minX = Math.min(p1.x, p2.x);
+    const maxX = Math.max(p1.x, p2.x);
+    const minY = Math.min(p1.y, p2.y);
+    const maxY = Math.max(p1.y, p2.y);
+
+    const boxRight = box.x + box.width;
+    const boxBottom = box.y + box.height;
+
+    // 快速排除 - 线段完全在盒子外
+    if (maxX < box.x || minX > boxRight) return false;
+    if (maxY < box.y || minY > boxBottom) return false;
+
+    // 检查线段是否穿过盒子内部
+    if (Math.abs(p1.x - p2.x) < 1) {
+      // 垂直线 - 检查x是否在盒子范围内，且y范围与盒子重叠
+      return p1.x > box.x && p1.x < boxRight &&
+             maxY > box.y && minY < boxBottom;
+    } else if (Math.abs(p1.y - p2.y) < 1) {
+      // 水平线 - 检查y是否在盒子范围内，且x范围与盒子重叠
+      return p1.y > box.y && p1.y < boxBottom &&
+             maxX > box.x && minX < boxRight;
+    }
+
+    return false;
+  }
+
+  private pathIntersectsExistingPaths(path: Point[]): boolean {
+    for (let i = 0; i < path.length - 1; i++) {
+      const seg1 = { p1: path[i], p2: path[i + 1] };
+      for (const seg2 of this.existingPaths) {
+        if (this.segmentsIntersect(seg1, seg2)) {
           return true;
         }
       }
@@ -104,44 +215,59 @@ export class OrthogonalRouter {
     return false;
   }
 
-  private lineIntersectsBox(p1: Point, p2: Point, box: BoundingBox): boolean {
-    const padding = this.config.obstaclePadding;
-    const expandedBox = {
-      x: box.x - padding,
-      y: box.y - padding,
-      width: box.width + padding * 2,
-      height: box.height + padding * 2
-    };
+  private segmentsIntersect(seg1: LineSegment, seg2: LineSegment): boolean {
+    // 检查两条正交线段是否相交（不包括端点重合）
+    const { p1: a1, p2: a2 } = seg1;
+    const { p1: b1, p2: b2 } = seg2;
 
-    // 检查线段是否与扩展后的盒子相交
-    const minX = Math.min(p1.x, p2.x);
-    const maxX = Math.max(p1.x, p2.x);
-    const minY = Math.min(p1.y, p2.y);
-    const maxY = Math.max(p1.y, p2.y);
+    const a1x = Math.min(a1.x, a2.x);
+    const a2x = Math.max(a1.x, a2.x);
+    const a1y = Math.min(a1.y, a2.y);
+    const a2y = Math.max(a1.y, a2.y);
 
-    // 快速排除
-    if (maxX < expandedBox.x || minX > expandedBox.x + expandedBox.width) return false;
-    if (maxY < expandedBox.y || minY > expandedBox.y + expandedBox.height) return false;
+    const b1x = Math.min(b1.x, b2.x);
+    const b2x = Math.max(b1.x, b2.x);
+    const b1y = Math.min(b1.y, b2.y);
+    const b2y = Math.max(b1.y, b2.y);
 
-    // 检查线段是否穿过盒子内部
-    if (p1.x === p2.x) {
-      // 垂直线
-      return p1.x > expandedBox.x && p1.x < expandedBox.x + expandedBox.width &&
-             !(maxY <= expandedBox.y || minY >= expandedBox.y + expandedBox.height);
-    } else {
-      // 水平线
-      return p1.y > expandedBox.y && p1.y < expandedBox.y + expandedBox.height &&
-             !(maxX <= expandedBox.x || minX >= expandedBox.x + expandedBox.width);
+    const aIsHorizontal = Math.abs(a1.y - a2.y) < 1;
+    const bIsHorizontal = Math.abs(b1.y - b2.y) < 1;
+
+    // 如果两条线都是水平或都是垂直，检查是否重叠
+    if (aIsHorizontal === bIsHorizontal) {
+      if (aIsHorizontal) {
+        // 两条水平线
+        if (Math.abs(a1.y - b1.y) < 3) {
+          // 同一水平线上，检查x范围是否重叠
+          return a1x < b2x && a2x > b1x;
+        }
+      } else {
+        // 两条垂直线
+        if (Math.abs(a1.x - b1.x) < 3) {
+          // 同一垂直线上，检查y范围是否重叠
+          return a1y < b2y && a2y > b1y;
+        }
+      }
+      return false;
     }
+
+    // 一条水平一条垂直 - 检查是否十字交叉
+    const hSeg = aIsHorizontal ? { x1: a1x, x2: a2x, y: a1.y } : { x1: b1x, x2: b2x, y: b1.y };
+    const vSeg = aIsHorizontal ? { y1: b1y, y2: b2y, x: b1.x } : { y1: a1y, y2: a2y, x: a1.x };
+
+    // 检查交点是否在两条线段的内部（不包括端点）
+    const margin = 2;
+    return vSeg.x > hSeg.x1 + margin && vSeg.x < hSeg.x2 - margin &&
+           hSeg.y > vSeg.y1 + margin && hSeg.y < vSeg.y2 - margin;
   }
 
-  private aStarOrthogonal(start: Point, end: Point, obstacles: BoundingBox[]): Point[] {
+  private aStarRoute(start: Point, end: Point, obstacles: BoundingBox[]): Point[] {
     const { gridSize } = this.config;
     const startNode = this.snapToGrid(start);
     const endNode = this.snapToGrid(end);
 
     const openSet: GridNode[] = [];
-    const closedSet = new Set<string>();
+    const closedSet = new Map<string, GridNode>();
 
     const startGridNode: GridNode = {
       x: startNode.x,
@@ -163,7 +289,7 @@ export class OrthogonalRouter {
     ];
 
     let iterations = 0;
-    const maxIterations = 5000;
+    const maxIterations = 8000;
 
     while (openSet.length > 0 && iterations < maxIterations) {
       iterations++;
@@ -171,14 +297,15 @@ export class OrthogonalRouter {
       // 找到f值最小的节点
       openSet.sort((a, b) => a.f - b.f);
       const current = openSet.shift()!;
+      const currentKey = `${current.x},${current.y}`;
 
-      // 到达终点
-      if (Math.abs(current.x - endNode.x) < gridSize && 
-          Math.abs(current.y - endNode.y) < gridSize) {
+      // 到达终点附近
+      if (Math.abs(current.x - endNode.x) <= gridSize && 
+          Math.abs(current.y - endNode.y) <= gridSize) {
         return this.reconstructPath(current, start, end);
       }
 
-      closedSet.add(`${current.x},${current.y}`);
+      closedSet.set(currentKey, current);
 
       // 探索邻居
       for (const { dx, dy, dir } of directions) {
@@ -187,7 +314,19 @@ export class OrthogonalRouter {
         const key = `${nx},${ny}`;
 
         if (closedSet.has(key)) continue;
-        if (this.isBlocked({ x: nx, y: ny }, obstacles)) continue;
+        
+        // 检查这一步是否穿过障碍物
+        if (this.lineIntersectsAnyObstacle(
+          { x: current.x, y: current.y },
+          { x: nx, y: ny },
+          obstacles
+        )) continue;
+
+        // 检查是否与已有路径交叉
+        if (this.segmentIntersectsExistingPaths(
+          { x: current.x, y: current.y },
+          { x: nx, y: ny }
+        )) continue;
 
         // 计算代价
         let g = current.g + gridSize;
@@ -197,13 +336,16 @@ export class OrthogonalRouter {
           g += this.config.turnPenalty;
         }
 
-        const existingNode = openSet.find(n => n.x === nx && n.y === ny);
-        if (existingNode) {
-          if (g < existingNode.g) {
-            existingNode.g = g;
-            existingNode.f = g + existingNode.h;
-            existingNode.parent = current;
-            existingNode.direction = dir;
+        // 靠近已有路径的惩罚
+        g += this.proximityPenalty({ x: nx, y: ny });
+
+        const existingIdx = openSet.findIndex(n => n.x === nx && n.y === ny);
+        if (existingIdx >= 0) {
+          if (g < openSet[existingIdx].g) {
+            openSet[existingIdx].g = g;
+            openSet[existingIdx].f = g + openSet[existingIdx].h;
+            openSet[existingIdx].parent = current;
+            openSet[existingIdx].direction = dir;
           }
         } else {
           const h = this.heuristic({ x: nx, y: ny }, endNode);
@@ -220,9 +362,90 @@ export class OrthogonalRouter {
       }
     }
 
-    // 如果找不到路径，返回L形路径（保证正交）
-    const midPoint: Point = { x: end.x, y: start.y };
-    return [start, midPoint, end];
+    // 如果A*找不到路径，使用绕行路径
+    return this.createDetourPath(start, end, obstacles);
+  }
+
+  private segmentIntersectsExistingPaths(p1: Point, p2: Point): boolean {
+    const seg = { p1, p2 };
+    for (const existing of this.existingPaths) {
+      if (this.segmentsIntersect(seg, existing)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private proximityPenalty(point: Point): number {
+    let penalty = 0;
+    const threshold = 20;
+    
+    for (const seg of this.existingPaths) {
+      const dist = this.pointToSegmentDistance(point, seg);
+      if (dist < threshold) {
+        penalty += (threshold - dist) * 0.5;
+      }
+    }
+    
+    return penalty;
+  }
+
+  private pointToSegmentDistance(point: Point, seg: LineSegment): number {
+    const { p1, p2 } = seg;
+    
+    if (Math.abs(p1.x - p2.x) < 1) {
+      // 垂直线段
+      const minY = Math.min(p1.y, p2.y);
+      const maxY = Math.max(p1.y, p2.y);
+      if (point.y >= minY && point.y <= maxY) {
+        return Math.abs(point.x - p1.x);
+      }
+      return Math.min(
+        Math.hypot(point.x - p1.x, point.y - p1.y),
+        Math.hypot(point.x - p2.x, point.y - p2.y)
+      );
+    } else {
+      // 水平线段
+      const minX = Math.min(p1.x, p2.x);
+      const maxX = Math.max(p1.x, p2.x);
+      if (point.x >= minX && point.x <= maxX) {
+        return Math.abs(point.y - p1.y);
+      }
+      return Math.min(
+        Math.hypot(point.x - p1.x, point.y - p1.y),
+        Math.hypot(point.x - p2.x, point.y - p2.y)
+      );
+    }
+  }
+
+  private createDetourPath(start: Point, end: Point, obstacles: BoundingBox[]): Point[] {
+    // 创建一个大幅绕行的路径
+    const detourAmount = 150;
+    
+    // 尝试向上绕
+    const pathUp = [
+      start,
+      { x: start.x, y: Math.min(start.y, end.y) - detourAmount },
+      { x: end.x, y: Math.min(start.y, end.y) - detourAmount },
+      end
+    ];
+    if (!this.pathIntersectsObstacles(pathUp, obstacles)) {
+      return pathUp;
+    }
+
+    // 尝试向下绕
+    const pathDown = [
+      start,
+      { x: start.x, y: Math.max(start.y, end.y) + detourAmount },
+      { x: end.x, y: Math.max(start.y, end.y) + detourAmount },
+      end
+    ];
+    if (!this.pathIntersectsObstacles(pathDown, obstacles)) {
+      return pathDown;
+    }
+
+    // 最后的备选方案 - L形
+    return [start, { x: end.x, y: start.y }, end];
   }
 
   private snapToGrid(point: Point): Point {
@@ -234,21 +457,11 @@ export class OrthogonalRouter {
   }
 
   private heuristic(a: Point, b: Point): number {
-    // 曼哈顿距离
-    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-  }
-
-  private isBlocked(point: Point, obstacles: BoundingBox[]): boolean {
-    const padding = this.config.obstaclePadding;
-    for (const obs of obstacles) {
-      if (point.x >= obs.x - padding && 
-          point.x <= obs.x + obs.width + padding &&
-          point.y >= obs.y - padding && 
-          point.y <= obs.y + obs.height + padding) {
-        return true;
-      }
-    }
-    return false;
+    // 曼哈顿距离 + 转弯估计
+    const dx = Math.abs(a.x - b.x);
+    const dy = Math.abs(a.y - b.y);
+    const turns = (dx > 0 && dy > 0) ? 1 : 0;
+    return dx + dy + turns * this.config.turnPenalty;
   }
 
   private reconstructPath(node: GridNode, start: Point, end: Point): Point[] {
@@ -260,21 +473,9 @@ export class OrthogonalRouter {
       current = current.parent;
     }
 
-    // 确保起点和终点精确，但保持正交性
+    // 确保起点和终点精确
     if (path.length > 0) {
-      // 起点：如果不在同一行或列，添加中间点
-      if (path[0].x !== start.x && path[0].y !== start.y) {
-        // 添加一个中间点使路径正交
-        path.unshift({ x: start.x, y: path[0].y });
-      }
       path[0] = start;
-      
-      // 终点：如果不在同一行或列，添加中间点
-      const lastIdx = path.length - 1;
-      if (path[lastIdx].x !== end.x && path[lastIdx].y !== end.y) {
-        // 添加一个中间点使路径正交
-        path.push({ x: end.x, y: path[lastIdx].y });
-      }
       path[path.length - 1] = end;
     }
 
@@ -282,7 +483,6 @@ export class OrthogonalRouter {
     return this.ensureOrthogonal(path);
   }
 
-  // 确保路径完全正交
   private ensureOrthogonal(path: Point[]): Point[] {
     if (path.length < 2) return path;
     
@@ -293,8 +493,7 @@ export class OrthogonalRouter {
       const curr = path[i];
       
       // 如果不是正交的，添加中间点
-      if (prev.x !== curr.x && prev.y !== curr.y) {
-        // 先水平后垂直
+      if (Math.abs(prev.x - curr.x) > 1 && Math.abs(prev.y - curr.y) > 1) {
         result.push({ x: curr.x, y: prev.y });
       }
       result.push(curr);
@@ -333,7 +532,7 @@ export class OrthogonalRouter {
     for (let i = 0; i < path.length - 1; i++) {
       const p1 = path[i];
       const p2 = path[i + 1];
-      if (p1.x !== p2.x && p1.y !== p2.y) {
+      if (Math.abs(p1.x - p2.x) > 1 && Math.abs(p1.y - p2.y) > 1) {
         return false;
       }
     }

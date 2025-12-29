@@ -39,50 +39,118 @@ export const useVisualizerStore = defineStore('visualizer', () => {
     return layoutEngine.calculateStagePositions();
   });
 
-  // 计算连线路径
+  // 计算连线路径 - 避免穿过器件和线交叉
   const connectionPaths = computed(() => {
     const layouts = componentLayouts.value;
-    const obstacles = layoutEngine.getObstacles(layouts);
+    const allObstacles = layoutEngine.getObstacles(layouts);
     const paths = new Map<string, Point[]>();
 
-    for (const conn of CONNECTIONS) {
+    // 重置路由器的已有路径记录
+    router.resetExistingPaths();
+
+    // 按优先级排序连接（数据线优先，然后是控制线）
+    const sortedConnections = [...CONNECTIONS].sort((a, b) => {
+      const priority: Record<string, number> = { data: 0, writeback: 1, forward: 2, control: 3 };
+      return (priority[a.type] || 4) - (priority[b.type] || 4);
+    });
+
+    for (const conn of sortedConnections) {
       const fromLayout = layouts.get(conn.from.componentId);
       const toLayout = layouts.get(conn.to.componentId);
 
       if (fromLayout && toLayout) {
-        const start = getPortPosition(fromLayout, 'output');
-        const end = getPortPosition(toLayout, 'input');
+        // 智能计算最佳端口位置
+        const { start, end } = getSmartPortPositions(fromLayout, toLayout, conn.type);
+
+        // 过滤掉源和目标组件，保留其他所有组件作为障碍物
+        const obstacles = allObstacles.filter(o => {
+          const isSource = Math.abs(o.x - fromLayout.boundingBox.x + 4) < 1 && 
+                          Math.abs(o.y - fromLayout.boundingBox.y + 4) < 1;
+          const isTarget = Math.abs(o.x - toLayout.boundingBox.x + 4) < 1 && 
+                          Math.abs(o.y - toLayout.boundingBox.y + 4) < 1;
+          return !isSource && !isTarget;
+        });
 
         const path = router.calculatePath({
           id: conn.id,
           start,
           end,
-          obstacles: obstacles.filter(o => 
-            o.x !== fromLayout.boundingBox.x && o.x !== toLayout.boundingBox.x
-          )
+          obstacles
         });
 
         paths.set(conn.id, path);
+        
+        // 将这条路径添加到已有路径中，供后续路由避让
+        router.addExistingPath(path);
       }
     }
 
     return paths;
   });
 
-  // 获取端口位置
-  function getPortPosition(layout: ComponentLayout, type: 'input' | 'output'): Point {
-    const { boundingBox } = layout;
-    if (type === 'output') {
-      return {
-        x: boundingBox.x + boundingBox.width,
-        y: boundingBox.y + boundingBox.height / 2
-      };
-    } else {
-      return {
-        x: boundingBox.x,
-        y: boundingBox.y + boundingBox.height / 2
-      };
+  // 智能计算端口位置 - 根据组件相对位置和连接类型选择最佳连接点
+  function getSmartPortPositions(
+    fromLayout: ComponentLayout, 
+    toLayout: ComponentLayout,
+    connectionType: string
+  ): { start: Point; end: Point } {
+    const from = fromLayout.boundingBox;
+    const to = toLayout.boundingBox;
+    
+    // 计算组件中心
+    const fromCenterX = from.x + from.width / 2;
+    const fromCenterY = from.y + from.height / 2;
+    const toCenterX = to.x + to.width / 2;
+    const toCenterY = to.y + to.height / 2;
+    
+    // 计算相对位置
+    const dx = toCenterX - fromCenterX;
+    const dy = toCenterY - fromCenterY;
+    
+    let start: Point;
+    let end: Point;
+    
+    // 对于写回和前推路径，使用特殊的端口选择
+    if (connectionType === 'writeback' || connectionType === 'forward') {
+      // 写回路径通常是从右向左，使用上下边缘避免与主数据流冲突
+      if (dx < 0) {
+        // 目标在左边（写回方向）
+        const yOffset = connectionType === 'writeback' ? from.height * 0.3 : from.height * 0.7;
+        start = { x: from.x, y: from.y + yOffset };
+        end = { x: to.x + to.width, y: to.y + to.height * 0.7 };
+      } else {
+        start = { x: from.x + from.width, y: from.y + from.height * 0.3 };
+        end = { x: to.x, y: to.y + to.height * 0.3 };
+      }
+      return { start, end };
     }
+    
+    // 根据主要方向选择端口
+    if (Math.abs(dx) > Math.abs(dy) * 0.5) {
+      // 主要是水平方向
+      if (dx > 0) {
+        // 目标在右边：从右边出，从左边进
+        start = { x: from.x + from.width, y: from.y + from.height / 2 };
+        end = { x: to.x, y: to.y + to.height / 2 };
+      } else {
+        // 目标在左边：从左边出，从右边进
+        start = { x: from.x, y: from.y + from.height / 2 };
+        end = { x: to.x + to.width, y: to.y + to.height / 2 };
+      }
+    } else {
+      // 主要是垂直方向
+      if (dy > 0) {
+        // 目标在下方：从下边出，从上边进
+        start = { x: from.x + from.width / 2, y: from.y + from.height };
+        end = { x: to.x + to.width / 2, y: to.y };
+      } else {
+        // 目标在上方：从上边出，从下边进
+        start = { x: from.x + from.width / 2, y: from.y };
+        end = { x: to.x + to.width / 2, y: to.y + to.height };
+      }
+    }
+    
+    return { start, end };
   }
 
   // 获取组件信息
