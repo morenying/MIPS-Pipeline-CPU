@@ -1,0 +1,45 @@
+[*]
+[*] GTKWave Save File - Forwarding Test
+[*] Data Forwarding Demo
+[*]
+[dumpfile] "forwarding.vcd"
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+*-16.000000 50 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] test_forwarding_simple.
+[treeopen] test_forwarding_simple.u_dut.
+[sst_width] 250
+[signals_width] 200
+[sst_expanded] 1
+[sst_vpaned_height] 300
+@28
+test_forwarding_simple.clk
+test_forwarding_simple.rst_n
+@22
+test_forwarding_simple.pc[31:0]
+test_forwarding_simple.inst[31:0]
+@200
+-Forwarding Control
+@22
+test_forwarding_simple.forward_a[1:0]
+test_forwarding_simple.forward_b[1:0]
+@28
+test_forwarding_simple.stall_if
+test_forwarding_simple.stall_id
+@200
+-ALU and Writeback
+@22
+test_forwarding_simple.alu_result[31:0]
+test_forwarding_simple.wb_reg[4:0]
+test_forwarding_simple.wb_data[31:0]
+@28
+test_forwarding_simple.wb_en
+@200
+-Register Values
+@22
+test_forwarding_simple.reg_t0[31:0]
+test_forwarding_simple.reg_t1[31:0]
+test_forwarding_simple.reg_t2[31:0]
+[pattern_trace] 1
+[pattern_trace] 0

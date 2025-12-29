@@ -59,10 +59,11 @@ module test_student_id_simple;
     // Main test
     initial begin
         $display("");
-        $display("========================================");
-        $display("  Student ID Test: 2023212167");
-        $display("  Simple version for GTKWave");
-        $display("========================================");
+        $display("================================================");
+        $display("    Student ID Test: 2023212167");
+        $display("    Name: Mo Renying (MoRenYing)");
+        $display("    Simple version for GTKWave");
+        $display("================================================");
         
         // Initialize
         rst_n = 1'b0;
@@ -90,29 +91,30 @@ module test_student_id_simple;
         
         // Release reset
         rst_n = 1'b1;
-        $display("  Reset released at %0t", $time);
+        $display("    Reset released at %0t", $time);
         
         // Wait for all 10 instructions (10 + 4 pipeline fill = ~14 cycles)
         repeat(20) @(posedge clk);
         
         // Display results
         $display("");
-        $display("  +-----------------------------------------+");
-        $display("  | Student ID: 2023212167                  |");
-        $display("  +-----------------------------------------+");
-        $display("  | Register | Value | Digit                |");
-        $display("  |----------|-------|----------------------|");
-        $display("  | $s0 (16) |   %0d   | 2                    |", u_dut.u_id_stage.u_regfile.registers[16]);
-        $display("  | $s1 (17) |   %0d   | 0                    |", u_dut.u_id_stage.u_regfile.registers[17]);
-        $display("  | $s2 (18) |   %0d   | 2                    |", u_dut.u_id_stage.u_regfile.registers[18]);
-        $display("  | $s3 (19) |   %0d   | 3                    |", u_dut.u_id_stage.u_regfile.registers[19]);
-        $display("  | $s4 (20) |   %0d   | 2                    |", u_dut.u_id_stage.u_regfile.registers[20]);
-        $display("  | $s5 (21) |   %0d   | 1                    |", u_dut.u_id_stage.u_regfile.registers[21]);
-        $display("  | $s6 (22) |   %0d   | 2                    |", u_dut.u_id_stage.u_regfile.registers[22]);
-        $display("  | $s7 (23) |   %0d   | 1                    |", u_dut.u_id_stage.u_regfile.registers[23]);
-        $display("  | $t8 (24) |   %0d   | 6                    |", u_dut.u_id_stage.u_regfile.registers[24]);
-        $display("  | $t9 (25) |   %0d   | 7                    |", u_dut.u_id_stage.u_regfile.registers[25]);
-        $display("  +-----------------------------------------+");
+        $display("+------------------------------------------+");
+        $display("|         Student ID: 2023212167           |");
+        $display("|         Name: Mo Renying                 |");
+        $display("+----------+-------+-----------------------+");
+        $display("| Register | Value | Expected Digit        |");
+        $display("+----------+-------+-----------------------+");
+        $display("| $s0 (16) |   %0d   | 2                     |", u_dut.u_id_stage.u_regfile.registers[16]);
+        $display("| $s1 (17) |   %0d   | 0                     |", u_dut.u_id_stage.u_regfile.registers[17]);
+        $display("| $s2 (18) |   %0d   | 2                     |", u_dut.u_id_stage.u_regfile.registers[18]);
+        $display("| $s3 (19) |   %0d   | 3                     |", u_dut.u_id_stage.u_regfile.registers[19]);
+        $display("| $s4 (20) |   %0d   | 2                     |", u_dut.u_id_stage.u_regfile.registers[20]);
+        $display("| $s5 (21) |   %0d   | 1                     |", u_dut.u_id_stage.u_regfile.registers[21]);
+        $display("| $s6 (22) |   %0d   | 2                     |", u_dut.u_id_stage.u_regfile.registers[22]);
+        $display("| $s7 (23) |   %0d   | 1                     |", u_dut.u_id_stage.u_regfile.registers[23]);
+        $display("| $t8 (24) |   %0d   | 6                     |", u_dut.u_id_stage.u_regfile.registers[24]);
+        $display("| $t9 (25) |   %0d   | 7                     |", u_dut.u_id_stage.u_regfile.registers[25]);
+        $display("+----------+-------+-----------------------+");
         
         // Verify
         if (u_dut.u_id_stage.u_regfile.registers[16] == 2 &&
@@ -126,16 +128,16 @@ module test_student_id_simple;
             u_dut.u_id_stage.u_regfile.registers[24] == 6 &&
             u_dut.u_id_stage.u_regfile.registers[25] == 7) begin
             $display("");
-            $display("  [PASS] Student ID 2023212167 verified!");
+            $display("    [PASS] Student ID 2023212167 verified!");
         end else begin
             $display("");
-            $display("  [FAIL] Verification failed!");
+            $display("    [FAIL] Verification failed!");
         end
         
         $display("");
-        $display("  Total simulation time: %0t", $time);
-        $display("  (~%0d clock cycles)", ($time - 40) / CLK_PERIOD);
-        $display("========================================");
+        $display("    Total simulation time: %0t", $time);
+        $display("    (~%0d clock cycles)", ($time - 40) / CLK_PERIOD);
+        $display("================================================");
         
         #(CLK_PERIOD * 2);
         $finish;

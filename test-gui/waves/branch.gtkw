@@ -1,0 +1,49 @@
+[*]
+[*] GTKWave Save File - Branch Prediction Test
+[*] Branch Prediction Demo
+[*]
+[dumpfile] "branch.vcd"
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+*-16.000000 50 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] test_branch_simple.
+[treeopen] test_branch_simple.u_dut.
+[sst_width] 250
+[signals_width] 200
+[sst_expanded] 1
+[sst_vpaned_height] 300
+@28
+test_branch_simple.clk
+test_branch_simple.rst_n
+@22
+test_branch_simple.pc[31:0]
+test_branch_simple.inst[31:0]
+@200
+-Branch Control
+@28
+test_branch_simple.branch
+test_branch_simple.branch_taken
+test_branch_simple.pred_taken
+test_branch_simple.pred_wrong
+@200
+-Pipeline Flush
+@28
+test_branch_simple.flush_if_id
+test_branch_simple.flush_id_ex
+test_branch_simple.stall_if
+test_branch_simple.stall_id
+@200
+-Writeback
+@22
+test_branch_simple.wb_reg[4:0]
+test_branch_simple.wb_data[31:0]
+@200
+-Register Values
+@22
+test_branch_simple.reg_t0[31:0]
+test_branch_simple.reg_t1[31:0]
+test_branch_simple.reg_t2[31:0]
+test_branch_simple.reg_t3[31:0]
+[pattern_trace] 1
+[pattern_trace] 0

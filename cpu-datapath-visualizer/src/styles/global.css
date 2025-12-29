@@ -1,0 +1,516 @@
+/* 🌌 绿蓝极光星空银河风格全局样式 */
+/* 学号: 2023212167 | 姓名: 莫仁鹰 */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* 星空背景色 */
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #0d1525;
+  --bg-tertiary: #111d2e;
+  
+  /* 极光文字色 */
+  --text-primary: #e0f7fa;
+  --text-secondary: #80deea;
+  --text-accent: #00e5ff;
+  --text-aurora: #00ffc8;
+  --text-star: #ffffff;
+  --text-muted: #64748b;
+  
+  /* 极光连线色 */
+  --line-data: #00e5ff;
+  --line-control: #00ffc8;
+  --line-forward: #a78bfa;
+  --line-writeback: #00ffaa;
+  
+  /* 阶段色 */
+  --stage-if: rgba(0, 229, 255, 0.06);
+  --stage-id: rgba(0, 255, 200, 0.06);
+  --stage-ex: rgba(0, 217, 255, 0.08);
+  --stage-mem: rgba(0, 119, 182, 0.06);
+  --stage-wb: rgba(0, 255, 170, 0.06);
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* 星空背景容器 */
+.starfield-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #0d1a2d 0%, #0a1628 40%, #0a0e1a 100%);
+  z-index: 0;
+}
+
+/* 星星粒子 */
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: twinkle var(--duration, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.star.small {
+  width: 1px;
+  height: 1px;
+  opacity: 0.6;
+}
+
+.star.medium {
+  width: 2px;
+  height: 2px;
+  opacity: 0.8;
+}
+
+.star.bright {
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 6px 2px rgba(0, 229, 255, 0.6);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* 极光动画层 */
+.aurora-layer {
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 255, 200, 0.02) 15%,
+    rgba(0, 229, 255, 0.04) 35%,
+    rgba(0, 180, 216, 0.02) 55%,
+    transparent 100%
+  );
+  animation: aurora-wave 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes aurora-wave {
+  0%, 100% { 
+    transform: translateX(-10%) skewX(-3deg); 
+    opacity: 0.4; 
+  }
+  50% { 
+    transform: translateX(10%) skewX(3deg); 
+    opacity: 0.7; 
+  }
+}
+
+/* 主应用容器 */
+.app-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 头部样式 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: linear-gradient(180deg, rgba(13, 26, 45, 0.95) 0%, rgba(10, 14, 26, 0.9) 100%);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.header-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, #00e5ff 0%, #00ffc8 50%, #00e5ff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: aurora-text 4s linear infinite;
+}
+
+@keyframes aurora-text {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.header-info {
+  display: flex;
+  gap: 20px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.header-info span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.header-info .label {
+  color: var(--text-muted);
+}
+
+.header-info .value {
+  color: var(--text-aurora);
+  font-weight: 500;
+}
+
+/* 主内容区 */
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* 数据通路视图 */
+.datapath-viewer {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.datapath-svg {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.datapath-svg:active {
+  cursor: grabbing;
+}
+
+/* 信息面板 */
+.info-panel {
+  width: 320px;
+  background: linear-gradient(180deg, rgba(13, 21, 37, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%);
+  border-left: 1px solid rgba(0, 229, 255, 0.15);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.info-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.info-panel::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.info-panel::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.3);
+  border-radius: 3px;
+}
+
+/* 工具栏 */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(13, 21, 37, 0.9);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+}
+
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toolbar-btn:hover {
+  background: rgba(0, 229, 255, 0.2);
+  border-color: rgba(0, 229, 255, 0.4);
+  color: var(--text-accent);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+}
+
+.toolbar-btn.active {
+  background: rgba(0, 255, 200, 0.15);
+  border-color: rgba(0, 255, 200, 0.4);
+  color: var(--text-aurora);
+}
+
+/* Tooltip样式 */
+.tooltip {
+  position: fixed;
+  max-width: 320px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(13, 26, 45, 0.98) 0%, rgba(10, 14, 26, 0.98) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 229, 255, 0.15);
+  z-index: 1000;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+
+.tooltip-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-accent);
+  margin-bottom: 4px;
+}
+
+.tooltip-title-cn {
+  font-size: 0.85rem;
+  color: var(--text-aurora);
+  margin-bottom: 8px;
+}
+
+.tooltip-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.tooltip-signals {
+  border-top: 1px solid rgba(0, 229, 255, 0.15);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.tooltip-signal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  padding: 3px 0;
+  color: var(--text-secondary);
+}
+
+.tooltip-signal .name {
+  color: var(--text-primary);
+}
+
+.tooltip-signal .width {
+  color: var(--text-aurora);
+}
+
+/* 阶段标签 */
+.stage-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  fill: var(--text-accent);
+  text-anchor: middle;
+}
+
+.stage-label-cn {
+  font-size: 0.75rem;
+  fill: var(--text-secondary);
+  text-anchor: middle;
+}
+
+/* 器件悬停效果 */
+.component-group {
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.component-group:hover {
+  filter: drop-shadow(0 0 15px rgba(0, 229, 255, 0.7));
+}
+
+.component-group.dimmed {
+  opacity: 0.4;
+}
+
+/* 连线动画 */
+.connection-line {
+  fill: none;
+  transition: stroke-width 0.2s ease;
+}
+
+.connection-line:hover {
+  stroke-width: 4;
+}
+
+.connection-line.animated {
+  stroke-dasharray: 10, 5;
+  animation: data-flow 1s linear infinite;
+}
+
+@keyframes data-flow {
+  from { stroke-dashoffset: 15; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 缩放控制 */
+.zoom-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(13, 21, 37, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.zoom-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zoom-btn:hover {
+  background: rgba(0, 229, 255, 0.2);
+  color: var(--text-accent);
+}
+
+.zoom-level {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 4px 0;
+}
+
+/* 小地图 */
+.minimap {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 180px;
+  height: 100px;
+  background: rgba(13, 21, 37, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.minimap-viewport {
+  stroke: var(--text-accent);
+  stroke-width: 2;
+  fill: rgba(0, 229, 255, 0.1);
+}
+
+/* 面板标题 */
+.panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-accent);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+}
+
+/* 面板区块 */
+.panel-section {
+  margin-bottom: 16px;
+}
+
+.panel-section-title {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-aurora);
+  margin-bottom: 8px;
+}
+
+/* 信息行 */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.info-row .label {
+  color: var(--text-muted);
+}
+
+.info-row .value {
+  color: var(--text-primary);
+}
+
+/* 指令格式显示 */
+.instruction-format {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0;
+}
+
+.format-field {
+  padding: 6px 8px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.format-field.highlight {
+  background: rgba(0, 255, 200, 0.2);
+  border-color: rgba(0, 255, 200, 0.4);
+  color: var(--text-aurora);
+}
+
+/* 按钮组 */
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stage-btn {
+  padding: 6px 12px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.stage-btn:hover {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.3);
+  color: var(--text-accent);
+}
+
+.stage-btn.active {
+  background: rgba(0, 255, 200, 0.15);
+  border-color: rgba(0, 255, 200, 0.4);
+  color: var(--text-aurora);
+}

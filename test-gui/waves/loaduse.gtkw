@@ -1,0 +1,47 @@
+[*]
+[*] GTKWave Save File - Load-Use Hazard Test
+[*] Load-Use Hazard Demo (1 stall cycle)
+[*]
+[dumpfile] "loaduse.vcd"
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+*-16.000000 50 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] test_loaduse_simple.
+[treeopen] test_loaduse_simple.u_dut.
+[sst_width] 250
+[signals_width] 200
+[sst_expanded] 1
+[sst_vpaned_height] 300
+@28
+test_loaduse_simple.clk
+test_loaduse_simple.rst_n
+@22
+test_loaduse_simple.pc[31:0]
+test_loaduse_simple.inst[31:0]
+@200
+-Hazard Detection (stall=1 means hazard)
+@28
+test_loaduse_simple.stall_if
+test_loaduse_simple.stall_id
+test_loaduse_simple.flush_if_id
+test_loaduse_simple.flush_id_ex
+test_loaduse_simple.mem_read
+@200
+-Forwarding Control
+@22
+test_loaduse_simple.forward_a[1:0]
+test_loaduse_simple.forward_b[1:0]
+@200
+-ALU and Writeback
+@22
+test_loaduse_simple.alu_result[31:0]
+test_loaduse_simple.wb_reg[4:0]
+test_loaduse_simple.wb_data[31:0]
+@200
+-Register Values
+@22
+test_loaduse_simple.reg_t0[31:0]
+test_loaduse_simple.reg_t1[31:0]
+[pattern_trace] 1
+[pattern_trace] 0

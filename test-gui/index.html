@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPS CPU 测试平台 - 2023212167</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            background: #020815;
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* 楷书字体 - 应用到所有中文文本（终端除外） */
+        .kaishu-font {
+            font-family: 'KaiTi', 'STKaiti', '楷体', '华文楷体', 'Microsoft YaHei', serif;
+        }
+        
+        /* 标题、副标题、卡片、按钮等使用楷书字体 */
+        .welcome-title, .header h1, .welcome-subtitle, .welcome-info-item,
+        .welcome-enter-btn, .titlebar-title, .header .subtitle, .info-badge,
+        .card-title h3, .card-tag, .card-desc, .btn, .footer p {
+            font-family: 'KaiTi', 'STKaiti', '楷体', '华文楷体', 'Microsoft YaHei', serif;
+        }
+        
+        /* ==================== 欢迎界面 ==================== */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #020815;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        
+        #welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .welcome-title {
+            font-size: 56px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00ffcc, #00ff88, #44ffaa, #00ddff, #66aaff);
+            background-size: 400% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            animation: titleGlow 3s ease infinite;
+            margin-bottom: 15px;
+            text-shadow: 0 0 80px rgba(0, 255, 200, 0.8);
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% { background-position: 0% 50%; filter: brightness(1); }
+            50% { background-position: 100% 50%; filter: brightness(1.3); }
+        }
+        
+        .welcome-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 50px;
+            letter-spacing: 4px;
+        }
+        
+        .welcome-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 50px;
+        }
+        
+        .welcome-info-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .welcome-info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(0, 150, 255, 0.1));
+            border: 1px solid rgba(0, 255, 200, 0.4);
+            border-radius: 30px;
+            font-size: 16px;
+            box-shadow: 0 0 25px rgba(0, 255, 200, 0.2);
+        }
+        
+        .welcome-info-item .label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .welcome-info-item .value {
+            color: #00ffcc;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        
+        .welcome-enter-btn {
+            padding: 20px 70px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #00cc99, #00aacc);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 40px rgba(0, 220, 180, 0.5);
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .welcome-enter-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 60px rgba(0, 255, 200, 0.7);
+            background: linear-gradient(135deg, #00ddaa, #00bbdd);
+        }
+        
+        .welcome-enter-btn:active {
+            transform: scale(1.02);
+        }
+        
+        /* ==================== 超强极光效果 ==================== */
+        .aurora-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        /* 主极光层 - 超亮 */
+        .aurora-main {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -80%; left: -50%;
+            background: 
+                radial-gradient(ellipse 100% 60% at 30% 20%, rgba(0, 255, 180, 0.5) 0%, transparent 60%),
+                radial-gradient(ellipse 80% 50% at 70% 30%, rgba(0, 200, 255, 0.45) 0%, transparent 55%),
+                radial-gradient(ellipse 90% 70% at 50% 50%, rgba(100, 100, 255, 0.35) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 40% at 20% 60%, rgba(0, 255, 150, 0.4) 0%, transparent 50%);
+            animation: auroraMain 12s ease-in-out infinite;
+            filter: blur(60px);
+        }
+        
+        @keyframes auroraMain {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.8; }
+            33% { transform: translateY(-5%) rotate(3deg) scale(1.1); opacity: 1; }
+            66% { transform: translateY(3%) rotate(-2deg) scale(0.95); opacity: 0.9; }
+        }
+        
+        /* 极光波浪层 */
+        .aurora-wave {
+            position: absolute;
+            width: 180%; height: 400px;
+            top: 5%; left: -40%;
+            background: linear-gradient(180deg, 
+                transparent 0%,
+                rgba(0, 255, 200, 0.35) 20%,
+                rgba(0, 220, 255, 0.45) 40%,
+                rgba(100, 150, 255, 0.4) 60%,
+                rgba(150, 100, 255, 0.3) 80%,
+                transparent 100%);
+            animation: auroraWave 8s ease-in-out infinite;
+            filter: blur(40px);
+            transform-origin: center;
+        }
+        
+        @keyframes auroraWave {
+            0%, 100% { transform: translateX(-10%) scaleY(1) rotate(-8deg); }
+            50% { transform: translateX(10%) scaleY(1.4) rotate(8deg); }
+        }
+        
+        /* 极光光柱 */
+        .aurora-beam {
+            position: absolute;
+            width: 300px; height: 150%;
+            top: -30%;
+            background: linear-gradient(180deg, 
+                rgba(0, 255, 200, 0.6) 0%,
+                rgba(0, 255, 200, 0.3) 30%,
+                rgba(0, 200, 255, 0.2) 60%,
+                transparent 100%);
+            filter: blur(50px);
+            animation: auroraBeam 10s ease-in-out infinite;
+        }
+        
+        .aurora-beam:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .aurora-beam:nth-child(2) { left: 35%; animation-delay: 2s; width: 250px; }
+        .aurora-beam:nth-child(3) { left: 60%; animation-delay: 4s; width: 350px; }
+        .aurora-beam:nth-child(4) { left: 80%; animation-delay: 6s; width: 200px; }
+        
+        @keyframes auroraBeam {
+            0%, 100% { opacity: 0.4; transform: translateY(0) scaleX(1); }
+            50% { opacity: 0.8; transform: translateY(-5%) scaleX(1.3); }
+        }
+        
+        /* 极光闪烁粒子 */
+        .aurora-particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #00ffcc;
+            border-radius: 50%;
+            box-shadow: 0 0 20px 8px rgba(0, 255, 200, 0.6);
+            animation: auroraParticle 5s ease-in-out infinite;
+        }
+        
+        @keyframes auroraParticle {
+            0%, 100% { opacity: 0; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-100px); }
+        }
+        
+        /* ==================== 星星 ==================== */
+        .stars-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+        
+        .star.bright {
+            box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+        
+        /* ==================== 月亮 ==================== */
+        .moon {
+            position: fixed;
+            top: 8%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fffde7 0%, #fff9c4 50%, #f0e68c 100%);
+            box-shadow: 
+                0 0 20px 5px rgba(255, 255, 200, 0.4),
+                0 0 60px 20px rgba(255, 255, 150, 0.2),
+                0 0 100px 40px rgba(255, 255, 100, 0.1),
+                inset -10px -5px 20px rgba(200, 180, 100, 0.3);
+            z-index: 1;
+            animation: moonGlow 5s ease-in-out infinite;
+        }
+        
+        /* 月亮上的阴影/环形山 */
+        .moon::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(180, 160, 100, 0.2);
+            box-shadow: 
+                25px 10px 0 8px rgba(180, 160, 100, 0.15),
+                10px 35px 0 5px rgba(180, 160, 100, 0.18),
+                40px 40px 0 4px rgba(180, 160, 100, 0.12);
+        }
+        
+        @keyframes moonGlow {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 20px 5px rgba(255, 255, 200, 0.4),
+                    0 0 60px 20px rgba(255, 255, 150, 0.2),
+                    0 0 100px 40px rgba(255, 255, 100, 0.1),
+                    inset -10px -5px 20px rgba(200, 180, 100, 0.3);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 30px 10px rgba(255, 255, 200, 0.5),
+                    0 0 80px 30px rgba(255, 255, 150, 0.25),
+                    0 0 120px 50px rgba(255, 255, 100, 0.15),
+                    inset -10px -5px 20px rgba(200, 180, 100, 0.3);
+            }
+        }
+        
+        /* ==================== 萤火虫 ==================== */
+        .firefly {
+            position: fixed;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        @keyframes fireflyFloat {
+            0%, 100% { 
+                transform: translate(0, 0); 
+                opacity: 0.2;
+            }
+            25% { 
+                transform: translate(80px, -50px); 
+                opacity: 1;
+            }
+            50% { 
+                transform: translate(30px, 60px); 
+                opacity: 0.4;
+            }
+            75% { 
+                transform: translate(-50px, 20px); 
+                opacity: 0.9;
+            }
+        }
+        
+        /* ==================== 鼠标交互特效 ==================== */
+        .mouse-particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 9998;
+            animation: mouseParticleFade 1s ease-out forwards;
+        }
+        
+        @keyframes mouseParticleFade {
+            0% { 
+                transform: scale(1); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: scale(0); 
+                opacity: 0; 
+            }
+        }
+        
+        .click-ripple {
+            position: fixed;
+            pointer-events: none;
+            border: 2px solid rgba(0, 255, 200, 0.8);
+            border-radius: 50%;
+            z-index: 9998;
+            animation: clickRipple 0.6s ease-out forwards;
+        }
+        
+        @keyframes clickRipple {
+            0% { 
+                width: 0; 
+                height: 0; 
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+            100% { 
+                width: 150px; 
+                height: 150px; 
+                opacity: 0;
+                transform: translate(-50%, -50%);
+            }
+        }
+        
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            pointer-events: none;
+            z-index: -1;
+            background: radial-gradient(circle, rgba(0, 255, 200, 0.15) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+        }
+        
+        /* ==================== 标题栏 ==================== */
+        .titlebar {
+            -webkit-app-region: drag;
+            height: 36px;
+            background: rgba(5, 15, 35, 0.95);
+            display: flex;
+            align-items: center;
+            padding: 0 18px;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.3);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .titlebar-title {
+            font-size: 13px;
+            color: #00ffcc;
+            -webkit-app-region: no-drag;
+            text-shadow: 0 0 15px rgba(0, 255, 200, 0.8);
+        }
+</style>
+</head>
+<body>
+    <!-- ==================== 欢迎界面 ==================== -->
+    <div id="welcome-screen">
+        <div class="aurora-container">
+            <div class="aurora-main"></div>
+            <div class="aurora-wave"></div>
+            <div class="aurora-beam"></div>
+            <div class="aurora-beam"></div>
+            <div class="aurora-beam"></div>
+            <div class="aurora-beam"></div>
+        </div>
+        <div class="stars-container" id="welcome-stars"></div>
+        <div id="welcome-fireflies"></div>
+        <div class="moon"></div>
+        
+        <h1 class="welcome-title">MIPS CPU 测试平台</h1>
+        <p class="welcome-subtitle">五级流水线处理器验证系统</p>
+        
+        <div class="welcome-info">
+            <div class="welcome-info-row">
+                <div class="welcome-info-item">
+                    <span class="label">系统</span>
+                    <span class="value">MIPS 32位流水线CPU</span>
+                </div>
+            </div>
+            <div class="welcome-info-row">
+                <div class="welcome-info-item">
+                    <span class="label">学号</span>
+                    <span class="value">2023212167</span>
+                </div>
+                <div class="welcome-info-item">
+                    <span class="label">姓名</span>
+                    <span class="value">莫仁鹰</span>
+                </div>
+            </div>
+            <div class="welcome-info-row">
+                <div class="welcome-info-item">
+                    <span class="label">日期</span>
+                    <span class="value">2025/12/29</span>
+                </div>
+            </div>
+        </div>
+        
+        <button class="welcome-enter-btn" id="enterBtn">
+            进 入 系 统
+        </button>
+    </div>
+    
+    <!-- ==================== 主界面 ==================== -->
+    <div class="aurora-container" id="main-aurora">
+        <div class="aurora-main"></div>
+        <div class="aurora-wave"></div>
+        <div class="aurora-beam"></div>
+        <div class="aurora-beam"></div>
+        <div class="aurora-beam"></div>
+        <div class="aurora-beam"></div>
+    </div>
+    <div class="stars-container" id="stars"></div>
+    <div id="fireflies"></div>
+    <div class="moon"></div>
+    
+    <div class="titlebar">
+        <span class="titlebar-title">MIPS CPU 测试平台 - 莫仁鹰 - 2023212167</span>
+    </div>
+    
+    <div class="main-container" id="main-container">
+        <header class="header">
+            <h1>MIPS CPU 测试平台</h1>
+            <p class="subtitle">五级流水线处理器验证系统</p>
+            <div class="info-badges">
+                <div class="info-badge">
+                    <span class="icon">💻</span>
+                    <span class="label">系统:</span>
+                    <span class="value">MIPS 32位流水线</span>
+                </div>
+                <div class="info-badge">
+                    <span class="icon">🎓</span>
+                    <span class="label">学号:</span>
+                    <span class="value">2023212167</span>
+                </div>
+                <div class="info-badge">
+                    <span class="icon">👤</span>
+                    <span class="label">姓名:</span>
+                    <span class="value">莫仁鹰</span>
+                </div>
+                <div class="info-badge">
+                    <span class="icon">📅</span>
+                    <span class="label">日期:</span>
+                    <span class="value">2025/12/29</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 测试卡片网格 -->
+        <div class="test-grid">
+            <!-- 学号验证测试 -->
+            <div class="test-card" data-color="cyan">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon">🎓</div>
+                        <div class="card-title">
+                            <h3>学号验证测试</h3>
+                            <span class="card-tag">10条指令 · 约20周期</span>
+                        </div>
+                    </div>
+                    <p class="card-desc">
+                        使用10条ADDI指令将学号 <strong>2023212167</strong> 写入寄存器 $s0-$t9
+                    </p>
+                    <div class="card-buttons">
+                        <button class="btn btn-compile" onclick="compile('student_id')">
+                            <span>⚙️</span> 编译
+                        </button>
+                        <button class="btn btn-run" onclick="runTest('student_id')">
+                            <span>▶️</span> 运行
+                        </button>
+                        <button class="btn btn-wave" onclick="openWave('student_id')">
+                            <span>📊</span> 波形
+                        </button>
+                        <button class="btn btn-all" onclick="compileAndRun('student_id')">
+                            <span>🚀</span> 全部
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 数据前推测试 -->
+            <div class="test-card" data-color="pink">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon">⚡</div>
+                        <div class="card-title">
+                            <h3>数据前推测试</h3>
+                            <span class="card-tag">3条指令 · 约10周期</span>
+                        </div>
+                    </div>
+                    <p class="card-desc">
+                        3条连续依赖指令，展示 <strong>EX/MEM前推</strong> 机制
+                    </p>
+                    <div class="card-buttons">
+                        <button class="btn btn-compile" onclick="compile('forwarding')">
+                            <span>⚙️</span> 编译
+                        </button>
+                        <button class="btn btn-run" onclick="runTest('forwarding')">
+                            <span>▶️</span> 运行
+                        </button>
+                        <button class="btn btn-wave" onclick="openWave('forwarding')">
+                            <span>📊</span> 波形
+                        </button>
+                        <button class="btn btn-all" onclick="compileAndRun('forwarding')">
+                            <span>🚀</span> 全部
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Load-Use冒险测试 -->
+            <div class="test-card" data-color="orange">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon">⏸️</div>
+                        <div class="card-title">
+                            <h3>Load-Use冒险测试</h3>
+                            <span class="card-tag">2条指令 · 约10周期</span>
+                        </div>
+                    </div>
+                    <p class="card-desc">
+                        LW后立即使用数据，展示 <strong>流水线停顿1周期</strong>
+                    </p>
+                    <div class="card-buttons">
+                        <button class="btn btn-compile" onclick="compile('loaduse')">
+                            <span>⚙️</span> 编译
+                        </button>
+                        <button class="btn btn-run" onclick="runTest('loaduse')">
+                            <span>▶️</span> 运行
+                        </button>
+                        <button class="btn btn-wave" onclick="openWave('loaduse')">
+                            <span>📊</span> 波形
+                        </button>
+                        <button class="btn btn-all" onclick="compileAndRun('loaduse')">
+                            <span>🚀</span> 全部
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 分支预测测试 -->
+            <div class="test-card" data-color="purple">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-header">
+                        <div class="card-icon">🔀</div>
+                        <div class="card-title">
+                            <h3>分支预测测试</h3>
+                            <span class="card-tag">4条指令 · 约12周期</span>
+                        </div>
+                    </div>
+                    <p class="card-desc">
+                        BEQ分支跳转，展示 <strong>分支预测与流水线冲刷</strong>
+                    </p>
+                    <div class="card-buttons">
+                        <button class="btn btn-compile" onclick="compile('branch')">
+                            <span>⚙️</span> 编译
+                        </button>
+                        <button class="btn btn-run" onclick="runTest('branch')">
+                            <span>▶️</span> 运行
+                        </button>
+                        <button class="btn btn-wave" onclick="openWave('branch')">
+                            <span>📊</span> 波形
+                        </button>
+                        <button class="btn btn-all" onclick="compileAndRun('branch')">
+                            <span>🚀</span> 全部
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 终端 -->
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dots">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                </div>
+                <span class="terminal-title">终端输出 — 真实命令执行</span>
+                <button class="terminal-clear" onclick="clearOutput()">清空</button>
+            </div>
+            <div class="terminal-output" id="output"></div>
+        </div>
+        
+        <footer class="footer">
+            <p>MIPS 五级流水线CPU · 学号: 2023212167 · 姓名: 莫仁鹰 · 2025/12/29</p>
+        </footer>
+    </div>
+    
+    <style>
+        /* ==================== 主容器 ==================== */
+        .main-container {
+            height: calc(100vh - 36px);
+            overflow-y: auto;
+            padding: clamp(10px, 2vw, 20px) clamp(15px, 3vw, 30px);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .main-container::-webkit-scrollbar { width: 8px; }
+        .main-container::-webkit-scrollbar-track { background: transparent; }
+        .main-container::-webkit-scrollbar-thumb { 
+            background: rgba(0, 255, 200, 0.4); 
+            border-radius: 4px;
+        }
+        
+        /* ==================== 头部 ==================== */
+        .header {
+            text-align: center;
+            padding: clamp(10px, 2vw, 20px) 0;
+            margin-bottom: clamp(10px, 2vw, 20px);
+        }
+        
+        .header h1 {
+            font-size: clamp(24px, 4vw, 40px);
+            font-weight: 700;
+            background: linear-gradient(90deg, #00ffcc, #00ff88, #44ddff, #88aaff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            animation: titleGlow 4s ease infinite;
+            margin-bottom: 8px;
+        }
+        
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: clamp(12px, 1.5vw, 15px);
+            letter-spacing: 3px;
+        }
+        
+        .info-badges {
+            display: flex;
+            justify-content: center;
+            gap: clamp(8px, 1.5vw, 15px);
+            margin-top: clamp(10px, 2vw, 20px);
+            flex-wrap: wrap;
+        }
+        
+        .info-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: clamp(6px, 1vw, 10px) clamp(12px, 2vw, 20px);
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.15), rgba(0, 150, 255, 0.1));
+            border: 1px solid rgba(0, 255, 200, 0.5);
+            border-radius: 25px;
+            font-size: clamp(11px, 1.2vw, 13px);
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.25);
+            transition: all 0.3s ease;
+        }
+        
+        .info-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(0, 255, 200, 0.45);
+        }
+        
+        .info-badge .icon { font-size: clamp(14px, 1.5vw, 16px); }
+        .info-badge .label { color: rgba(255, 255, 255, 0.6); }
+        .info-badge .value { color: #00ffcc; font-weight: 600; letter-spacing: 1px; }
+        
+        /* ==================== 测试卡片网格 ==================== */
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(12px, 2vw, 22px);
+            margin-bottom: clamp(15px, 2.5vw, 25px);
+        }
+        
+        @media (max-width: 800px) {
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* ==================== 测试卡片 ==================== */
+        .test-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .test-card[data-color="cyan"] { --card-color: #00ffee; --card-glow: rgba(0, 255, 238, 0.5); }
+        .test-card[data-color="pink"] { --card-color: #ff66cc; --card-glow: rgba(255, 102, 204, 0.5); }
+        .test-card[data-color="orange"] { --card-color: #ffaa44; --card-glow: rgba(255, 170, 68, 0.5); }
+        .test-card[data-color="purple"] { --card-color: #aa66ff; --card-glow: rgba(170, 102, 255, 0.5); }
+        
+        .card-glow {
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at center, var(--card-glow) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        
+        .test-card:hover .card-glow {
+            opacity: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        
+        .card-content {
+            position: relative;
+            background: linear-gradient(145deg, rgba(15, 40, 70, 0.9), rgba(5, 20, 45, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: clamp(14px, 2vw, 24px);
+            backdrop-filter: blur(10px);
+        }
+        
+        .test-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        .test-card:hover .card-content {
+            border-color: var(--card-color);
+            box-shadow: 0 25px 70px var(--card-glow);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 1.5vw, 14px);
+            margin-bottom: clamp(10px, 1.5vw, 14px);
+        }
+        
+        .card-icon {
+            width: clamp(40px, 5vw, 52px); 
+            height: clamp(40px, 5vw, 52px);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(20px, 2.5vw, 26px);
+            background: linear-gradient(135deg, var(--card-color), rgba(0, 0, 0, 0.5));
+            box-shadow: 0 10px 30px var(--card-glow);
+            flex-shrink: 0;
+        }
+        
+        .card-title h3 {
+            font-size: clamp(14px, 1.8vw, 19px);
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .card-tag {
+            font-size: clamp(10px, 1.1vw, 12px);
+            color: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 10px;
+        }
+        
+        .card-desc {
+            font-size: clamp(12px, 1.3vw, 14px);
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.6;
+            margin-bottom: clamp(12px, 1.8vw, 18px);
+        }
+        
+        .card-desc strong {
+            color: var(--card-color);
+        }
+        
+        /* ==================== 按钮 ==================== */
+        .card-buttons {
+            display: flex;
+            gap: clamp(6px, 1vw, 10px);
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 60px;
+            padding: clamp(8px, 1.2vw, 13px) clamp(6px, 1vw, 10px);
+            border: none;
+            border-radius: 12px;
+            font-size: clamp(11px, 1.2vw, 13px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn:hover::before { left: 100%; }
+        
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        .btn:hover:not(:disabled) { transform: translateY(-4px); }
+        
+        .btn-compile {
+            background: linear-gradient(135deg, #00dd88, #00bb66);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 220, 130, 0.45);
+        }
+        
+        .btn-run {
+            background: linear-gradient(135deg, #00bbff, #0099dd);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 180, 255, 0.45);
+        }
+        
+        .btn-wave {
+            background: linear-gradient(135deg, #cc55ff, #aa33dd);
+            color: white;
+            box-shadow: 0 8px 25px rgba(200, 80, 255, 0.45);
+        }
+        
+        .btn-all {
+            background: linear-gradient(135deg, #ff9955, #ee7733);
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 150, 80, 0.45);
+        }
+        
+        /* ==================== 终端 ==================== */
+        .terminal {
+            background: rgba(5, 15, 30, 0.95);
+            border: 1px solid rgba(0, 255, 200, 0.4);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 255, 200, 0.15);
+        }
+        
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            background: rgba(15, 30, 55, 0.95);
+            border-bottom: 1px solid rgba(0, 255, 200, 0.25);
+        }
+        
+        .terminal-dots { display: flex; gap: 8px; }
+        
+        .terminal-dot {
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .terminal-dot.red { background: #ff5f56; color: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; color: #ffbd2e; }
+        .terminal-dot.green { background: #27ca40; color: #27ca40; }
+        
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.65);
+            font-weight: 500;
+        }
+        
+        .terminal-clear {
+            padding: 7px 16px;
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.2), rgba(0, 200, 255, 0.15));
+            border: 1px solid rgba(0, 255, 200, 0.4);
+            border-radius: 10px;
+            color: #00ffcc;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .terminal-clear:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 200, 0.35), rgba(0, 200, 255, 0.25));
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.4);
+        }
+        
+        .terminal-output {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+            font-size: clamp(10px, 1.2vw, 14px);
+            line-height: 1.6;
+            padding: 18px;
+            height: 250px;
+            overflow-y: auto;
+            overflow-x: auto;
+            color: #00ff88;
+            white-space: pre;
+            word-break: keep-all;
+        }
+        
+        .terminal-output::-webkit-scrollbar { width: 8px; height: 8px; }
+        .terminal-output::-webkit-scrollbar-track { background: transparent; }
+        .terminal-output::-webkit-scrollbar-thumb { 
+            background: rgba(0, 255, 150, 0.4); 
+            border-radius: 4px;
+        }
+        
+        /* 响应式终端 */
+        @media (max-width: 900px) {
+            .terminal-output {
+                font-size: 11px;
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .terminal-output {
+                font-size: 10px;
+                height: 180px;
+            }
+            
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .log-line { margin: 3px 0; }
+        .log-success { color: #00ff88; text-shadow: 0 0 12px rgba(0, 255, 136, 0.6); }
+        .log-error { color: #ff6666; text-shadow: 0 0 12px rgba(255, 100, 100, 0.6); }
+        .log-info { color: #66ddff; text-shadow: 0 0 12px rgba(100, 220, 255, 0.6); }
+        .log-warning { color: #ffcc44; text-shadow: 0 0 12px rgba(255, 200, 68, 0.6); }
+        .log-cmd { color: #ffee66; font-weight: 600; }
+        .log-dim { color: #667788; }
+        
+        /* ==================== 页脚 ==================== */
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+        }
+    </style>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        
+        // ==================== 鼠标交互特效 ====================
+        
+        // 鼠标光晕跟随
+        const cursorGlow = document.createElement('div');
+        cursorGlow.className = 'cursor-glow';
+        document.body.appendChild(cursorGlow);
+        
+        let mouseX = 0, mouseY = 0;
+        let glowX = 0, glowY = 0;
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // 创建鼠标轨迹粒子
+            if (Math.random() > 0.7) {
+                createMouseParticle(e.clientX, e.clientY);
+            }
+        });
+        
+        // 平滑跟随动画
+        function animateCursorGlow() {
+            glowX += (mouseX - glowX) * 0.1;
+            glowY += (mouseY - glowY) * 0.1;
+            cursorGlow.style.left = glowX + 'px';
+            cursorGlow.style.top = glowY + 'px';
+            requestAnimationFrame(animateCursorGlow);
+        }
+        animateCursorGlow();
+        
+        // 创建鼠标轨迹粒子
+        function createMouseParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.className = 'mouse-particle';
+            
+            const size = 4 + Math.random() * 6;
+            const hue = 160 + Math.random() * 40; // 青绿色范围
+            
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = (x - size/2 + (Math.random() - 0.5) * 10) + 'px';
+            particle.style.top = (y - size/2 + (Math.random() - 0.5) * 10) + 'px';
+            particle.style.background = `radial-gradient(circle, hsl(${hue}, 100%, 70%) 0%, transparent 70%)`;
+            particle.style.boxShadow = `0 0 ${size}px hsl(${hue}, 100%, 60%)`;
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 1000);
+        }
+        
+        // 点击涟漪效果
+        document.addEventListener('click', (e) => {
+            createClickRipple(e.clientX, e.clientY);
+        });
+        
+        function createClickRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            
+            document.body.appendChild(ripple);
+            
+            // 创建多个涟漪
+            setTimeout(() => {
+                const ripple2 = document.createElement('div');
+                ripple2.className = 'click-ripple';
+                ripple2.style.left = x + 'px';
+                ripple2.style.top = y + 'px';
+                ripple2.style.borderColor = 'rgba(100, 200, 255, 0.6)';
+                document.body.appendChild(ripple2);
+                setTimeout(() => ripple2.remove(), 600);
+            }, 100);
+            
+            setTimeout(() => ripple.remove(), 600);
+        }
+        
+        // ==================== 创建星星 ====================
+        function createStars(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star' + (Math.random() > 0.85 ? ' bright' : '');
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.animationDuration = (2 + Math.random() * 4) + 's';
+                container.appendChild(star);
+            }
+        }
+        
+        // ==================== 创建萤火虫 ====================
+        function createFireflies(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            for (let i = 0; i < count; i++) {
+                const firefly = document.createElement('div');
+                firefly.className = 'firefly';
+                firefly.style.left = Math.random() * 100 + '%';
+                firefly.style.top = 30 + Math.random() * 60 + '%';
+                firefly.style.animationDelay = Math.random() * 10 + 's';
+                firefly.style.animationDuration = (8 + Math.random() * 10) + 's';
+                firefly.style.animation = `fireflyFloat ${8 + Math.random() * 10}s ease-in-out infinite`;
+                firefly.style.animationDelay = Math.random() * 10 + 's';
+                
+                // 黄绿色变化
+                const hue = 55 + Math.random() * 25;
+                firefly.style.background = `radial-gradient(circle, hsl(${hue}, 100%, 75%) 0%, hsl(${hue}, 100%, 50%) 30%, transparent 70%)`;
+                firefly.style.boxShadow = `0 0 20px 8px hsla(${hue}, 100%, 65%, 0.7)`;
+                
+                container.appendChild(firefly);
+            }
+        }
+        
+        // ==================== 创建极光粒子 ====================
+        function createAuroraParticles(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'aurora-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 50 + '%';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        // ==================== 欢迎界面进入按钮 ====================
+        document.getElementById('enterBtn').addEventListener('click', function() {
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.classList.add('hidden');
+        });
+        
+        // ==================== 终端函数 ====================
+        const output = document.getElementById('output');
+        
+        function log(msg, type = '') {
+            const line = document.createElement('div');
+            line.className = 'log-line' + (type ? ' log-' + type : '');
+            line.textContent = msg;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            output.innerHTML = '';
+            // 重新显示初始欢迎信息
+            log('╔' + '═'.repeat(50) + '╗', 'info');
+            log('║   MIPS CPU 测试平台                              ║', 'info');
+            log('║   学号: 2023212167                               ║', 'info');
+            log('║   姓名: 莫仁鹰                                   ║', 'info');
+            log('║   日期: 2025/12/29                               ║', 'info');
+            log('╚' + '═'.repeat(50) + '╝', 'info');
+            log('');
+            log('终端已清空，就绪。', 'success');
+            log('');
+        }
+        
+        function setButtonsDisabled(disabled) {
+            document.querySelectorAll('.btn').forEach(btn => btn.disabled = disabled);
+        }
+        
+        // ==================== 初始化 ====================
+        async function init() {
+            // 欢迎界面特效
+            createStars('welcome-stars', 120);
+            createFireflies('welcome-fireflies', 12);
+            
+            // 主界面特效
+            createStars('stars', 100);
+            createFireflies('fireflies', 15);
+            
+            // 终端初始化
+            const projectRoot = await ipcRenderer.invoke('get-project-root');
+            log('╔' + '═'.repeat(50) + '╗', 'info');
+            log('║   MIPS CPU 测试平台                              ║', 'info');
+            log('║   学号: 2023212167                               ║', 'info');
+            log('║   姓名: 莫仁鹰                                   ║', 'info');
+            log('║   日期: 2025/12/29                               ║', 'info');
+            log('╚' + '═'.repeat(50) + '╝', 'info');
+            log('');
+            log('项目路径: ' + projectRoot, 'dim');
+            log('');
+            log('就绪。点击按钮进行编译、运行或查看波形。', 'success');
+            log('');
+        }
+        
+        // ==================== 测试函数 ====================
+        async function compile(testId) {
+            setButtonsDisabled(true);
+            log('─'.repeat(48), 'info');
+            log(`正在编译: ${testId}`, 'info');
+            log('─'.repeat(48), 'info');
+            
+            try {
+                const result = await ipcRenderer.invoke('compile', testId);
+                log('> ' + result.command, 'cmd');
+                log('');
+                
+                if (result.stdout) log(result.stdout.trim(), 'dim');
+                if (result.stderr) log(result.stderr.trim(), result.success ? 'warning' : 'error');
+                
+                log(result.success ? '[成功] 编译完成' : '[失败] 编译失败', 
+                    result.success ? 'success' : 'error');
+            } catch (e) {
+                log('错误: ' + e.message, 'error');
+            }
+            
+            log('');
+            setButtonsDisabled(false);
+        }
+        
+        async function runTest(testId) {
+            setButtonsDisabled(true);
+            log('─'.repeat(48), 'info');
+            log(`正在运行: ${testId}`, 'info');
+            log('─'.repeat(48), 'info');
+            
+            try {
+                const result = await ipcRenderer.invoke('run-test', testId);
+                log('> ' + result.command, 'cmd');
+                log('');
+                
+                if (result.stdout) log(result.stdout.trim(), 'success');
+                if (result.stderr) log(result.stderr.trim(), result.success ? 'warning' : 'error');
+                
+                log(result.success ? '[成功] 测试通过' : '[失败] 测试失败',
+                    result.success ? 'success' : 'error');
+            } catch (e) {
+                log('错误: ' + e.message, 'error');
+            }
+            
+            log('');
+            setButtonsDisabled(false);
+        }
+        
+        async function openWave(testId) {
+            log('─'.repeat(48), 'info');
+            log(`正在打开GTKWave: ${testId}`, 'info');
+            log('─'.repeat(48), 'info');
+            
+            try {
+                const result = await ipcRenderer.invoke('open-wave', testId);
+                if (result.success) {
+                    log(result.message, 'success');
+                } else {
+                    log('错误: ' + result.error, 'error');
+                    log('请先编译并运行测试！', 'warning');
+                }
+            } catch (e) {
+                log('错误: ' + e.message, 'error');
+            }
+            
+            log('');
+        }
+        
+        async function compileAndRun(testId) {
+            setButtonsDisabled(true);
+            log('═'.repeat(48), 'info');
+            log(`编译并运行: ${testId}`, 'info');
+            log('═'.repeat(48), 'info');
+            
+            try {
+                // 编译
+                log('');
+                log('[1/2] 正在编译...', 'info');
+                const compileResult = await ipcRenderer.invoke('compile', testId);
+                log('> ' + compileResult.command, 'cmd');
+                
+                if (compileResult.stderr) log(compileResult.stderr.trim(), 'warning');
+                
+                if (!compileResult.success) {
+                    log('[失败] 编译失败', 'error');
+                    setButtonsDisabled(false);
+                    return;
+                }
+                log('[完成] 编译成功', 'success');
+                
+                // 运行
+                log('');
+                log('[2/2] 正在运行...', 'info');
+                const runResult = await ipcRenderer.invoke('run-test', testId);
+                log('> ' + runResult.command, 'cmd');
+                log('');
+                
+                if (runResult.stdout) log(runResult.stdout.trim(), 'success');
+                if (runResult.stderr) log(runResult.stderr.trim(), 'warning');
+                
+                log('');
+                log(runResult.success ? '[成功] 全部完成！' : '[失败] 测试失败',
+                    runResult.success ? 'success' : 'error');
+            } catch (e) {
+                log('错误: ' + e.message, 'error');
+            }
+            
+            log('');
+            setButtonsDisabled(false);
+        }
+        
+        // 启动
+        init();
+    </script>
+</body>
+</html>

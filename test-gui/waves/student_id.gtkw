@@ -1,0 +1,41 @@
+[*]
+[*] GTKWave Save File - Student ID Test
+[*] Student ID: 2023212167 Name: Mo Renying
+[*]
+[dumpfile] "student_id.vcd"
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+*-16.000000 50 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] test_student_id_simple.
+[treeopen] test_student_id_simple.u_dut.
+[sst_width] 250
+[signals_width] 200
+[sst_expanded] 1
+[sst_vpaned_height] 300
+@28
+test_student_id_simple.clk
+test_student_id_simple.rst_n
+@22
+test_student_id_simple.current_pc[31:0]
+test_student_id_simple.current_inst[31:0]
+@28
+test_student_id_simple.wb_reg_en
+@22
+test_student_id_simple.wb_reg_addr[4:0]
+test_student_id_simple.wb_reg_data[31:0]
+@200
+-Student ID Digits (2023212167)
+@23
+test_student_id_simple.digit_0[3:0]
+test_student_id_simple.digit_1[3:0]
+test_student_id_simple.digit_2[3:0]
+test_student_id_simple.digit_3[3:0]
+test_student_id_simple.digit_4[3:0]
+test_student_id_simple.digit_5[3:0]
+test_student_id_simple.digit_6[3:0]
+test_student_id_simple.digit_7[3:0]
+test_student_id_simple.digit_8[3:0]
+test_student_id_simple.digit_9[3:0]
+[pattern_trace] 1
+[pattern_trace] 0

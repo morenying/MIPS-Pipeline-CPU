@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPS 5级流水线CPU数据通路 - 莫仁鹰 2023212167</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+            min-height: 100vh;
+            color: #c9d1d9;
+            overflow-x: auto;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #238636 0%, #1f6feb 50%, #8957e5 100%);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header .info {
+            text-align: right;
+            color: #ffffff;
+        }
+        
+        .header .info .name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .header .info .student-id {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+</style>
+</head>
+<body>
+    <div class="header">
+        <h1>🖥️ MIPS 5级流水线CPU数据通路可视化</h1>
+        <div class="info">
+            <div class="name">莫仁鹰</div>
+            <div class="student-id">学号: 2023212167</div>
+        </div>
+    </div>
+
+    <style>
+        .main-container {
+            padding: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn.primary {
+            background: linear-gradient(135deg, #238636, #2ea043);
+            color: white;
+        }
+        
+        .control-btn.secondary {
+            background: linear-gradient(135deg, #1f6feb, #388bfd);
+            color: white;
+        }
+        
+        .control-btn.accent {
+            background: linear-gradient(135deg, #8957e5, #a371f7);
+            color: white;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .datapath-wrapper {
+            background: #0d1117;
+            border: 2px solid #30363d;
+            border-radius: 16px;
+            padding: 20px;
+            overflow: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        
+        #datapath-svg {
+            display: block;
+            margin: 0 auto;
+        }
+        
+        /* Stage backgrounds */
+        .stage-bg {
+            fill: rgba(255,255,255,0.02);
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 1;
+            stroke-dasharray: 8,4;
+            rx: 12;
+        }
+        
+        .stage-label {
+            font-size: 18px;
+            font-weight: bold;
+            fill: #58a6ff;
+            text-anchor: middle;
+        }
+        
+        .stage-sublabel {
+            font-size: 12px;
+            fill: #8b949e;
+            text-anchor: middle;
+        }
+
+        /* Component base styles */
+        .component {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .component:hover {
+            filter: brightness(1.2) drop-shadow(0 0 10px currentColor);
+        }
+        
+        .component:hover .comp-rect,
+        .component:hover .comp-shape {
+            stroke-width: 3;
+        }
+        
+        .comp-rect {
+            rx: 8;
+            ry: 8;
+            stroke-width: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .comp-text {
+            font-size: 11px;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            fill: #ffffff;
+            pointer-events: none;
+        }
+        
+        .comp-text-small {
+            font-size: 9px;
+            fill: rgba(255,255,255,0.8);
+        }
+        
+        /* Component type colors */
+        .pc-reg { fill: url(#grad-pc); stroke: #f0883e; }
+        .memory { fill: url(#grad-memory); stroke: #58a6ff; }
+        .regfile { fill: url(#grad-regfile); stroke: #3fb950; }
+        .alu { fill: url(#grad-alu); stroke: #a371f7; }
+        .control { fill: url(#grad-control); stroke: #f778ba; }
+        .mux { fill: url(#grad-mux); stroke: #56d364; }
+        .pipe-reg { fill: url(#grad-pipe); stroke: #db6d28; }
+        .adder { fill: url(#grad-adder); stroke: #79c0ff; }
+        .hazard { fill: url(#grad-hazard); stroke: #f85149; }
+        .forward { fill: url(#grad-forward); stroke: #ff7b72; }
+        .predictor { fill: url(#grad-predictor); stroke: #d2a8ff; }
+        .extend { fill: url(#grad-extend); stroke: #7ee787; }
+        
+        /* Data lines */
+        .data-line {
+            fill: none;
+            stroke: #58a6ff;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        
+        .data-line-main {
+            stroke: #79c0ff;
+            stroke-width: 3;
+        }
+        
+        .ctrl-line {
+            fill: none;
+            stroke: #f0883e;
+            stroke-width: 1.5;
+            stroke-dasharray: 6,3;
+            stroke-linecap: round;
+        }
+        
+        .forward-line {
+            fill: none;
+            stroke: #ff7b72;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+        
+        .wb-line {
+            fill: none;
+            stroke: #3fb950;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+        }
+
+        /* Signal labels */
+        .signal-label {
+            font-size: 9px;
+            fill: #8b949e;
+        }
+        
+        .signal-label-highlight {
+            fill: #58a6ff;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: linear-gradient(135deg, #161b22 0%, #21262d 100%);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 16px 20px;
+            max-width: 400px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 1000;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+        }
+        
+        .tooltip.show {
+            opacity: 1;
+        }
+        
+        .tooltip h3 {
+            color: #58a6ff;
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tooltip h3 .icon {
+            font-size: 20px;
+        }
+        
+        .tooltip .desc {
+            color: #c9d1d9;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .tooltip .signals {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .tooltip .signals h4 {
+            color: #8b949e;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        
+        .tooltip .signal-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .tooltip .signal-item:last-child {
+            border-bottom: none;
+        }
+        
+        .tooltip .signal-name {
+            color: #7ee787;
+        }
+        
+        .tooltip .signal-width {
+            color: #f0883e;
+        }
+
+        /* Info panel */
+        .info-panel {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 320px;
+            background: linear-gradient(135deg, #161b22 0%, #21262d 100%);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            max-height: calc(100vh - 140px);
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .info-panel.hidden {
+            transform: translateX(360px);
+        }
+        
+        .info-panel h3 {
+            color: #58a6ff;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #30363d;
+        }
+        
+        .info-section {
+            margin-bottom: 15px;
+        }
+        
+        .info-section h4 {
+            color: #8b949e;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .info-item .label {
+            color: #c9d1d9;
+        }
+        
+        .info-item .value {
+            color: #7ee787;
+            font-family: 'Consolas', monospace;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid #30363d;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #8b949e;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 14px;
+            border-radius: 4px;
+        }
+        
+        /* Animation for data flow */
+        @keyframes dataFlow {
+            0% { stroke-dashoffset: 20; }
+            100% { stroke-dashoffset: 0; }
+        }
+        
+        .data-line.animated {
+            stroke-dasharray: 10,5;
+            animation: dataFlow 1s linear infinite;
+        }
+    </style>
+
+    <div class="main-container">
+        <div class="controls">
+            <button class="control-btn primary" onclick="toggleAnimation()">▶ 数据流动画</button>
+            <button class="control-btn secondary" onclick="highlightStage('IF')">IF 取指</button>
+            <button class="control-btn secondary" onclick="highlightStage('ID')">ID 译码</button>
+            <button class="control-btn secondary" onclick="highlightStage('EX')">EX 执行</button>
+            <button class="control-btn secondary" onclick="highlightStage('MEM')">MEM 访存</button>
+            <button class="control-btn secondary" onclick="highlightStage('WB')">WB 写回</button>
+            <button class="control-btn accent" onclick="resetHighlight()">重置视图</button>
+            <button class="control-btn primary" onclick="toggleInfoPanel()">📊 信息面板</button>
+        </div>
+        
+        <div class="datapath-wrapper">
+            <svg id="datapath-svg" width="1700" height="800" viewBox="0 0 1700 800">
+                <!-- Gradient definitions -->
+                <defs>
+                    <linearGradient id="grad-pc" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#f0883e;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#db6d28;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-memory" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#1f6feb;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#388bfd;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-regfile" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#238636;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#2ea043;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-alu" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#8957e5;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#a371f7;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-control" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#bf4b8a;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#f778ba;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-mux" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#238636;stop-opacity:0.7"/>
+                        <stop offset="100%" style="stop-color:#56d364;stop-opacity:0.8"/>
+                    </linearGradient>
+                    <linearGradient id="grad-pipe" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#9e6a03;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#db6d28;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-adder" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#1f6feb;stop-opacity:0.7"/>
+                        <stop offset="100%" style="stop-color:#79c0ff;stop-opacity:0.8"/>
+                    </linearGradient>
+                    <linearGradient id="grad-hazard" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#da3633;stop-opacity:0.8"/>
+                        <stop offset="100%" style="stop-color:#f85149;stop-opacity:0.9"/>
+                    </linearGradient>
+                    <linearGradient id="grad-forward" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#da3633;stop-opacity:0.7"/>
+                        <stop offset="100%" style="stop-color:#ff7b72;stop-opacity:0.8"/>
+                    </linearGradient>
+                    <linearGradient id="grad-predictor" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#8957e5;stop-opacity:0.7"/>
+                        <stop offset="100%" style="stop-color:#d2a8ff;stop-opacity:0.8"/>
+                    </linearGradient>
+                    <linearGradient id="grad-extend" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#238636;stop-opacity:0.6"/>
+                        <stop offset="100%" style="stop-color:#7ee787;stop-opacity:0.7"/>
+                    </linearGradient>
+                    
+                    <!-- Arrow markers -->
+                    <marker id="arrow-data" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#58a6ff"/>
+                    </marker>
+                    <marker id="arrow-ctrl" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                        <polygon points="0 0, 8 3, 0 6" fill="#f0883e"/>
+                    </marker>
+                    <marker id="arrow-fwd" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                        <polygon points="0 0, 8 3, 0 6" fill="#ff7b72"/>
+                    </marker>
+                    <marker id="arrow-wb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                        <polygon points="0 0, 8 3, 0 6" fill="#3fb950"/>
+                    </marker>
+                </defs>
+
+                <!-- Stage backgrounds -->
+                <g id="stage-backgrounds">
+                    <rect class="stage-bg" id="bg-IF" x="30" y="100" width="200" height="650"/>
+                    <rect class="stage-bg" id="bg-ID" x="260" y="100" width="320" height="650"/>
+                    <rect class="stage-bg" id="bg-EX" x="610" y="100" width="340" height="650"/>
+                    <rect class="stage-bg" id="bg-MEM" x="980" y="100" width="240" height="650"/>
+                    <rect class="stage-bg" id="bg-WB" x="1250" y="100" width="220" height="650"/>
+                </g>
+                
+                <!-- Stage labels -->
+                <g id="stage-labels">
+                    <text class="stage-label" x="130" y="80">IF</text>
+                    <text class="stage-sublabel" x="130" y="95">取指阶段</text>
+                    
+                    <text class="stage-label" x="420" y="80">ID</text>
+                    <text class="stage-sublabel" x="420" y="95">译码阶段</text>
+                    
+                    <text class="stage-label" x="780" y="80">EX</text>
+                    <text class="stage-sublabel" x="780" y="95">执行阶段</text>
+                    
+                    <text class="stage-label" x="1100" y="80">MEM</text>
+                    <text class="stage-sublabel" x="1100" y="95">访存阶段</text>
+                    
+                    <text class="stage-label" x="1360" y="80">WB</text>
+                    <text class="stage-sublabel" x="1360" y="95">写回阶段</text>
+                </g>
+                
+                <!-- ==================== IF Stage Components ==================== -->
+                <g id="if-stage" class="stage-group">
+                    <!-- PC MUX -->
+                    <g class="component" data-stage="IF" data-name="PC选择器" 
+                       data-desc="选择下一条指令的PC值。优先级：预测错误修正 > JR跳转 > J/JAL跳转 > 分支跳转 > 预测跳转 > PC+4"
+                       data-signals='[{"name":"pred_wrong","width":"1"},{"name":"jump_reg","width":"1"},{"name":"jump","width":"1"},{"name":"branch_taken","width":"1"},{"name":"pred_taken","width":"1"}]'>
+                        <polygon class="comp-shape mux" points="50,200 90,220 90,280 50,300"/>
+                        <text class="comp-text" x="70" y="250">MUX</text>
+                        <text class="comp-text comp-text-small" x="70" y="265">PC</text>
+                    </g>
+                    
+                    <!-- PC Register -->
+                    <g class="component" data-stage="IF" data-name="PC寄存器" 
+                       data-desc="程序计数器，存储当前正在执行的指令地址。复位值为0x00000000，每个时钟周期更新（除非停顿）"
+                       data-signals='[{"name":"pc","width":"32"},{"name":"stall","width":"1"}]'>
+                        <rect class="comp-rect pc-reg" x="110" y="220" width="70" height="60"/>
+                        <text class="comp-text" x="145" y="245">PC</text>
+                        <text class="comp-text comp-text-small" x="145" y="260">32-bit</text>
+                    </g>
+                    
+                    <!-- PC+4 Adder -->
+                    <g class="component" data-stage="IF" data-name="PC+4加法器" 
+                       data-desc="计算顺序执行的下一条指令地址，PC值加4（因为每条指令4字节）"
+                       data-signals='[{"name":"pc","width":"32"},{"name":"pc_plus4","width":"32"}]'>
+                        <polygon class="comp-shape adder" points="110,320 160,340 160,380 110,400"/>
+                        <text class="comp-text" x="135" y="360">+4</text>
+                    </g>
+                    
+                    <!-- Instruction Memory -->
+                    <g class="component" data-stage="IF" data-name="指令存储器" 
+                       data-desc="存储程序指令的只读存储器。容量1024字（4KB），根据PC地址输出32位指令"
+                       data-signals='[{"name":"addr","width":"32"},{"name":"instruction","width":"32"}]'>
+                        <rect class="comp-rect memory" x="80" y="440" width="100" height="120"/>
+                        <text class="comp-text" x="130" y="485">Instruction</text>
+                        <text class="comp-text" x="130" y="505">Memory</text>
+                        <text class="comp-text comp-text-small" x="130" y="525">1024 x 32</text>
+                    </g>
+                    
+                    <!-- Branch Predictor -->
+                    <g class="component" data-stage="IF" data-name="分支预测器" 
+                       data-desc="2位饱和计数器分支预测器，64条目BHT。状态：SNT(00)→WNT(01)→WT(10)→ST(11)。高位为1预测跳转"
+                       data-signals='[{"name":"pred_pc","width":"32"},{"name":"pred_taken","width":"1"},{"name":"update_en","width":"1"},{"name":"actual_taken","width":"1"}]'>
+                        <rect class="comp-rect predictor" x="50" y="600" width="100" height="70"/>
+                        <text class="comp-text" x="100" y="625">Branch</text>
+                        <text class="comp-text" x="100" y="645">Predictor</text>
+                        <text class="comp-text comp-text-small" x="100" y="660">64-entry BHT</text>
+                    </g>
+                </g>
+
+                <!-- IF/ID Pipeline Register -->
+                <g class="component" data-stage="IF" data-name="IF/ID流水线寄存器" 
+                   data-desc="IF和ID阶段之间的流水线寄存器。保存PC、PC+4和指令。支持停顿(stall)和冲刷(flush)控制"
+                   data-signals='[{"name":"pc","width":"32"},{"name":"pc_plus4","width":"32"},{"name":"instruction","width":"32"},{"name":"stall","width":"1"},{"name":"flush","width":"1"}]'>
+                    <rect class="comp-rect pipe-reg" x="230" y="130" width="25" height="590"/>
+                    <text class="comp-text" x="242" y="425" transform="rotate(-90,242,425)">IF/ID</text>
+                </g>
+                
+                <!-- ==================== ID Stage Components ==================== -->
+                <g id="id-stage" class="stage-group">
+                    <!-- Control Unit -->
+                    <g class="component" data-stage="ID" data-name="主控制单元" 
+                       data-desc="根据指令的opcode和funct字段生成所有控制信号。支持R-type、I-type、J-type指令"
+                       data-signals='[{"name":"opcode","width":"6"},{"name":"funct","width":"6"},{"name":"reg_write","width":"1"},{"name":"reg_dst","width":"1"},{"name":"alu_op","width":"2"},{"name":"alu_src","width":"1"},{"name":"mem_read","width":"1"},{"name":"mem_write","width":"1"},{"name":"mem_to_reg","width":"1"},{"name":"branch","width":"1"},{"name":"jump","width":"1"}]'>
+                        <rect class="comp-rect control" x="280" y="140" width="120" height="80"/>
+                        <text class="comp-text" x="340" y="170">Control</text>
+                        <text class="comp-text" x="340" y="190">Unit</text>
+                        <text class="comp-text comp-text-small" x="340" y="208">主控制器</text>
+                    </g>
+                    
+                    <!-- Hazard Detection Unit -->
+                    <g class="component" data-stage="ID" data-name="冒险检测单元" 
+                       data-desc="检测Load-Use冒险和分支数据冒险。生成停顿(stall)和冲刷(flush)信号来处理流水线冒险"
+                       data-signals='[{"name":"if_id_rs","width":"5"},{"name":"if_id_rt","width":"5"},{"name":"id_ex_rt","width":"5"},{"name":"id_ex_mem_read","width":"1"},{"name":"stall_if","width":"1"},{"name":"stall_id","width":"1"},{"name":"flush_if_id","width":"1"},{"name":"flush_id_ex","width":"1"}]'>
+                        <rect class="comp-rect hazard" x="420" y="140" width="120" height="80"/>
+                        <text class="comp-text" x="480" y="170">Hazard</text>
+                        <text class="comp-text" x="480" y="190">Detection</text>
+                        <text class="comp-text comp-text-small" x="480" y="208">冒险检测</text>
+                    </g>
+                    
+                    <!-- Register File -->
+                    <g class="component" data-stage="ID" data-name="寄存器堆" 
+                       data-desc="32个32位通用寄存器($0-$31)。$0恒为0，$31为返回地址寄存器。2个读端口，1个写端口，写操作在时钟上升沿"
+                       data-signals='[{"name":"read_addr1(rs)","width":"5"},{"name":"read_addr2(rt)","width":"5"},{"name":"write_addr","width":"5"},{"name":"write_data","width":"32"},{"name":"write_en","width":"1"},{"name":"read_data1","width":"32"},{"name":"read_data2","width":"32"}]'>
+                        <rect class="comp-rect regfile" x="350" y="320" width="130" height="160"/>
+                        <text class="comp-text" x="415" y="370">Register</text>
+                        <text class="comp-text" x="415" y="390">File</text>
+                        <text class="comp-text comp-text-small" x="415" y="415">32 x 32-bit</text>
+                        <text class="comp-text comp-text-small" x="415" y="430">$0-$31</text>
+                    </g>
+                    
+                    <!-- Sign Extend -->
+                    <g class="component" data-stage="ID" data-name="符号扩展单元" 
+                       data-desc="将16位立即数扩展为32位。符号扩展用于ADDI/LW/SW/BEQ等，零扩展用于ANDI/ORI/XORI"
+                       data-signals='[{"name":"imm_16","width":"16"},{"name":"imm_sign_ext","width":"32"},{"name":"imm_zero_ext","width":"32"}]'>
+                        <rect class="comp-rect extend" x="350" y="520" width="100" height="50"/>
+                        <text class="comp-text" x="400" y="540">Sign/Zero</text>
+                        <text class="comp-text" x="400" y="555">Extend</text>
+                    </g>
+                    
+                    <!-- Branch Target Adder -->
+                    <g class="component" data-stage="ID" data-name="分支地址计算器" 
+                       data-desc="计算分支目标地址：branch_target = PC+4 + (sign_ext(offset) << 2)"
+                       data-signals='[{"name":"pc_plus4","width":"32"},{"name":"offset","width":"32"},{"name":"branch_target","width":"32"}]'>
+                        <polygon class="comp-shape adder" points="280,600 340,630 340,690 280,720"/>
+                        <text class="comp-text" x="310" y="650">Branch</text>
+                        <text class="comp-text" x="310" y="670">Addr</text>
+                    </g>
+                    
+                    <!-- Jump Target Calculator -->
+                    <g class="component" data-stage="ID" data-name="跳转地址计算器" 
+                       data-desc="计算J/JAL跳转目标：jump_target = {PC[31:28], jump_addr[25:0], 2'b00}"
+                       data-signals='[{"name":"pc_plus4[31:28]","width":"4"},{"name":"jump_addr","width":"26"},{"name":"jump_target","width":"32"}]'>
+                        <rect class="comp-rect adder" x="500" y="600" width="80" height="50"/>
+                        <text class="comp-text" x="540" y="620">Jump</text>
+                        <text class="comp-text" x="540" y="635">Target</text>
+                    </g>
+                </g>
+
+                <!-- ID/EX Pipeline Register -->
+                <g class="component" data-stage="ID" data-name="ID/EX流水线寄存器" 
+                   data-desc="ID和EX阶段之间的流水线寄存器。保存操作数、立即数、寄存器地址和所有控制信号"
+                   data-signals='[{"name":"read_data1","width":"32"},{"name":"read_data2","width":"32"},{"name":"imm_extended","width":"32"},{"name":"rs","width":"5"},{"name":"rt","width":"5"},{"name":"rd","width":"5"},{"name":"shamt","width":"5"},{"name":"funct","width":"6"},{"name":"控制信号","width":"多位"}]'>
+                    <rect class="comp-rect pipe-reg" x="590" y="130" width="25" height="590"/>
+                    <text class="comp-text" x="602" y="425" transform="rotate(-90,602,425)">ID/EX</text>
+                </g>
+                
+                <!-- ==================== EX Stage Components ==================== -->
+                <g id="ex-stage" class="stage-group">
+                    <!-- Forwarding Unit -->
+                    <g class="component" data-stage="EX" data-name="前推单元" 
+                       data-desc="检测数据依赖并生成前推选择信号。优先级：EX/MEM前推 > MEM/WB前推。解决RAW数据冒险"
+                       data-signals='[{"name":"id_ex_rs","width":"5"},{"name":"id_ex_rt","width":"5"},{"name":"ex_mem_rd","width":"5"},{"name":"ex_mem_reg_write","width":"1"},{"name":"mem_wb_rd","width":"5"},{"name":"mem_wb_reg_write","width":"1"},{"name":"forward_a","width":"2"},{"name":"forward_b","width":"2"}]'>
+                        <rect class="comp-rect forward" x="640" y="140" width="120" height="70"/>
+                        <text class="comp-text" x="700" y="165">Forwarding</text>
+                        <text class="comp-text" x="700" y="185">Unit</text>
+                        <text class="comp-text comp-text-small" x="700" y="200">前推单元</text>
+                    </g>
+                    
+                    <!-- Forward MUX A -->
+                    <g class="component" data-stage="EX" data-name="前推选择器A" 
+                       data-desc="选择ALU操作数A的来源。00=寄存器值，01=MEM/WB前推，10=EX/MEM前推"
+                       data-signals='[{"name":"forward_a","width":"2"},{"name":"read_data1","width":"32"},{"name":"ex_mem_data","width":"32"},{"name":"mem_wb_data","width":"32"},{"name":"alu_operand_a","width":"32"}]'>
+                        <polygon class="comp-shape mux" points="660,280 710,300 710,360 660,380"/>
+                        <text class="comp-text" x="685" y="325">MUX</text>
+                        <text class="comp-text comp-text-small" x="685" y="345">Fwd A</text>
+                    </g>
+                    
+                    <!-- Forward MUX B -->
+                    <g class="component" data-stage="EX" data-name="前推选择器B" 
+                       data-desc="选择ALU操作数B的来源。00=寄存器值，01=MEM/WB前推，10=EX/MEM前推"
+                       data-signals='[{"name":"forward_b","width":"2"},{"name":"read_data2","width":"32"},{"name":"ex_mem_data","width":"32"},{"name":"mem_wb_data","width":"32"},{"name":"forwarded_b","width":"32"}]'>
+                        <polygon class="comp-shape mux" points="660,420 710,440 710,500 660,520"/>
+                        <text class="comp-text" x="685" y="465">MUX</text>
+                        <text class="comp-text comp-text-small" x="685" y="485">Fwd B</text>
+                    </g>
+                    
+                    <!-- ALU Src MUX -->
+                    <g class="component" data-stage="EX" data-name="ALU源选择器" 
+                       data-desc="选择ALU操作数B的最终来源。0=前推后的寄存器值(R-type)，1=立即数(I-type)"
+                       data-signals='[{"name":"alu_src","width":"1"},{"name":"forwarded_b","width":"32"},{"name":"imm_extended","width":"32"},{"name":"alu_operand_b","width":"32"}]'>
+                        <polygon class="comp-shape mux" points="740,450 790,470 790,530 740,550"/>
+                        <text class="comp-text" x="765" y="495">MUX</text>
+                        <text class="comp-text comp-text-small" x="765" y="515">Src</text>
+                    </g>
+                    
+                    <!-- ALU -->
+                    <g class="component" data-stage="EX" data-name="算术逻辑单元(ALU)" 
+                       data-desc="执行所有算术和逻辑运算：ADD/SUB/AND/OR/XOR/NOR/SLT/SLTU/SLL/SRL/SRA/LUI等"
+                       data-signals='[{"name":"operand_a","width":"32"},{"name":"operand_b","width":"32"},{"name":"alu_ctrl","width":"4"},{"name":"shamt","width":"5"},{"name":"result","width":"32"},{"name":"zero","width":"1"},{"name":"overflow","width":"1"}]'>
+                        <polygon class="comp-shape alu" points="820,300 900,340 900,460 820,500 820,430 800,400 820,370"/>
+                        <text class="comp-text" x="855" y="390" font-size="14">ALU</text>
+                        <text class="comp-text comp-text-small" x="855" y="410">32-bit</text>
+                    </g>
+                    
+                    <!-- ALU Control -->
+                    <g class="component" data-stage="EX" data-name="ALU控制单元" 
+                       data-desc="根据alu_op和funct/opcode生成4位ALU控制信号。alu_op: 00=加法，01=减法，10=R-type，11=I-type"
+                       data-signals='[{"name":"alu_op","width":"2"},{"name":"funct","width":"6"},{"name":"opcode","width":"6"},{"name":"alu_ctrl","width":"4"}]'>
+                        <rect class="comp-rect control" x="780" y="560" width="100" height="50"/>
+                        <text class="comp-text" x="830" y="580">ALU</text>
+                        <text class="comp-text" x="830" y="595">Control</text>
+                    </g>
+                    
+                    <!-- RegDst MUX -->
+                    <g class="component" data-stage="EX" data-name="目标寄存器选择器" 
+                       data-desc="选择写回的目标寄存器。0=rt(I-type)，1=rd(R-type)，JAL时选择$ra(31)"
+                       data-signals='[{"name":"reg_dst","width":"1"},{"name":"link","width":"1"},{"name":"rt","width":"5"},{"name":"rd","width":"5"},{"name":"write_reg","width":"5"}]'>
+                        <polygon class="comp-shape mux" points="660,600 710,620 710,680 660,700"/>
+                        <text class="comp-text" x="685" y="645">MUX</text>
+                        <text class="comp-text comp-text-small" x="685" y="665">Dst</text>
+                    </g>
+                    
+                    <!-- Mult/Div Unit -->
+                    <g class="component" data-stage="EX" data-name="乘除法单元" 
+                       data-desc="执行乘法和除法运算。MULT/MULTU结果存入HI:LO，DIV/DIVU商存LO余数存HI，MFHI/MFLO读取结果"
+                       data-signals='[{"name":"operand_a","width":"32"},{"name":"operand_b","width":"32"},{"name":"op","width":"3"},{"name":"HI","width":"32"},{"name":"LO","width":"32"},{"name":"result","width":"32"}]'>
+                        <rect class="comp-rect alu" x="880" y="560" width="60" height="50"/>
+                        <text class="comp-text" x="910" y="580">MUL</text>
+                        <text class="comp-text" x="910" y="595">DIV</text>
+                    </g>
+                </g>
+
+                <!-- EX/MEM Pipeline Register -->
+                <g class="component" data-stage="EX" data-name="EX/MEM流水线寄存器" 
+                   data-desc="EX和MEM阶段之间的流水线寄存器。保存ALU结果、写数据、目标寄存器和控制信号"
+                   data-signals='[{"name":"alu_result","width":"32"},{"name":"write_data","width":"32"},{"name":"write_reg","width":"5"},{"name":"pc_plus4","width":"32"},{"name":"reg_write","width":"1"},{"name":"mem_to_reg","width":"1"},{"name":"mem_write","width":"1"},{"name":"mem_read","width":"1"}]'>
+                    <rect class="comp-rect pipe-reg" x="955" y="130" width="25" height="590"/>
+                    <text class="comp-text" x="967" y="425" transform="rotate(-90,967,425)">EX/MEM</text>
+                </g>
+                
+                <!-- ==================== MEM Stage Components ==================== -->
+                <g id="mem-stage" class="stage-group">
+                    <!-- Data Memory -->
+                    <g class="component" data-stage="MEM" data-name="数据存储器" 
+                       data-desc="数据存储器，容量1024字（4KB）。LW指令读取数据，SW指令写入数据。地址由ALU计算"
+                       data-signals='[{"name":"addr","width":"32"},{"name":"write_data","width":"32"},{"name":"mem_write","width":"1"},{"name":"mem_read","width":"1"},{"name":"read_data","width":"32"}]'>
+                        <rect class="comp-rect memory" x="1020" y="320" width="140" height="160"/>
+                        <text class="comp-text" x="1090" y="380">Data</text>
+                        <text class="comp-text" x="1090" y="400">Memory</text>
+                        <text class="comp-text comp-text-small" x="1090" y="425">1024 x 32</text>
+                        <text class="comp-text comp-text-small" x="1090" y="440">LW / SW</text>
+                    </g>
+                </g>
+                
+                <!-- MEM/WB Pipeline Register -->
+                <g class="component" data-stage="MEM" data-name="MEM/WB流水线寄存器" 
+                   data-desc="MEM和WB阶段之间的流水线寄存器。保存ALU结果、内存数据、目标寄存器和控制信号"
+                   data-signals='[{"name":"alu_result","width":"32"},{"name":"mem_data","width":"32"},{"name":"write_reg","width":"5"},{"name":"pc_plus4","width":"32"},{"name":"reg_write","width":"1"},{"name":"mem_to_reg","width":"1"},{"name":"link","width":"1"}]'>
+                    <rect class="comp-rect pipe-reg" x="1220" y="130" width="25" height="590"/>
+                    <text class="comp-text" x="1232" y="425" transform="rotate(-90,1232,425)">MEM/WB</text>
+                </g>
+                
+                <!-- ==================== WB Stage Components ==================== -->
+                <g id="wb-stage" class="stage-group">
+                    <!-- MemToReg MUX -->
+                    <g class="component" data-stage="WB" data-name="写回数据选择器" 
+                       data-desc="选择写回寄存器堆的数据。0=ALU结果，1=内存数据(LW)，JAL时选择PC+4"
+                       data-signals='[{"name":"mem_to_reg","width":"1"},{"name":"link","width":"1"},{"name":"alu_result","width":"32"},{"name":"mem_data","width":"32"},{"name":"pc_plus4","width":"32"},{"name":"wb_data","width":"32"}]'>
+                        <polygon class="comp-shape mux" points="1300,360 1360,390 1360,470 1300,500"/>
+                        <text class="comp-text" x="1330" y="420">MUX</text>
+                        <text class="comp-text comp-text-small" x="1330" y="445">M2R</text>
+                    </g>
+                </g>
+
+                <!-- ==================== Data Lines (Orthogonal Routing) ==================== -->
+                <g id="data-lines">
+                    <!-- PC MUX to PC Register -->
+                    <path class="data-line data-line-main" d="M90,250 L110,250" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- PC to PC+4 Adder -->
+                    <path class="data-line" d="M145,280 L145,320"/>
+                    
+                    <!-- PC to Instruction Memory -->
+                    <path class="data-line data-line-main" d="M145,280 L145,300 L60,300 L60,440 L80,440" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- PC+4 Adder output -->
+                    <path class="data-line" d="M160,360 L200,360 L200,250 L230,250"/>
+                    
+                    <!-- Instruction Memory to IF/ID -->
+                    <path class="data-line data-line-main" d="M180,500 L230,500" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- PC to Branch Predictor -->
+                    <path class="data-line" d="M145,280 L145,300 L40,300 L40,600 L50,600"/>
+                    
+                    <!-- IF/ID to Control Unit -->
+                    <path class="data-line" d="M255,180 L280,180" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- IF/ID to Hazard Detection -->
+                    <path class="data-line" d="M255,180 L270,180 L270,160 L420,160" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- IF/ID to Register File (rs) -->
+                    <path class="data-line" d="M255,350 L350,350" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- IF/ID to Register File (rt) -->
+                    <path class="data-line" d="M255,400 L350,400" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- IF/ID to Sign Extend -->
+                    <path class="data-line" d="M255,545 L350,545" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Register File to ID/EX (data1) -->
+                    <path class="data-line data-line-main" d="M480,360 L560,360 L560,330 L590,330" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Register File to ID/EX (data2) -->
+                    <path class="data-line data-line-main" d="M480,420 L560,420 L560,470 L590,470" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Sign Extend to ID/EX -->
+                    <path class="data-line" d="M450,545 L570,545 L570,550 L590,550" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Sign Extend to Branch Adder -->
+                    <path class="data-line" d="M400,570 L400,590 L340,590 L340,630"/>
+                    
+                    <!-- PC+4 to Branch Adder -->
+                    <path class="data-line" d="M200,360 L200,660 L280,660"/>
+                    
+                    <!-- Branch Target back to PC MUX -->
+                    <path class="data-line" d="M280,660 L35,660 L35,280 L50,280" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Jump Target to PC MUX -->
+                    <path class="data-line" d="M500,625 L500,680 L30,680 L30,260 L50,260" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- ID/EX to Forward MUX A -->
+                    <path class="data-line data-line-main" d="M615,330 L660,330" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- ID/EX to Forward MUX B -->
+                    <path class="data-line data-line-main" d="M615,470 L660,470" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- ID/EX imm to ALU Src MUX -->
+                    <path class="data-line" d="M615,550 L730,550 L730,520 L740,520" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Forward MUX A to ALU -->
+                    <path class="data-line data-line-main" d="M710,330 L820,330" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Forward MUX B to ALU Src MUX -->
+                    <path class="data-line data-line-main" d="M710,470 L740,470" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- ALU Src MUX to ALU -->
+                    <path class="data-line data-line-main" d="M790,490 L810,490 L810,450 L820,450" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- ALU to EX/MEM -->
+                    <path class="data-line data-line-main" d="M900,400 L955,400" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Forward MUX B to EX/MEM (write data for SW) -->
+                    <path class="data-line" d="M710,470 L720,470 L720,520 L940,520 L940,450 L955,450" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- RegDst MUX to EX/MEM -->
+                    <path class="data-line" d="M710,650 L940,650 L940,500 L955,500" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- EX/MEM to Data Memory (addr) -->
+                    <path class="data-line data-line-main" d="M980,400 L1020,400" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- EX/MEM to Data Memory (write data) -->
+                    <path class="data-line" d="M980,450 L1000,450 L1000,430 L1020,430" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- Data Memory to MEM/WB -->
+                    <path class="data-line data-line-main" d="M1160,400 L1220,400" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- EX/MEM ALU result bypass to MEM/WB -->
+                    <path class="data-line" d="M980,350 L1000,350 L1000,300 L1200,300 L1200,450 L1220,450" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- MEM/WB to MemToReg MUX (mem_data) -->
+                    <path class="data-line" d="M1245,400 L1300,400" marker-end="url(#arrow-data)"/>
+                    
+                    <!-- MEM/WB to MemToReg MUX (alu_result) -->
+                    <path class="data-line" d="M1245,450 L1280,450 L1280,480 L1300,480" marker-end="url(#arrow-data)"/>
+                </g>
+
+                <!-- ==================== Write Back Line ==================== -->
+                <g id="wb-line">
+                    <!-- WB data back to Register File -->
+                    <path class="wb-line" d="M1360,430 L1420,430 L1420,760 L415,760 L415,480" marker-end="url(#arrow-wb)"/>
+                    <text class="signal-label signal-label-highlight" x="1380" y="425">wb_data</text>
+                    <text class="signal-label" x="900" y="775">写回数据 (32-bit)</text>
+                </g>
+                
+                <!-- ==================== Forwarding Lines ==================== -->
+                <g id="forward-lines">
+                    <!-- EX/MEM to Forward MUX A -->
+                    <path class="forward-line" d="M980,350 L1000,350 L1000,240 L640,240 L640,310 L660,310" marker-end="url(#arrow-fwd)"/>
+                    
+                    <!-- EX/MEM to Forward MUX B -->
+                    <path class="forward-line" d="M1000,240 L640,240 L640,450 L660,450" marker-end="url(#arrow-fwd)"/>
+                    
+                    <!-- MEM/WB to Forward MUX A -->
+                    <path class="forward-line" d="M1245,350 L1260,350 L1260,230 L630,230 L630,350 L660,350" marker-end="url(#arrow-fwd)"/>
+                    
+                    <!-- MEM/WB to Forward MUX B -->
+                    <path class="forward-line" d="M630,230 L630,490 L660,490" marker-end="url(#arrow-fwd)"/>
+                    
+                    <text class="signal-label" x="800" y="235" fill="#ff7b72">EX/MEM 前推</text>
+                    <text class="signal-label" x="800" y="225" fill="#ff7b72">MEM/WB 前推</text>
+                </g>
+                
+                <!-- ==================== Control Lines ==================== -->
+                <g id="ctrl-lines">
+                    <!-- Control Unit to ID/EX -->
+                    <path class="ctrl-line" d="M400,180 L410,180 L410,140 L590,140" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <!-- Control signals through pipeline -->
+                    <path class="ctrl-line" d="M615,140 L955,140" marker-end="url(#arrow-ctrl)"/>
+                    <path class="ctrl-line" d="M980,140 L1220,140" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <!-- Hazard Detection to IF/ID (stall) -->
+                    <path class="ctrl-line" d="M420,180 L410,180 L410,200 L250,200 L250,130 L242,130" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <!-- Hazard Detection to ID/EX (flush) -->
+                    <path class="ctrl-line" d="M540,180 L560,180 L560,130 L602,130" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <!-- Forwarding Unit outputs -->
+                    <path class="ctrl-line" d="M700,210 L700,280" marker-end="url(#arrow-ctrl)"/>
+                    <path class="ctrl-line" d="M700,210 L700,250 L650,250 L650,420" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <!-- ALU Control to ALU -->
+                    <path class="ctrl-line" d="M830,560 L830,500" marker-end="url(#arrow-ctrl)"/>
+                    
+                    <text class="signal-label" x="500" y="135" fill="#f0883e">控制信号</text>
+                </g>
+                
+                <!-- ==================== Signal Labels ==================== -->
+                <g id="signal-labels">
+                    <text class="signal-label" x="95" y="245">next_pc</text>
+                    <text class="signal-label" x="150" y="215">pc</text>
+                    <text class="signal-label" x="165" y="355">pc+4</text>
+                    <text class="signal-label" x="85" y="435">addr</text>
+                    <text class="signal-label" x="185" y="495">inst[31:0]</text>
+                    <text class="signal-label" x="260" y="345">rs[25:21]</text>
+                    <text class="signal-label" x="260" y="395">rt[20:16]</text>
+                    <text class="signal-label" x="260" y="540">imm[15:0]</text>
+                    <text class="signal-label" x="485" y="355">data1</text>
+                    <text class="signal-label" x="485" y="415">data2</text>
+                    <text class="signal-label" x="905" y="395">result</text>
+                    <text class="signal-label" x="1025" y="395">addr</text>
+                    <text class="signal-label" x="1025" y="425">wdata</text>
+                    <text class="signal-label" x="1165" y="395">rdata</text>
+                </g>
+                
+                <!-- ==================== Student Info ==================== -->
+                <g id="student-info">
+                    <rect x="1450" y="720" width="220" height="60" rx="10" fill="rgba(35,134,54,0.2)" stroke="#238636"/>
+                    <text x="1560" y="745" text-anchor="middle" fill="#3fb950" font-size="14" font-weight="bold">莫仁鹰</text>
+                    <text x="1560" y="765" text-anchor="middle" fill="#8b949e" font-size="12">学号: 2023212167</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #f0883e, #db6d28);"></div>
+                <span>PC寄存器</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #1f6feb, #388bfd);"></div>
+                <span>存储器</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #238636, #2ea043);"></div>
+                <span>寄存器堆</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #8957e5, #a371f7);"></div>
+                <span>ALU/运算单元</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #bf4b8a, #f778ba);"></div>
+                <span>控制单元</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #238636, #56d364);"></div>
+                <span>多路选择器</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #9e6a03, #db6d28);"></div>
+                <span>流水线寄存器</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #da3633, #f85149);"></div>
+                <span>冒险检测</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #da3633, #ff7b72);"></div>
+                <span>前推单元</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #8957e5, #d2a8ff);"></div>
+                <span>分支预测器</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #58a6ff;"></div>
+                <span>数据线</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f0883e;"></div>
+                <span>控制线</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff7b72;"></div>
+                <span>前推线</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3fb950;"></div>
+                <span>写回线</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+    
+    <!-- Info Panel -->
+    <div class="info-panel hidden" id="info-panel">
+        <h3>📊 CPU架构信息</h3>
+        <div class="info-section">
+            <h4>基本参数</h4>
+            <div class="info-item"><span class="label">流水线级数</span><span class="value">5级</span></div>
+            <div class="info-item"><span class="label">数据宽度</span><span class="value">32-bit</span></div>
+            <div class="info-item"><span class="label">寄存器数量</span><span class="value">32个</span></div>
+            <div class="info-item"><span class="label">指令存储器</span><span class="value">1024 x 32</span></div>
+            <div class="info-item"><span class="label">数据存储器</span><span class="value">1024 x 32</span></div>
+        </div>
+        <div class="info-section">
+            <h4>支持指令</h4>
+            <div class="info-item"><span class="label">R-Type</span><span class="value">23条</span></div>
+            <div class="info-item"><span class="label">I-Type</span><span class="value">12条</span></div>
+            <div class="info-item"><span class="label">J-Type</span><span class="value">2条</span></div>
+            <div class="info-item"><span class="label">总计</span><span class="value">37条</span></div>
+        </div>
+        <div class="info-section">
+            <h4>冒险处理</h4>
+            <div class="info-item"><span class="label">数据前推</span><span class="value">EX/MEM, MEM/WB</span></div>
+            <div class="info-item"><span class="label">Load-Use</span><span class="value">停顿1周期</span></div>
+            <div class="info-item"><span class="label">分支预测</span><span class="value">2-bit BHT</span></div>
+            <div class="info-item"><span class="label">BHT条目</span><span class="value">64</span></div>
+        </div>
+        <div class="info-section">
+            <h4>设计者信息</h4>
+            <div class="info-item"><span class="label">姓名</span><span class="value">莫仁鹰</span></div>
+            <div class="info-item"><span class="label">学号</span><span class="value">2023212167</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Tooltip functionality
+        const tooltip = document.getElementById('tooltip');
+        const components = document.querySelectorAll('.component');
+        
+        components.forEach(comp => {
+            comp.addEventListener('mouseenter', (e) => {
+                const name = comp.dataset.name;
+                const desc = comp.dataset.desc;
+                const signals = comp.dataset.signals ? JSON.parse(comp.dataset.signals) : [];
+                
+                let signalsHtml = '';
+                if (signals.length > 0) {
+                    signalsHtml = '<div class="signals"><h4>信号列表</h4>';
+                    signals.forEach(sig => {
+                        signalsHtml += `<div class="signal-item">
+                            <span class="signal-name">${sig.name}</span>
+                            <span class="signal-width">${sig.width}-bit</span>
+                        </div>`;
+                    });
+                    signalsHtml += '</div>';
+                }
+                
+                const icons = {
+                    'PC': '📍', 'Memory': '💾', 'Register': '📦', 'ALU': '🔢',
+                    'Control': '🎛️', 'MUX': '🔀', 'Hazard': '⚠️', 'Forward': '↪️',
+                    'Branch': '🔮', 'Extend': '📏', 'Adder': '➕'
+                };
+                let icon = '🔧';
+                for (const [key, val] of Object.entries(icons)) {
+                    if (name.includes(key)) { icon = val; break; }
+                }
+                
+                tooltip.innerHTML = `
+                    <h3><span class="icon">${icon}</span>${name}</h3>
+                    <div class="desc">${desc}</div>
+                    ${signalsHtml}
+                `;
+                tooltip.classList.add('show');
+            });
+            
+            comp.addEventListener('mousemove', (e) => {
+                const x = e.clientX + 15;
+                const y = e.clientY + 15;
+                const rect = tooltip.getBoundingClientRect();
+                
+                // Prevent tooltip from going off screen
+                const maxX = window.innerWidth - rect.width - 20;
+                const maxY = window.innerHeight - rect.height - 20;
+                
+                tooltip.style.left = Math.min(x, maxX) + 'px';
+                tooltip.style.top = Math.min(y, maxY) + 'px';
+            });
+            
+            comp.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('show');
+            });
+        });
+        
+        // Animation toggle
+        let animationEnabled = false;
+        function toggleAnimation() {
+            animationEnabled = !animationEnabled;
+            const dataLines = document.querySelectorAll('.data-line, .data-line-main');
+            dataLines.forEach(line => {
+                if (animationEnabled) {
+                    line.classList.add('animated');
+                } else {
+                    line.classList.remove('animated');
+                }
+            });
+        }
+        
+        // Stage highlighting
+        function highlightStage(stage) {
+            // Reset all
+            document.querySelectorAll('.stage-bg').forEach(bg => {
+                bg.style.fill = 'rgba(255,255,255,0.02)';
+                bg.style.stroke = 'rgba(255,255,255,0.1)';
+            });
+            document.querySelectorAll('.stage-group').forEach(g => {
+                g.style.opacity = '0.3';
+            });
+            
+            // Highlight selected
+            const bgId = `bg-${stage}`;
+            const bg = document.getElementById(bgId);
+            if (bg) {
+                bg.style.fill = 'rgba(88,166,255,0.1)';
+                bg.style.stroke = '#58a6ff';
+            }
+            
+            const stageId = `${stage.toLowerCase()}-stage`;
+            const stageGroup = document.getElementById(stageId);
+            if (stageGroup) {
+                stageGroup.style.opacity = '1';
+            }
+            
+            // Also highlight components with matching data-stage
+            document.querySelectorAll(`.component[data-stage="${stage}"]`).forEach(comp => {
+                comp.style.opacity = '1';
+            });
+        }
+        
+        function resetHighlight() {
+            document.querySelectorAll('.stage-bg').forEach(bg => {
+                bg.style.fill = 'rgba(255,255,255,0.02)';
+                bg.style.stroke = 'rgba(255,255,255,0.1)';
+            });
+            document.querySelectorAll('.stage-group').forEach(g => {
+                g.style.opacity = '1';
+            });
+            document.querySelectorAll('.component').forEach(comp => {
+                comp.style.opacity = '1';
+            });
+        }
+        
+        // Info panel toggle
+        function toggleInfoPanel() {
+            const panel = document.getElementById('info-panel');
+            panel.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

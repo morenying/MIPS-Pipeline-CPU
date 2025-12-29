@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPS 5级流水线CPU数据通路 - 莫仁鹰 2023212167</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-orange: #f0883e;
+            --accent-purple: #a371f7;
+            --accent-pink: #f778ba;
+            --accent-red: #f85149;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #238636 0%, #1f6feb 50%, #8957e5 100%);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        }
+        
+        .header h1 { font-size: 22px; color: #fff; display: flex; align-items: center; gap: 12px; }
+        .header .badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .header .author { text-align: right; color: #fff; }
+        .header .author .name { font-size: 18px; font-weight: 600; }
+        .header .author .id { font-size: 13px; opacity: 0.9; }
+</style>
+</head>
+<body>
+    <header class="header">
+        <h1>
+            <span>🖥️</span>
+            MIPS 5级流水线CPU数据通路
+            <span class="badge">Interactive Visualization</span>
+        </h1>
+        <div class="author">
+            <div class="name">莫仁鹰</div>
+            <div class="id">学号: 2023212167</div>
+        </div>
+    </header>
+
+    <style>
+        .toolbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 32px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:hover { background: var(--border-color); border-color: var(--accent-blue); }
+        .btn.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+        .btn-group { display: flex; gap: 4px; }
+        .btn-group .btn { border-radius: 0; }
+        .btn-group .btn:first-child { border-radius: 6px 0 0 6px; }
+        .btn-group .btn:last-child { border-radius: 0 6px 6px 0; }
+        
+        .separator { width: 1px; height: 24px; background: var(--border-color); margin: 0 8px; }
+        
+        .main-content {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+        
+        .canvas-container {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 50%, #161b22 0%, #0d1117 100%);
+        }
+        
+        #cpu-canvas {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        
+        .sidebar {
+            width: 340px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            overflow-y: auto;
+            transition: width 0.3s;
+        }
+        
+        .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; }
+        
+        .sidebar-section {
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px;
+        }
+        
+        .sidebar-section h3 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .info-item {
+            background: var(--bg-tertiary);
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .info-item .label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+        .info-item .value { font-size: 14px; color: var(--accent-green); font-family: 'Consolas', monospace; }
+        
+        .signal-list { display: flex; flex-direction: column; gap: 6px; }
+        .signal-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .signal-name { color: var(--accent-blue); }
+        .signal-width { color: var(--accent-orange); }
+    </style>
+
+    <style>
+        /* Component detail panel */
+        .component-detail {
+            padding: 16px;
+            display: none;
+        }
+        
+        .component-detail.active { display: block; }
+        
+        .component-detail h2 {
+            font-size: 16px;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .component-detail .desc {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 12px 16px;
+            max-width: 320px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        
+        .tooltip.show { opacity: 1; }
+        .tooltip h4 { color: var(--accent-blue); font-size: 14px; margin-bottom: 6px; }
+        .tooltip p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+        
+        /* Legend */
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 12px;
+            border-radius: 3px;
+        }
+        
+        /* Animation */
+        @keyframes flowAnimation {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        
+        .animated-line {
+            stroke-dasharray: 12, 6;
+            animation: flowAnimation 0.8s linear infinite;
+        }
+        
+        /* Stage highlight */
+        .stage-highlight {
+            transition: all 0.3s ease;
+        }
+        
+        .stage-dimmed { opacity: 0.25; }
+        .stage-active { opacity: 1; }
+    </style>
