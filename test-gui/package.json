@@ -1,0 +1,15 @@
+{
+  "name": "mips-cpu-test-suite",
+  "version": "1.0.0",
+  "description": "MIPS CPU Test Suite - Student ID: 2023212167",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "author": "2023212167",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}

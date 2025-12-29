@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIPS CPU Test Suite - 2023212167</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            min-height: 100vh;
+            background: #000011;
+        }
+        
+        /* Aurora Background */
+        .aurora-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .aurora-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 255, 150, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 30%, rgba(0, 150, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 80%, rgba(100, 0, 255, 0.1) 0%, transparent 50%);
+            animation: aurora 20s ease-in-out infinite;
+        }
+        
+        @keyframes aurora {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(5%, -5%) rotate(-5deg); }
+        }
+        
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #00ff88, #00aaff, #aa88ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .header .student-id {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 25px;
+            background: linear-gradient(135deg, rgba(0, 255, 150, 0.2), rgba(0, 150, 255, 0.2));
+            border: 1px solid rgba(0, 255, 200, 0.5);
+            border-radius: 25px;
+            color: #00ffaa;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+        
+        .server-status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 100, 100, 0.2);
+            border: 1px solid rgba(255, 100, 100, 0.5);
+            color: #ff8888;
+        }
+        
+        .server-status.connected {
+            background: rgba(0, 255, 100, 0.2);
+            border-color: rgba(0, 255, 100, 0.5);
+            color: #00ff88;
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .test-grid { grid-template-columns: 1fr; }
+        }
+        
+        .test-card {
+            background: linear-gradient(135deg, rgba(0, 30, 60, 0.8), rgba(0, 20, 40, 0.9));
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .test-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 200, 255, 0.2);
+        }
+        
+        .test-card.student-id-card { border-color: rgba(0, 255, 150, 0.5); }
+        .test-card.forwarding-card { border-color: rgba(255, 100, 200, 0.5); }
+        .test-card.loaduse-card { border-color: rgba(255, 150, 50, 0.5); }
+        .test-card.branch-card { border-color: rgba(150, 100, 255, 0.5); }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .card-icon {
+            width: 45px; height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .student-id-card .card-icon { background: linear-gradient(135deg, #00ff88, #00aa66); }
+        .forwarding-card .card-icon { background: linear-gradient(135deg, #ff66aa, #cc4488); }
+        .loaduse-card .card-icon { background: linear-gradient(135deg, #ffaa44, #cc8833); }
+        .branch-card .card-icon { background: linear-gradient(135deg, #aa66ff, #8844cc); }
+        
+        .card-title h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+        
+        .card-title .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            color: white;
+        }
+        
+        .student-id-card .tag { background: rgba(0, 255, 150, 0.3); }
+        .forwarding-card .tag { background: rgba(255, 100, 200, 0.3); }
+        .loaduse-card .tag { background: rgba(255, 150, 50, 0.3); }
+        .branch-card .tag { background: rgba(150, 100, 255, 0.3); }
+        
+        .card-desc {
+            color: #aaccee;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .card-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-compile { background: linear-gradient(135deg, #00aa66, #008855); color: white; }
+        .btn-compile:hover:not(:disabled) { background: linear-gradient(135deg, #00cc77, #00aa66); }
+        
+        .btn-run { background: linear-gradient(135deg, #0088cc, #006699); color: white; }
+        .btn-run:hover:not(:disabled) { background: linear-gradient(135deg, #00aaee, #0088cc); }
+        
+        .btn-wave { background: linear-gradient(135deg, #aa44cc, #8833aa); color: white; }
+        .btn-wave:hover:not(:disabled) { background: linear-gradient(135deg, #cc66ee, #aa44cc); }
+        
+        .btn-all { background: linear-gradient(135deg, #ff8844, #cc6633); color: white; }
+        .btn-all:hover:not(:disabled) { background: linear-gradient(135deg, #ffaa66, #ff8844); }
+        
+        .terminal {
+            background: rgba(0, 10, 20, 0.95);
+            border: 1px solid rgba(0, 255, 150, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+        }
+        
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27ca40; }
+        
+        .terminal-title { color: #888; font-size: 13px; margin-left: 8px; flex: 1; }
+        
+        .terminal-clear {
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 5px;
+            color: #888;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        
+        .terminal-clear:hover { background: rgba(255, 255, 255, 0.2); }
+        
+        .terminal-output {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            color: #00ff88;
+            line-height: 1.7;
+            max-height: 350px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .terminal-output::-webkit-scrollbar { width: 6px; }
+        .terminal-output::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
+        .terminal-output::-webkit-scrollbar-thumb { background: rgba(0, 255, 150, 0.3); border-radius: 3px; }
+        
+        .terminal-output .success { color: #00ff88; }
+        .terminal-output .error { color: #ff6666; }
+        .terminal-output .info { color: #66aaff; }
+        .terminal-output .warning { color: #ffaa44; }
+        .terminal-output .cmd { color: #ffcc00; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #668899;
+            font-size: 13px;
+        }
+        
+        .footer a { color: #00aaff; text-decoration: none; }
+        
+        .loading {
+            display: inline-block;
+            width: 14px; height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="aurora-bg"></div>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>MIPS CPU Test Suite</h1>
+            <p style="color: #88ccff; font-size: 14px;">Five-Stage Pipeline Processor Verification</p>
+            <div class="student-id">2023212167</div>
+        </div>
+
+        <div class="server-status" id="serverStatus">
+            Connecting to server...
+        </div>
+
+        <div class="test-grid">
+
+            <!-- Student ID Test -->
+            <div class="test-card student-id-card">
+                <div class="card-header">
+                    <div class="card-icon">&#127891;</div>
+                    <div class="card-title">
+                        <h3>Student ID Test</h3>
+                        <span class="tag">10 inst / ~20 cycles</span>
+                    </div>
+                </div>
+                <p class="card-desc">
+                    10 ADDI instructions write student ID <strong>2023212167</strong> digits to registers $s0-$t9.
+                </p>
+                <div class="card-buttons">
+                    <button class="btn btn-compile" onclick="compile('student_id')">Compile</button>
+                    <button class="btn btn-run" onclick="run('student_id')">Run</button>
+                    <button class="btn btn-wave" onclick="wave('student_id')">Wave</button>
+                    <button class="btn btn-all" onclick="compileAndRun('student_id')">All</button>
+                </div>
+            </div>
+            
+            <!-- Forwarding Test -->
+            <div class="test-card forwarding-card">
+                <div class="card-header">
+                    <div class="card-icon">&#9889;</div>
+                    <div class="card-title">
+                        <h3>Forwarding Test</h3>
+                        <span class="tag">3 inst / ~10 cycles</span>
+                    </div>
+                </div>
+                <p class="card-desc">
+                    3 dependent instructions demonstrate <strong>data forwarding</strong> mechanism.
+                </p>
+                <div class="card-buttons">
+                    <button class="btn btn-compile" onclick="compile('forwarding')">Compile</button>
+                    <button class="btn btn-run" onclick="run('forwarding')">Run</button>
+                    <button class="btn btn-wave" onclick="wave('forwarding')">Wave</button>
+                    <button class="btn btn-all" onclick="compileAndRun('forwarding')">All</button>
+                </div>
+            </div>
+            
+            <!-- Load-Use Test -->
+            <div class="test-card loaduse-card">
+                <div class="card-header">
+                    <div class="card-icon">&#9208;</div>
+                    <div class="card-title">
+                        <h3>Load-Use Hazard Test</h3>
+                        <span class="tag">2 inst / ~10 cycles</span>
+                    </div>
+                </div>
+                <p class="card-desc">
+                    LW followed by use - demonstrates <strong>1-cycle stall</strong> requirement.
+                </p>
+                <div class="card-buttons">
+                    <button class="btn btn-compile" onclick="compile('loaduse')">Compile</button>
+                    <button class="btn btn-run" onclick="run('loaduse')">Run</button>
+                    <button class="btn btn-wave" onclick="wave('loaduse')">Wave</button>
+                    <button class="btn btn-all" onclick="compileAndRun('loaduse')">All</button>
+                </div>
+            </div>
+            
+            <!-- Branch Test -->
+            <div class="test-card branch-card">
+                <div class="card-header">
+                    <div class="card-icon">&#128256;</div>
+                    <div class="card-title">
+                        <h3>Branch Prediction Test</h3>
+                        <span class="tag">4 inst / ~12 cycles</span>
+                    </div>
+                </div>
+                <p class="card-desc">
+                    BEQ branch demonstrates <strong>prediction and flush</strong> mechanism.
+                </p>
+                <div class="card-buttons">
+                    <button class="btn btn-compile" onclick="compile('branch')">Compile</button>
+                    <button class="btn btn-run" onclick="run('branch')">Run</button>
+                    <button class="btn btn-wave" onclick="wave('branch')">Wave</button>
+                    <button class="btn btn-all" onclick="compileAndRun('branch')">All</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">Terminal Output (Real Execution)</span>
+                <button class="terminal-clear" onclick="clearOutput()">Clear</button>
+            </div>
+            <div class="terminal-output" id="output">Welcome to MIPS CPU Test Suite
+Student ID: 2023212167
+
+Waiting for server connection...
+</div>
+        </div>
+        
+        <div class="footer">
+            <p>MIPS 5-Stage Pipeline CPU | Student ID: 2023212167</p>
+            <p style="margin-top: 8px;">
+                <a href="cpu_datapath.html" target="_blank">View CPU Datapath</a> | 
+                <a href="test_gui.html" target="_blank">Offline Version</a>
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Generate stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 2 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+        
+        const API_BASE = 'http://localhost:5000/api';
+        const output = document.getElementById('output');
+        const serverStatus = document.getElementById('serverStatus');
+        let isConnected = false;
+        
+        function log(msg, type = '') {
+            const span = document.createElement('span');
+            span.className = type;
+            span.textContent = msg + '\n';
+            output.appendChild(span);
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            output.innerHTML = '';
+            log('Terminal cleared.', 'info');
+        }
+        
+        function setButtons(disabled) {
+            document.querySelectorAll('.btn').forEach(btn => btn.disabled = disabled);
+        }
+        
+        // Check server connection
+        async function checkServer() {
+            try {
+                const response = await fetch(API_BASE + '/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    serverStatus.textContent = 'Server Connected - Project: ' + data.project_root;
+                    serverStatus.classList.add('connected');
+                    isConnected = true;
+                    log('Server connected successfully!', 'success');
+                    log('Project root: ' + data.project_root, 'info');
+                    log('', '');
+                }
+            } catch (e) {
+                serverStatus.textContent = 'Server not running. Start with: python tools/test_server.py';
+                serverStatus.classList.remove('connected');
+                isConnected = false;
+                log('Server not connected. Please run:', 'error');
+                log('  cd E:\\Vivado\\01', 'cmd');
+                log('  python tools/test_server.py', 'cmd');
+                log('', '');
+            }
+        }
+        
+        async function compile(testId) {
+            if (!isConnected) {
+                log('Error: Server not connected!', 'error');
+                return;
+            }
+            
+            setButtons(true);
+            log('========================================', 'info');
+            log('Compiling ' + testId + '...', 'info');
+            log('========================================', 'info');
+            
+            try {
+                const response = await fetch(API_BASE + '/compile/' + testId);
+                const data = await response.json();
+                
+                log('> ' + data.command, 'cmd');
+                log('', '');
+                
+                if (data.stdout) log(data.stdout, 'info');
+                if (data.stderr) log(data.stderr, data.success ? 'warning' : 'error');
+                
+                if (data.success) {
+                    log('[SUCCESS] Compilation completed!', 'success');
+                } else {
+                    log('[FAILED] Compilation failed!', 'error');
+                }
+            } catch (e) {
+                log('Error: ' + e.message, 'error');
+            }
+            
+            log('', '');
+            setButtons(false);
+        }
+        
+        async function run(testId) {
+            if (!isConnected) {
+                log('Error: Server not connected!', 'error');
+                return;
+            }
+            
+            setButtons(true);
+            log('========================================', 'info');
+            log('Running ' + testId + '...', 'info');
+            log('========================================', 'info');
+            
+            try {
+                const response = await fetch(API_BASE + '/run/' + testId);
+                const data = await response.json();
+                
+                log('> ' + data.command, 'cmd');
+                log('', '');
+                
+                if (data.stdout) log(data.stdout, 'success');
+                if (data.stderr) log(data.stderr, data.success ? 'warning' : 'error');
+                
+                if (data.success) {
+                    log('[SUCCESS] Test completed!', 'success');
+                } else {
+                    log('[FAILED] Test failed!', 'error');
+                }
+            } catch (e) {
+                log('Error: ' + e.message, 'error');
+            }
+            
+            log('', '');
+            setButtons(false);
+        }
+        
+        async function wave(testId) {
+            if (!isConnected) {
+                log('Error: Server not connected!', 'error');
+                return;
+            }
+            
+            log('========================================', 'info');
+            log('Opening GTKWave for ' + testId + '...', 'info');
+            log('========================================', 'info');
+            
+            try {
+                const response = await fetch(API_BASE + '/wave/' + testId);
+                const data = await response.json();
+                
+                if (data.success) {
+                    log('> ' + data.command, 'cmd');
+                    log(data.message, 'success');
+                } else {
+                    log('Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                log('Error: ' + e.message, 'error');
+            }
+            
+            log('', '');
+        }
+        
+        async function compileAndRun(testId) {
+            if (!isConnected) {
+                log('Error: Server not connected!', 'error');
+                return;
+            }
+            
+            setButtons(true);
+            log('========================================', 'info');
+            log('Compile & Run: ' + testId, 'info');
+            log('========================================', 'info');
+            
+            try {
+                const response = await fetch(API_BASE + '/compile_and_run/' + testId);
+                const data = await response.json();
+                
+                log('Compile output:', 'info');
+                if (data.compile_output) log(data.compile_output, 'warning');
+                
+                log('', '');
+                log('Run output:', 'info');
+                if (data.run_output) log(data.run_output, 'success');
+                
+                if (data.success) {
+                    log('[SUCCESS] All completed!', 'success');
+                } else {
+                    log('[FAILED] ' + (data.phase || 'run') + ' failed!', 'error');
+                }
+            } catch (e) {
+                log('Error: ' + e.message, 'error');
+            }
+            
+            log('', '');
+            setButtons(false);
+        }
+        
+        // Initialize
+        checkServer();
+        setInterval(checkServer, 10000); // Check every 10 seconds
+    </script>
+</body>
+</html>

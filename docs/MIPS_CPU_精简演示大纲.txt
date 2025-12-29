@@ -22,86 +22,164 @@ MIPS五级流水线处理器设计与实现
 • MEM：访存阶段 - 内存访问
 • WB：写回阶段 - 结果写回寄存器
 
-第4页：数据通路设计
-• 控制单元：生成各阶段控制信号
-• 寄存器文件：32个32位通用寄存器
-• ALU：算术逻辑单元，支持加减乘除等运算
-• 数据存储器：存储数据，支持字/半字/字节访问
-• 流水线寄存器：IF/ID、ID/EX、EX/MEM、MEM/WB
+第4页：指令格式（32位）
+R-Type格式：
+┌────────┬───────┬───────┬───────┬───────┬────────┐
+│ opcode │   rs  │   rt  │   rd  │ shamt │ funct  │
+│ 31-26  │ 25-21 │ 20-16 │ 15-11 │ 10-6  │  5-0   │
+│ 6 bits │ 5bits │ 5bits │ 5bits │ 5bits │ 6 bits │
+└────────┴───────┴───────┴───────┴───────┴────────┘
+示例: add $t2,$t0,$t1 → 0x01095020
 
-第5页：指令集分类（37条）
-R型指令（12条）：
+I-Type格式：
+┌────────┬───────┬───────┬──────────────────────┐
+│ opcode │   rs  │   rt  │     immediate        │
+│ 31-26  │ 25-21 │ 20-16 │        15-0          │
+│ 6 bits │ 5bits │ 5bits │       16 bits        │
+└────────┴───────┴───────┴──────────────────────┘
+示例: addi $s0,$0,2 → 0x20100002
+
+J-Type格式：
+┌────────┬────────────────────────────────────┐
+│ opcode │            address                 │
+│ 31-26  │              25-0                  │
+│ 6 bits │            26 bits                 │
+└────────┴────────────────────────────────────┘
+示例: j 0x00400008 → 0x08100002
+
+第5页：控制信号说明
+主控制信号（Control Unit生成）：
+• reg_write   - 寄存器写使能
+• reg_dst     - 目标寄存器选择(0=rt, 1=rd)
+• alu_src     - ALU源选择(0=寄存器, 1=立即数)
+• alu_op[1:0] - ALU操作类型
+• mem_read    - 内存读使能(LW)
+• mem_write   - 内存写使能(SW)
+• mem_to_reg  - 写回选择(0=ALU, 1=内存)
+• branch      - 分支指令标志
+• jump        - 跳转指令标志
+
+冒险控制信号：
+• stall_if/stall_id - 流水线停顿
+• flush_if_id/flush_id_ex - 流水线冲刷
+
+前推控制信号：
+• forward_a[1:0] - 00:不前推, 01:MEM/WB, 10:EX/MEM
+• forward_b[1:0] - 同上
+
+第6页：指令集分类（37条）
+R型指令（23条）：
 • 算术：ADD、ADDU、SUB、SUBU
 • 逻辑：AND、OR、XOR、NOR
 • 移位：SLL、SRL、SRA、SLLV、SRLV、SRAV
 • 比较：SLT、SLTU
-• 特殊：JR、JALR
-
-I型指令（17条）：
-• 算术：ADDI、ADDIU
-• 逻辑：ANDI、ORI、XORI、LUI
-• 访存：LW、SW、LH、SH、LB、SB
-• 分支：BEQ、BNE
-• 比较：SLTI、SLTIU
-
-J型指令（8条）：
-• 跳转：J、JAL
+• 跳转：JR
 • 乘除：MULT、MULTU、DIV、DIVU、MFHI、MFLO
 
-第6页：流水线优化技术
-• 数据前推（Forwarding）：
-  - EX阶段结果直接转发到EX阶段输入
-  - MEM阶段结果转发到EX阶段输入
-• 冒险检测（Hazard Detection）：
-  - Load-Use冒险检测
-  - 数据冒险暂停流水线
-• 分支预测（Branch Prediction）：
-  - 2位饱和计数器
-  - 动态预测分支方向
+I型指令（12条）：
+• 算术：ADDI、ADDIU、SLTI、SLTIU
+• 逻辑：ANDI、ORI、XORI、LUI
+• 访存：LW、SW
+• 分支：BEQ、BNE
 
-第7页：学号验证设计
-验证目标：通过指令序列计算学号2023212167
-寄存器分配：
-• $s0-$s7：学号前8位 2 0 2 3 2 1 2 1
-• $t8-$t9：学号后2位 6 7
+J型指令（2条）：
+• 跳转：J、JAL
 
-关键指令序列：
-• ADD $s0,$t0,$t0    # $s0 = 2
-• AND $s1,$t0,$zero  # $s1 = 0
-• SLL $s2,$t0,1      # $s2 = 2
-• OR $s3,$t0,$t1     # $s3 = 3
-• ...依此类推
+第7页：流水线优化技术
+数据前推（Forwarding）：
+• EX/MEM → EX：forward=10
+• MEM/WB → EX：forward=01
+• 消除大部分数据冒险停顿
 
-第8页：测试验证方法
-编译运行：
-• iverilog -o test_all_37_instructions.vvp tb/test_all_37_instructions.v rtl/*.v
-• vvp test_all_37_instructions.vvp
-波形查看：
-• gtkwave test_all_37_instructions.vcd
-关键验证点：
-• 周期80-120：学号验证完成
-• 寄存器$s0-$s7,$t8,$t9显示正确学号数字
+冒险检测（Hazard Detection）：
+• Load-Use冒险：LW后立即使用，必须停顿1周期
+• 分支数据冒险：分支指令依赖前面指令结果
 
-第9页：性能分析
-• CPI测量：理想CPI=1，实际CPI≈1.2-1.5
-• 分支预测准确率：约85%
-• 数据前推效率：减少70%的数据冒险暂停
-• 关键路径：EX阶段的ALU运算
+分支预测（Branch Prediction）：
+• 2位饱和计数器（64条目BHT）
+• 状态：SNT→WNT→WT→ST
+• 预测错误时冲刷流水线
 
-第10页：实现亮点
-• 完整的37条MIPS指令支持
-• 高效的流水线优化机制
-• 创新的学号验证方法
-• 详细的测试验证体系
-• 清晰的模块化设计
+第8页：学号验证测试（2023212167）
+测试文件：tb/test_student_id_simple.v
+指令序列（10条ADDI）：
+  addi $s0, $0, 2    # 机器码: 20100002
+  addi $s1, $0, 0    # 机器码: 20110000
+  addi $s2, $0, 2    # 机器码: 20120002
+  addi $s3, $0, 3    # 机器码: 20130003
+  addi $s4, $0, 2    # 机器码: 20140002
+  addi $s5, $0, 1    # 机器码: 20150001
+  addi $s6, $0, 2    # 机器码: 20160002
+  addi $s7, $0, 1    # 机器码: 20170001
+  addi $t8, $0, 6    # 机器码: 20180006
+  addi $t9, $0, 7    # 机器码: 20190007
 
-第11页：项目总结
-• 成功实现五级流水线MIPS处理器
-• 支持37条完整指令集
-• 实现多种流水线优化技术
-• 通过学号验证证明功能正确性
-• 具备良好的性能表现
+运行命令：
+  iverilog -o test_student_id.vvp -I rtl/include -g2012 rtl/*.v tb/test_student_id_simple.v
+  vvp test_student_id.vvp
+  gtkwave student_id.vcd
+
+GTKWave关键信号：
+  wb_reg_addr → 16,17,18...25
+  wb_reg_data → 2,0,2,3,2,1,2,1,6,7
+  digit_0~digit_9 → 学号各位
+
+第9页：数据前推测试
+测试文件：tb/test_forwarding_simple.v
+指令序列（3条）：
+  addi $t0, $0, 5     # $t0 = 5
+  add  $t1, $t0, $t0  # $t1 = 10 (EX/MEM前推)
+  add  $t2, $t1, $t1  # $t2 = 20 (EX/MEM前推)
+
+运行命令：
+  iverilog -o test_fwd.vvp -I rtl/include -g2012 rtl/*.v tb/test_forwarding_simple.v
+  vvp test_fwd.vvp
+  gtkwave forwarding.vcd
+
+GTKWave关键信号：
+  forward_a = 10 表示从EX/MEM前推
+  stall_if = 0 表示无停顿
+  结果：$t0=5, $t1=10, $t2=20
+
+第10页：Load-Use冒险测试
+测试文件：tb/test_loaduse_simple.v
+指令序列（2条）：
+  lw   $t0, 0($0)     # $t0 = Mem[0] = 100
+  add  $t1, $t0, $t0  # $t1 = 200 (必须停顿!)
+
+运行命令：
+  iverilog -o test_lu.vvp -I rtl/include -g2012 rtl/*.v tb/test_loaduse_simple.v
+  vvp test_lu.vvp
+  gtkwave loaduse.vcd
+
+GTKWave关键信号：
+  stall_if = 1 (停顿1周期)
+  stall_id = 1 (停顿1周期)
+  结果：$t0=100, $t1=200
+
+原因：LW在MEM阶段才读出数据，无法前推到EX阶段
+
+第11页：分支预测测试
+测试文件：tb/test_branch_simple.v
+指令序列（4条）：
+  addi $t0, $0, 5     # $t0 = 5
+  addi $t1, $0, 5     # $t1 = 5
+  beq  $t0, $t1, +1   # 相等，跳转
+  addi $t2, $0, 99    # 被冲刷
+  addi $t3, $0, 7     # $t3 = 7
+
+运行命令：
+  iverilog -o test_br.vvp -I rtl/include -g2012 rtl/*.v tb/test_branch_simple.v
+  vvp test_br.vvp
+  gtkwave branch.vcd
+
+GTKWave关键信号：
+  branch_taken = 1 (分支发生)
+  flush_if_id = 1 (冲刷错误路径)
+  结果：$t2=0(被冲刷), $t3=7(正确执行)
 
 第12页：谢谢
 感谢各位老师的指导！
 欢迎提问和交流
+
+学号：2023212167
