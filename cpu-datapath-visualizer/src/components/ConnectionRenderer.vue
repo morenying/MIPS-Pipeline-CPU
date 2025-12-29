@@ -12,6 +12,9 @@ const props = defineProps<{
   signalName: string;
   bitWidth: number;
   isHovered: boolean;
+  isRelated: boolean;  // 是否与悬停组件相关
+  relatedType?: 'input' | 'output';  // 相关类型：输入还是输出
+  isDimmed: boolean;   // 是否变淡（有其他交互时）
   isAnimated: boolean;
   animationSpeed: 'slow' | 'normal' | 'fast';
 }>();
@@ -34,6 +37,7 @@ const pathD = computed(() => {
 
 // 连线样式
 const strokeColor = computed(() => {
+  // 保持原来的颜色，不改变
   const colors: Record<ConnectionType, string> = {
     data: '#00e5ff',
     control: '#00ffc8',
@@ -45,6 +49,7 @@ const strokeColor = computed(() => {
 
 const strokeWidth = computed(() => {
   if (props.isHovered) return 4;
+  if (props.isRelated) return 2.5;  // 相关连线稍微加粗
   const widths: Record<ConnectionType, number> = {
     data: 2,
     control: 1.5,
@@ -65,6 +70,7 @@ const strokeDasharray = computed(() => {
 });
 
 const markerEnd = computed(() => {
+  // 使用原来的箭头
   const markers: Record<ConnectionType, string> = {
     data: 'url(#arrow-data)',
     control: 'url(#arrow-control)',
@@ -79,6 +85,23 @@ const animationDuration = computed(() => {
   return speeds[props.animationSpeed];
 });
 
+// 连线透明度
+const strokeOpacity = computed(() => {
+  if (props.isHovered || props.isRelated) return 1;
+  if (props.isDimmed) return 0.25;  // 变淡
+  return 1;
+});
+
+// 是否显示标签 - 只在悬停连线时显示，相关连线不显示标签避免遮挡
+const showLabel = computed(() => {
+  return props.isHovered;
+});
+
+// 标签背景色
+const labelBgColor = computed(() => {
+  return 'rgba(13, 26, 45, 0.95)';
+});
+
 function handleMouseEnter() {
   emit('mouseenter', props.id);
 }
@@ -89,7 +112,7 @@ function handleMouseLeave() {
 </script>
 
 <template>
-  <g class="connection-group">
+  <g class="connection-group" :class="{ 'is-related': isRelated }">
     <!-- 透明的宽点击区域（方便鼠标交互） -->
     <path
       :d="pathD"
@@ -103,16 +126,16 @@ function handleMouseLeave() {
       @mouseleave="handleMouseLeave"
     />
     
-    <!-- 发光背景线（悬停时显示） -->
+    <!-- 发光背景线（悬停或相关时显示） -->
     <path
-      v-if="isHovered"
+      v-if="isHovered || isRelated"
       :d="pathD"
       fill="none"
       :stroke="strokeColor"
-      :stroke-width="strokeWidth + 4"
+      :stroke-width="strokeWidth + 3"
       stroke-linecap="round"
       stroke-linejoin="round"
-      opacity="0.3"
+      :opacity="isHovered ? 0.4 : 0.2"
       filter="url(#aurora-glow)"
       pointer-events="none"
     />
@@ -123,6 +146,7 @@ function handleMouseLeave() {
       fill="none"
       :stroke="strokeColor"
       :stroke-width="strokeWidth"
+      :stroke-opacity="strokeOpacity"
       :stroke-dasharray="isAnimated && type === 'data' ? '10,5' : strokeDasharray"
       stroke-linecap="round"
       stroke-linejoin="round"
@@ -132,15 +156,15 @@ function handleMouseLeave() {
       pointer-events="none"
     />
     
-    <!-- 信号名标签（悬停时显示） -->
-    <g v-if="isHovered && path.length >= 2" pointer-events="none">
+    <!-- 信号名标签（只在悬停连线时显示） -->
+    <g v-if="showLabel && path.length >= 2" pointer-events="none">
       <rect
-        :x="(path[0].x + path[Math.floor(path.length/2)].x) / 2 - 40"
+        :x="(path[0].x + path[Math.floor(path.length/2)].x) / 2 - 50"
         :y="(path[0].y + path[Math.floor(path.length/2)].y) / 2 - 12"
-        width="80"
+        width="100"
         height="24"
         rx="4"
-        fill="rgba(13, 26, 45, 0.95)"
+        :fill="labelBgColor"
         :stroke="strokeColor"
         stroke-width="1"
       />
@@ -161,7 +185,7 @@ function handleMouseLeave() {
 <style scoped>
 .connection-group path {
   cursor: pointer;
-  transition: stroke-width 0.2s ease;
+  transition: stroke-width 0.2s ease, stroke 0.2s ease, stroke-opacity 0.2s ease;
 }
 
 .connection-group path.animated {

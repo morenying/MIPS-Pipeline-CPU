@@ -131,72 +131,55 @@ export class LayoutEngine {
   }
 
   private getStageLayoutMap(stage: PipelineStage): Record<string, { relX: number; y: number }> {
-    // 预定义每个阶段的组件位置 - 确保无重叠，最小20px间距
-    // 组件尺寸参考:
-    // pc: 60x50, pc-adder: 50x45, imem: 80x100, pc-mux: 40x60, branch-predictor: 70x55
-    // control-unit: 90x70, register-file: 100x110, sign-extend: 70x40, hazard-unit: 80x55
-    // branch-comp: 60x45, branch-adder: 55x45
-    // alu: 80x100, alu-control: 70x45, forward-unit: 80x55, fwd-mux-a/b: 40x50, alu-src-mux: 40x50
-    // reg-dst-mux: 40x45, dmem: 90x110, wb-mux: 50x55
-    // pipeline-reg: 30x400
+    // 预定义每个阶段的组件位置 - 优化间距，让布局更宽松美观
+    // 黄金比例间距：组件间垂直间距 50-80px，水平间距 60-100px
     const layouts: Record<PipelineStage, Record<string, { relX: number; y: number }>> = {
       IF: {
-        // pc: 60x50 at (20, 280)
-        'pc': { relX: 20, y: 280 },
-        // pc-adder: 50x45 at (20, 160) - 上方，与pc间距 280-160-45=75 > 20 ✓
-        'pc-adder': { relX: 20, y: 160 },
-        // imem: 80x100 at (110, 250) - pc右侧，间距 110-20-60=30 > 20 ✓
-        'imem': { relX: 110, y: 250 },
-        // pc-mux: 40x60 at (20, 80) - 最上方
-        'pc-mux': { relX: 20, y: 80 },
-        // branch-predictor: 70x55 at (20, 380) - pc下方，间距 380-280-50=50 > 20 ✓
-        'branch-predictor': { relX: 20, y: 380 },
-        // if-id-reg: 30x400 at (210, 80) - 右侧
-        'if-id-reg': { relX: 210, y: 80 }
+        // 左列
+        'pc': { relX: 30, y: 320 },
+        'pc-adder': { relX: 30, y: 180 },
+        'pc-mux': { relX: 30, y: 80 },
+        'branch-predictor': { relX: 30, y: 450 },
+        // 右列
+        'imem': { relX: 150, y: 280 },
+        // 流水线寄存器
+        'if-id-reg': { relX: 260, y: 80 }
       },
       ID: {
-        // control-unit: 90x70 at (20, 80)
-        'control-unit': { relX: 20, y: 80 },
-        // hazard-unit: 80x55 at (20, 180) - control下方，间距 180-80-70=30 > 20 ✓
-        'hazard-unit': { relX: 20, y: 180 },
-        // register-file: 100x110 at (130, 80) - control右侧，间距 130-20-90=20 ✓
-        'register-file': { relX: 130, y: 80 },
-        // sign-extend: 70x40 at (20, 280) - hazard下方，间距 280-180-55=45 > 20 ✓
-        'sign-extend': { relX: 20, y: 280 },
-        // branch-comp: 60x45 at (130, 220) - register下方，间距 220-80-110=30 > 20 ✓
-        'branch-comp': { relX: 130, y: 220 },
-        // branch-adder: 55x45 at (130, 300) - branch-comp下方，间距 300-220-45=35 > 20 ✓
-        'branch-adder': { relX: 130, y: 300 },
-        // id-ex-reg: 30x400 at (260, 80) - 右侧
-        'id-ex-reg': { relX: 260, y: 80 }
+        // 左列 - 控制相关
+        'control-unit': { relX: 30, y: 80 },
+        'hazard-unit': { relX: 30, y: 200 },
+        'sign-extend': { relX: 30, y: 320 },
+        // 中列 - 寄存器堆
+        'register-file': { relX: 180, y: 80 },
+        // 右列 - 分支相关
+        'branch-comp': { relX: 180, y: 250 },
+        'branch-adder': { relX: 180, y: 360 },
+        // 流水线寄存器
+        'id-ex-reg': { relX: 340, y: 80 }
       },
       EX: {
-        // alu-control: 70x45 at (20, 80)
-        'alu-control': { relX: 20, y: 80 },
-        // fwd-mux-a: 40x50 at (20, 160) - alu-control下方，间距 160-80-45=35 > 20 ✓
-        'fwd-mux-a': { relX: 20, y: 160 },
-        // fwd-mux-b: 40x50 at (20, 240) - fwd-mux-a下方，间距 240-160-50=30 > 20 ✓
-        'fwd-mux-b': { relX: 20, y: 240 },
-        // alu-src-mux: 40x50 at (20, 320) - fwd-mux-b下方，间距 320-240-50=30 > 20 ✓
-        'alu-src-mux': { relX: 20, y: 320 },
-        // forward-unit: 80x55 at (20, 400) - alu-src-mux下方，间距 400-320-50=30 > 20 ✓
-        'forward-unit': { relX: 20, y: 400 },
-        // alu: 80x100 at (120, 160) - 右侧列
-        'alu': { relX: 120, y: 160 },
-        // reg-dst-mux: 40x45 at (120, 300) - alu下方，间距 300-160-100=40 > 20 ✓
-        'reg-dst-mux': { relX: 120, y: 300 },
-        // ex-mem-reg: 30x400 at (230, 80) - 右侧
-        'ex-mem-reg': { relX: 230, y: 80 }
+        // 左列 - MUX和控制
+        'alu-control': { relX: 30, y: 80 },
+        'fwd-mux-a': { relX: 30, y: 180 },
+        'fwd-mux-b': { relX: 30, y: 280 },
+        'alu-src-mux': { relX: 30, y: 380 },
+        'forward-unit': { relX: 30, y: 500 },
+        // 中列 - ALU
+        'alu': { relX: 180, y: 180 },
+        'reg-dst-mux': { relX: 180, y: 360 },
+        // 流水线寄存器
+        'ex-mem-reg': { relX: 340, y: 80 }
       },
       MEM: {
-        // dmem: 90x110 at (40, 180)
-        'dmem': { relX: 40, y: 180 },
-        // mem-wb-reg: 30x400 at (160, 80) - 右侧
-        'mem-wb-reg': { relX: 160, y: 80 }
+        // 数据存储器居中
+        'dmem': { relX: 80, y: 200 },
+        // 流水线寄存器
+        'mem-wb-reg': { relX: 240, y: 80 }
       },
       WB: {
-        // wb-mux: 50x55 at (40, 220)
-        'wb-mux': { relX: 40, y: 220 }
+        // 写回MUX居中
+        'wb-mux': { relX: 100, y: 250 }
       }
     };
 

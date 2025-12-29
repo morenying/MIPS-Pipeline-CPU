@@ -141,30 +141,30 @@ export const THEME = {
   }
 };
 
-// 布局配置
+// 布局配置 - 优化间距，让线条不那么密集
 export const LAYOUT_CONFIG = {
   canvas: {
-    width: 1800,
-    height: 900,
-    padding: 40
+    width: 2200,  // 增大画布宽度
+    height: 1000, // 增大画布高度
+    padding: 50
   },
   
   stages: {
-    IF: { width: 220, label: 'IF', labelCN: '取指' },
-    ID: { width: 340, label: 'ID', labelCN: '译码' },
-    EX: { width: 360, label: 'EX', labelCN: '执行' },
-    MEM: { width: 260, label: 'MEM', labelCN: '访存' },
-    WB: { width: 240, label: 'WB', labelCN: '写回' }
+    IF: { width: 280, label: 'IF', labelCN: '取指' },    // 增大阶段宽度
+    ID: { width: 420, label: 'ID', labelCN: '译码' },
+    EX: { width: 450, label: 'EX', labelCN: '执行' },
+    MEM: { width: 320, label: 'MEM', labelCN: '访存' },
+    WB: { width: 300, label: 'WB', labelCN: '写回' }
   },
   
   pipelineRegister: {
-    width: 30,
-    height: 500,
+    width: 40,    // 增大流水线寄存器间距
+    height: 550,
     cornerRadius: 4
   },
   
   component: {
-    minMargin: 20,
+    minMargin: 30,  // 增大组件最小间距
     cornerRadius: 8,
     strokeWidth: 2
   },
@@ -174,8 +174,8 @@ export const LAYOUT_CONFIG = {
     dataMainWidth: 3,
     controlWidth: 1.5,
     forwardWidth: 2,
-    gridSize: 8,
-    minSpacing: 8
+    gridSize: 10,   // 增大网格尺寸
+    minSpacing: 12  // 增大线条最小间距
   },
   
   animation: {

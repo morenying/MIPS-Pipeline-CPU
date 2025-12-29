@@ -206,6 +206,28 @@ export const useVisualizerStore = defineStore('visualizer', () => {
     return getComponent(selectedComponent.value);
   });
 
+  // 获取与悬停组件相关的连线（输入和输出）
+  const hoveredComponentConnections = computed(() => {
+    if (!hoveredComponent.value) return { inputs: [], outputs: [] };
+    
+    const componentId = hoveredComponent.value;
+    const inputs = CONNECTIONS.filter(c => c.to.componentId === componentId);
+    const outputs = CONNECTIONS.filter(c => c.from.componentId === componentId);
+    
+    return { inputs, outputs };
+  });
+
+  // 获取与悬停组件相关的所有连线ID
+  const relatedConnectionIds = computed(() => {
+    const { inputs, outputs } = hoveredComponentConnections.value;
+    return new Set([...inputs.map(c => c.id), ...outputs.map(c => c.id)]);
+  });
+
+  // 是否有任何交互（用于让其他元素变淡）
+  const hasInteraction = computed(() => {
+    return hoveredComponent.value !== null || hoveredConnection.value !== null;
+  });
+
   // 获取阶段信息
   function getStageInfo(stage: PipelineStage) {
     return STAGE_INFO[stage];
@@ -227,6 +249,9 @@ export const useVisualizerStore = defineStore('visualizer', () => {
     stageLayouts,
     connectionPaths,
     selectedComponentInfo,
+    hoveredComponentConnections,
+    relatedConnectionIds,
+    hasInteraction,
 
     // 方法
     getComponent,

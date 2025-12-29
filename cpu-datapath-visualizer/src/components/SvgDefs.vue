@@ -114,5 +114,15 @@
     <marker id="arrow-writeback" markerWidth="5" markerHeight="4" refX="4" refY="2" orient="auto">
       <polygon points="0 0, 5 2, 0 4" fill="#00ffaa"/>
     </marker>
+    
+    <!-- 输入连线箭头（红色） -->
+    <marker id="arrow-input" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#ff6b6b"/>
+    </marker>
+    
+    <!-- 输出连线箭头（青色） -->
+    <marker id="arrow-output" markerWidth="6" markerHeight="4" refX="5" refY="2" orient="auto">
+      <polygon points="0 0, 6 2, 0 4" fill="#4ecdc4"/>
+    </marker>
   </defs>
 </template>

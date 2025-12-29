@@ -5,6 +5,14 @@
 import { computed, type CSSProperties } from 'vue';
 import type { Signal } from '../types/cpu';
 
+interface ConnectionInfo {
+  signalName: string;
+  bitWidth: number;
+  type: string;
+  from?: string;
+  to?: string;
+}
+
 const props = defineProps<{
   visible: boolean;
   x: number;
@@ -17,6 +25,8 @@ const props = defineProps<{
   fromComponent?: string;
   toComponent?: string;
   connectionType?: string;
+  inputConnections?: ConnectionInfo[];
+  outputConnections?: ConnectionInfo[];
 }>();
 
 const style = computed<CSSProperties>(() => ({
@@ -29,6 +39,12 @@ const style = computed<CSSProperties>(() => ({
 // 判断是否为连线tooltip
 const isConnectionTooltip = computed(() => {
   return props.fromComponent && props.toComponent;
+});
+
+// 判断是否为组件tooltip（有输入输出连线）
+const isComponentTooltip = computed(() => {
+  return (props.inputConnections && props.inputConnections.length > 0) || 
+         (props.outputConnections && props.outputConnections.length > 0);
 });
 </script>
 
@@ -64,11 +80,56 @@ const isConnectionTooltip = computed(() => {
       
       <p class="tooltip-desc">{{ description }}</p>
       
+      <!-- 组件的输入输出连线信息 -->
+      <div v-if="isComponentTooltip" class="component-connections">
+        <!-- 输入连线 -->
+        <div v-if="inputConnections && inputConnections.length > 0" class="connections-section inputs">
+          <div class="section-title">
+            <span class="input-icon">→</span> 输入信号 ({{ inputConnections.length }})
+          </div>
+          <div class="connections-list">
+            <div 
+              v-for="conn in inputConnections.slice(0, 5)" 
+              :key="conn.signalName" 
+              class="connection-item input"
+            >
+              <span class="conn-signal">{{ conn.signalName }}</span>
+              <span class="conn-width">[{{ conn.bitWidth }}]</span>
+              <span class="conn-from">← {{ conn.from }}</span>
+            </div>
+            <div v-if="inputConnections.length > 5" class="more-connections">
+              +{{ inputConnections.length - 5 }} 更多...
+            </div>
+          </div>
+        </div>
+        
+        <!-- 输出连线 -->
+        <div v-if="outputConnections && outputConnections.length > 0" class="connections-section outputs">
+          <div class="section-title">
+            <span class="output-icon">←</span> 输出信号 ({{ outputConnections.length }})
+          </div>
+          <div class="connections-list">
+            <div 
+              v-for="conn in outputConnections.slice(0, 5)" 
+              :key="conn.signalName" 
+              class="connection-item output"
+            >
+              <span class="conn-signal">{{ conn.signalName }}</span>
+              <span class="conn-width">[{{ conn.bitWidth }}]</span>
+              <span class="conn-to">→ {{ conn.to }}</span>
+            </div>
+            <div v-if="outputConnections.length > 5" class="more-connections">
+              +{{ outputConnections.length - 5 }} 更多...
+            </div>
+          </div>
+        </div>
+      </div>
+      
       <div v-if="bitWidth && !isConnectionTooltip" class="tooltip-bitwidth">
         位宽: <span class="value">{{ bitWidth }} bits</span>
       </div>
       
-      <div v-if="signals && signals.length > 0" class="tooltip-signals">
+      <div v-if="signals && signals.length > 0 && !isComponentTooltip" class="tooltip-signals">
         <div class="signals-title">信号列表</div>
         <div
           v-for="signal in signals.slice(0, 5)"
@@ -268,5 +329,102 @@ const isConnectionTooltip = computed(() => {
   color: #64748b;
   font-style: italic;
   margin-top: 4px;
+}
+
+/* 组件输入输出连线样式 */
+.component-connections {
+  margin-top: 10px;
+  border-top: 1px solid rgba(0, 229, 255, 0.15);
+  padding-top: 10px;
+}
+
+.connections-section {
+  margin-bottom: 10px;
+}
+
+.connections-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.connections-section.inputs .section-title {
+  color: #ff6b6b;
+}
+
+.connections-section.outputs .section-title {
+  color: #4ecdc4;
+}
+
+.input-icon {
+  font-size: 0.9rem;
+}
+
+.output-icon {
+  font-size: 0.9rem;
+}
+
+.connections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.connection-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.connection-item.input {
+  border-left: 2px solid #ff6b6b;
+}
+
+.connection-item.output {
+  border-left: 2px solid #4ecdc4;
+}
+
+.conn-signal {
+  font-family: 'Consolas', monospace;
+  color: #e0f7fa;
+  font-weight: 500;
+}
+
+.conn-width {
+  font-family: 'Consolas', monospace;
+  color: #00ffc8;
+  font-size: 0.68rem;
+}
+
+.conn-from, .conn-to {
+  color: #64748b;
+  font-size: 0.68rem;
+  margin-left: auto;
+}
+
+.connection-item.input .conn-from {
+  color: #ff9999;
+}
+
+.connection-item.output .conn-to {
+  color: #7eddd4;
+}
+
+.more-connections {
+  font-size: 0.68rem;
+  color: #64748b;
+  font-style: italic;
+  padding-left: 8px;
 }
 </style>
