@@ -49,6 +49,7 @@ export interface Connection {
   type: ConnectionType;
   signalName: string;
   bitWidth: number;
+  description?: string;  // 连线功能描述
   path: Point[];
 }
 

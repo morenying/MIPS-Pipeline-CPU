@@ -31,7 +31,10 @@ const tooltipData = ref({
   titleCN: '',
   description: '',
   signals: [] as any[],
-  bitWidth: 0
+  bitWidth: 0,
+  fromComponent: '',
+  toComponent: '',
+  connectionType: ''
 });
 
 // 视口变换
@@ -141,7 +144,28 @@ function handleConnectionEnter(id: string) {
   store.setHoveredConnection(id);
   const conn = CONNECTIONS.find(c => c.id === id);
   if (conn) {
-    showTooltip(conn.signalName, '', `${conn.type} signal`, [], conn.bitWidth);
+    // 获取源和目标组件名称
+    const fromComp = COMPONENTS.find(c => c.id === conn.from.componentId);
+    const toComp = COMPONENTS.find(c => c.id === conn.to.componentId);
+    const fromName = fromComp ? `${fromComp.name} (${fromComp.nameCN})` : conn.from.componentId;
+    const toName = toComp ? `${toComp.name} (${toComp.nameCN})` : conn.to.componentId;
+    
+    // 连线类型中文名
+    const typeNames: Record<string, string> = {
+      data: '数据信号',
+      control: '控制信号',
+      forward: '前推路径',
+      writeback: '写回路径'
+    };
+    
+    showTooltipForConnection(
+      conn.signalName,
+      conn.description || `${conn.type} signal`,
+      conn.bitWidth,
+      fromName,
+      toName,
+      typeNames[conn.type] || conn.type
+    );
   }
 }
 
@@ -162,7 +186,37 @@ function handleBackgroundClick() {
 
 // Tooltip控制
 function showTooltip(title: string, titleCN: string, description: string, signals: any[], bitWidth = 0) {
-  tooltipData.value = { title, titleCN, description, signals, bitWidth };
+  tooltipData.value = { 
+    title, 
+    titleCN, 
+    description, 
+    signals, 
+    bitWidth,
+    fromComponent: '',
+    toComponent: '',
+    connectionType: ''
+  };
+  tooltipVisible.value = true;
+}
+
+function showTooltipForConnection(
+  signalName: string, 
+  description: string, 
+  bitWidth: number,
+  fromComponent: string,
+  toComponent: string,
+  connectionType: string
+) {
+  tooltipData.value = { 
+    title: signalName, 
+    titleCN: '',
+    description, 
+    signals: [],
+    bitWidth,
+    fromComponent,
+    toComponent,
+    connectionType
+  };
   tooltipVisible.value = true;
 }
 
@@ -293,6 +347,9 @@ onUnmounted(() => {
       :description="tooltipData.description"
       :signals="tooltipData.signals"
       :bit-width="tooltipData.bitWidth"
+      :from-component="tooltipData.fromComponent"
+      :to-component="tooltipData.toComponent"
+      :connection-type="tooltipData.connectionType"
     />
     
     <!-- 缩放控制 -->
