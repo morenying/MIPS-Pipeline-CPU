@@ -18,16 +18,16 @@ set_property PACKAGE_PIN U4 [get_ports {btn[2]}]
 set_property PACKAGE_PIN R17 [get_ports {btn[3]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {btn[*]}]
 
-## 拨码开关 SW8 (底部中间，根据丝印标注)
-## SW0-P5, SW1-P4, SW2-P3, SW3-P2, SW4-R2, SW5-M4, SW6-N4, SW7-R1
-set_property PACKAGE_PIN P5 [get_ports {sw[0]}]
-set_property PACKAGE_PIN P4 [get_ports {sw[1]}]
-set_property PACKAGE_PIN P3 [get_ports {sw[2]}]
-set_property PACKAGE_PIN P2 [get_ports {sw[3]}]
-set_property PACKAGE_PIN R2 [get_ports {sw[4]}]
-set_property PACKAGE_PIN M4 [get_ports {sw[5]}]
-set_property PACKAGE_PIN N4 [get_ports {sw[6]}]
-set_property PACKAGE_PIN R1 [get_ports {sw[7]}]
+## 拨码开关 (右下角白色DIP开关，根据丝印标注)
+## SW7=U3, SW6=U2, SW5=V2, SW4=V5, SW3=V4, SW2=R3, SW1=T3, SW0=T5
+set_property PACKAGE_PIN T5 [get_ports {sw[0]}]
+set_property PACKAGE_PIN T3 [get_ports {sw[1]}]
+set_property PACKAGE_PIN R3 [get_ports {sw[2]}]
+set_property PACKAGE_PIN V4 [get_ports {sw[3]}]
+set_property PACKAGE_PIN V5 [get_ports {sw[4]}]
+set_property PACKAGE_PIN V2 [get_ports {sw[5]}]
+set_property PACKAGE_PIN U2 [get_ports {sw[6]}]
+set_property PACKAGE_PIN U3 [get_ports {sw[7]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {sw[*]}]
 
 ## LED D10-D16 (右下角那一排，根据丝印)
@@ -42,20 +42,32 @@ set_property PACKAGE_PIN M1 [get_ports {led[6]}]
 set_property PACKAGE_PIN K3 [get_ports {led[7]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {led[*]}]
 
-## 七段数码管 (8位，顶部)
-## 段选信号 (共阳极)
-## 根据丝印: DK1-DK8 上方标注 (A1)(B1)(D6)(A3)(B2)(H1)等
-set_property PACKAGE_PIN B4 [get_ports {seg[0]}]
-set_property PACKAGE_PIN A4 [get_ports {seg[1]}]
-set_property PACKAGE_PIN A3 [get_ports {seg[2]}]
-set_property PACKAGE_PIN B1 [get_ports {seg[3]}]
-set_property PACKAGE_PIN A1 [get_ports {seg[4]}]
-set_property PACKAGE_PIN B3 [get_ports {seg[5]}]
-set_property PACKAGE_PIN B2 [get_ports {seg[6]}]
-set_property PACKAGE_PIN D5 [get_ports {seg[7]}]
-set_property IOSTANDARD LVCMOS33 [get_ports {seg[*]}]
+## 七段数码管段选 (分两组，根据丝印)
+## 左边4位段选 seg0: CA0(B4), CB0(A4), CC0(A3), CD0(B1), CE0(A1), CF0(B3), CG0(B2), DP0(D5)
+set_property PACKAGE_PIN B4 [get_ports {seg0[0]}]
+set_property PACKAGE_PIN A4 [get_ports {seg0[1]}]
+set_property PACKAGE_PIN A3 [get_ports {seg0[2]}]
+set_property PACKAGE_PIN B1 [get_ports {seg0[3]}]
+set_property PACKAGE_PIN A1 [get_ports {seg0[4]}]
+set_property PACKAGE_PIN B3 [get_ports {seg0[5]}]
+set_property PACKAGE_PIN B2 [get_ports {seg0[6]}]
+set_property PACKAGE_PIN D5 [get_ports {seg0[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {seg0[*]}]
 
-## 数码管位选 (8位数码管需要8个位选)
+## 右边4位段选 seg1: CA1(D4), CB1(E3), CC1(D3), CD1(F4), CE1(F3), CF1(E2), CG1(D2), DP1(H2)
+set_property PACKAGE_PIN D4 [get_ports {seg1[0]}]
+set_property PACKAGE_PIN E3 [get_ports {seg1[1]}]
+set_property PACKAGE_PIN D3 [get_ports {seg1[2]}]
+set_property PACKAGE_PIN F4 [get_ports {seg1[3]}]
+set_property PACKAGE_PIN F3 [get_ports {seg1[4]}]
+set_property PACKAGE_PIN E2 [get_ports {seg1[5]}]
+set_property PACKAGE_PIN D2 [get_ports {seg1[6]}]
+set_property PACKAGE_PIN H2 [get_ports {seg1[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {seg1[*]}]
+
+## 数码管位选 (8位数码管，根据丝印 BIT1-BIT8 / DK1-DK8)
+## 左边4个: BIT1(G2), BIT2(C2), BIT3(C1), BIT4(H1)
+## 右边4个: BIT5(G1), BIT6(F1), BIT7(E1), BIT8(G6)
 set_property PACKAGE_PIN G2 [get_ports {an[0]}]
 set_property PACKAGE_PIN C2 [get_ports {an[1]}]
 set_property PACKAGE_PIN C1 [get_ports {an[2]}]
