@@ -75,6 +75,13 @@ const TESTS = {
         run: 'vvp test_br.vvp',
         vcd: 'branch.vcd',
         gtkw: 'test-gui/waves/branch.gtkw'
+    },
+    cpi_compare: {
+        name: 'CPI Compare Test (Forwarding vs No-Forwarding)',
+        compile: 'iverilog -o test_cpi_compare.vvp -D SIMULATION tb/test_cpi_compare.v rtl/mips_cpu_configurable.v',
+        run: 'vvp test_cpi_compare.vvp',
+        vcd: 'cpi_compare.vcd',
+        gtkw: 'test-gui/waves/cpi_compare.gtkw'
     }
 };
 

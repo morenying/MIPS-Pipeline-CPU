@@ -46,6 +46,13 @@ TESTS = {
         'run': 'vvp test_br.vvp',
         'wave': 'gtkwave branch.vcd',
         'vcd': 'branch.vcd'
+    },
+    'cpi_compare': {
+        'name': 'CPI对比测试',
+        'compile': 'iverilog -o test_cpi_compare.vvp -D SIMULATION tb/test_cpi_compare.v rtl/mips_cpu_configurable.v',
+        'run': 'vvp test_cpi_compare.vvp',
+        'wave': 'gtkwave cpi_compare.vcd',
+        'vcd': 'cpi_compare.vcd'
     }
 }
 

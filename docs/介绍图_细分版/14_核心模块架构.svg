@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg14" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="25%" style="stop-color:#0a1628"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="75%" style="stop-color:#0a1628"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora14" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/><stop offset="25%" style="stop-color:#00ccaa;stop-opacity:0.3"/><stop offset="50%" style="stop-color:#00aaff;stop-opacity:0.5"/><stop offset="75%" style="stop-color:#0088ff;stop-opacity:0.3"/><stop offset="100%" style="stop-color:#6688ff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow14"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg14" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <linearGradient id="pipeGrad14" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88"/><stop offset="25%" style="stop-color:#00ccaa"/><stop offset="50%" style="stop-color:#00aaff"/><stop offset="75%" style="stop-color:#0088ff"/><stop offset="100%" style="stop-color:#6688ff"/>
+    </linearGradient>
+    <radialGradient id="star14"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ccff;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg14)"/>
+  <g id="stars14"><circle cx="70" cy="50" r="2" fill="url(#star14)"/><circle cx="250" cy="80" r="1.5" fill="url(#star14)"/><circle cx="500" cy="45" r="2.3" fill="url(#star14)"/><circle cx="800" cy="70" r="1.8" fill="url(#star14)"/><circle cx="1100" cy="55" r="2.1" fill="url(#star14)"/><circle cx="1300" cy="85" r="2.5" fill="url(#star14)"/><circle cx="150" cy="870" r="2" fill="url(#star14)"/><circle cx="700" cy="880" r="2.3" fill="url(#star14)"/><circle cx="1250" cy="865" r="1.9" fill="url(#star14)"/></g>
+  <ellipse cx="700" cy="90" rx="650" ry="55" fill="url(#aurora14)" opacity="0.6"/>
+  <ellipse cx="700" cy="880" rx="600" ry="40" fill="url(#aurora14)" opacity="0.4"/>
+  
+  <rect x="350" y="15" width="700" height="70" rx="12" fill="url(#cardBg14)" stroke="url(#pipeGrad14)" stroke-width="2.5"/>
+  <text x="700" y="45" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#00ffcc" filter="url(#glow14)">核心模块架构</text>
+  <text x="700" y="70" text-anchor="middle" font-family="monospace" font-size="13" fill="#88ccff">mips_cpu_top.v | 模块层次 | 信号连接 | 文件结构</text>
+
+  <!-- 模块层次结构 -->
+  <rect x="30" y="105" width="660" height="400" rx="12" fill="url(#cardBg14)" stroke="#00ffcc" stroke-width="2"/>
+  <text x="360" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#00ffcc" filter="url(#glow14)">模块层次结构</text>
+  
+  <!-- 顶层模块 -->
+  <rect x="180" y="165" width="360" height="40" rx="8" fill="#0a2530" stroke="#00ffcc" stroke-width="2"/>
+  <text x="360" y="190" text-anchor="middle" font-family="monospace" font-size="13" fill="#00ffcc">mips_cpu_top.v</text>
+  
+  <!-- 流水线阶段 -->
+  <rect x="60" y="230" width="100" height="35" rx="6" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="110" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">if_stage.v</text>
+  <rect x="175" y="230" width="100" height="35" rx="6" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="225" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ccaa">id_stage.v</text>
+  <rect x="290" y="230" width="100" height="35" rx="6" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="340" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#00aaff">ex_stage.v</text>
+  <rect x="405" y="230" width="100" height="35" rx="6" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="455" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#0088ff">mem_stage.v</text>
+  <rect x="520" y="230" width="100" height="35" rx="6" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="570" y="252" text-anchor="middle" font-family="monospace" font-size="10" fill="#6688ff">wb_stage.v</text>
+  
+  <!-- 流水线寄存器 -->
+  <rect x="60" y="285" width="560" height="35" rx="6" fill="#0a2525" stroke="#00ddaa" stroke-width="1"/>
+  <text x="340" y="307" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ddaa">if_id_reg.v | id_ex_reg.v | ex_mem_reg.v | mem_wb_reg.v</text>
+  
+  <!-- 控制单元 -->
+  <rect x="60" y="340" width="180" height="35" rx="6" fill="#2a2a10" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="150" y="362" text-anchor="middle" font-family="monospace" font-size="10" fill="#ffcc00">control_unit.v</text>
+  <rect x="260" y="340" width="180" height="35" rx="6" fill="#2a2a10" stroke="#ffaa00" stroke-width="1.5"/>
+  <text x="350" y="362" text-anchor="middle" font-family="monospace" font-size="10" fill="#ffaa00">alu_control.v</text>
+  
+  <!-- 冒险处理 -->
+  <rect x="60" y="395" width="180" height="35" rx="6" fill="#1a1a10" stroke="#ff8800" stroke-width="1.5"/>
+  <text x="150" y="417" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff8800">forwarding_unit.v</text>
+  <rect x="260" y="395" width="180" height="35" rx="6" fill="#1a1510" stroke="#ff6600" stroke-width="1.5"/>
+  <text x="350" y="417" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff6600">hazard_detection.v</text>
+  <rect x="460" y="395" width="180" height="35" rx="6" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="550" y="417" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff88ff">branch_predictor.v</text>
+  
+  <!-- 功能单元 -->
+  <rect x="60" y="450" width="120" height="35" rx="6" fill="#0a2030" stroke="#00aaff" stroke-width="1"/>
+  <text x="120" y="472" text-anchor="middle" font-family="monospace" font-size="10" fill="#00aaff">alu.v</text>
+  <rect x="200" y="450" width="120" height="35" rx="6" fill="#1a1028" stroke="#ff88ff" stroke-width="1"/>
+  <text x="260" y="472" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff88ff">mult_div_unit.v</text>
+  <rect x="340" y="450" width="120" height="35" rx="6" fill="#0a3028" stroke="#00ff88" stroke-width="1"/>
+  <text x="400" y="472" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">register_file.v</text>
+  <rect x="480" y="450" width="160" height="35" rx="6" fill="#0a1838" stroke="#0088ff" stroke-width="1"/>
+  <text x="560" y="472" text-anchor="middle" font-family="monospace" font-size="10" fill="#0088ff">instruction/data_mem.v</text>
+
+  <!-- 关键信号连接 -->
+  <rect x="710" y="105" width="660" height="400" rx="12" fill="url(#cardBg14)" stroke="#ff8800" stroke-width="2"/>
+  <text x="1040" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff8800" filter="url(#glow14)">关键信号连接</text>
+  
+  <!-- 数据通路信号 -->
+  <rect x="730" y="165" width="300" height="160" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="880" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#00aaff">数据通路信号</text>
+  <text x="750" y="215" font-family="monospace" font-size="9" fill="#88ddff">if_pc, if_instruction[31:0]</text>
+  <text x="750" y="235" font-family="monospace" font-size="9" fill="#88ddff">id_read_data1/2[31:0]</text>
+  <text x="750" y="255" font-family="monospace" font-size="9" fill="#88ddff">id_imm_extended[31:0]</text>
+  <text x="750" y="275" font-family="monospace" font-size="9" fill="#88ddff">ex_alu_result[31:0]</text>
+  <text x="750" y="295" font-family="monospace" font-size="9" fill="#88ddff">mem_read_data[31:0]</text>
+  <text x="750" y="315" font-family="monospace" font-size="9" fill="#88ddff">wb_data[31:0]</text>
+  
+  <!-- 控制信号 -->
+  <rect x="1050" y="165" width="300" height="160" rx="8" fill="#1a1a10" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="1200" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ffcc00">控制信号</text>
+  <text x="1070" y="215" font-family="monospace" font-size="9" fill="#ffdd88">reg_write, reg_dst</text>
+  <text x="1070" y="235" font-family="monospace" font-size="9" fill="#ffdd88">alu_op[1:0], alu_src</text>
+  <text x="1070" y="255" font-family="monospace" font-size="9" fill="#ffdd88">mem_read, mem_write</text>
+  <text x="1070" y="275" font-family="monospace" font-size="9" fill="#ffdd88">mem_to_reg, branch</text>
+  <text x="1070" y="295" font-family="monospace" font-size="9" fill="#ffdd88">jump, jump_reg, link</text>
+  <text x="1070" y="315" font-family="monospace" font-size="9" fill="#ffdd88">mult_div_op, mfhi_mflo</text>
+  
+  <!-- 冒险处理信号 -->
+  <rect x="730" y="340" width="300" height="150" rx="8" fill="#1a1510" stroke="#ff6600" stroke-width="1.5"/>
+  <text x="880" y="365" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff6600">冒险处理信号</text>
+  <text x="750" y="395" font-family="monospace" font-size="9" fill="#ffaa66">forward_a[1:0], forward_b[1:0]</text>
+  <text x="750" y="415" font-family="monospace" font-size="9" fill="#ffaa66">stall_if, stall_id</text>
+  <text x="750" y="435" font-family="monospace" font-size="9" fill="#ffaa66">flush_if_id, flush_id_ex</text>
+  <text x="750" y="455" font-family="monospace" font-size="9" fill="#ffaa66">pred_taken, pred_wrong</text>
+  <text x="750" y="475" font-family="monospace" font-size="9" fill="#ffaa66">branch_taken, correct_pc[31:0]</text>
+  
+  <!-- 分支/跳转信号 -->
+  <rect x="1050" y="340" width="300" height="150" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="1200" y="365" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff88ff">分支/跳转信号</text>
+  <text x="1070" y="395" font-family="monospace" font-size="9" fill="#ffaaff">branch_target[31:0]</text>
+  <text x="1070" y="415" font-family="monospace" font-size="9" fill="#ffaaff">jump_target[31:0]</text>
+  <text x="1070" y="435" font-family="monospace" font-size="9" fill="#ffaaff">jump_reg_target[31:0]</text>
+  <text x="1070" y="455" font-family="monospace" font-size="9" fill="#ffaaff">branch_equal, branch_not_equal</text>
+  <text x="1070" y="475" font-family="monospace" font-size="9" fill="#ffaaff">pred_target[31:0]</text>
+
+  <!-- 文件结构总览 -->
+  <rect x="30" y="525" width="1340" height="250" rx="12" fill="url(#cardBg14)" stroke="#00ddaa" stroke-width="2"/>
+  <text x="700" y="560" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#00ddaa" filter="url(#glow14)">RTL 文件结构总览</text>
+  
+  <!-- 文件分类 -->
+  <rect x="50" y="580" width="200" height="175" rx="8" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="150" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">流水线阶段 (5)</text>
+  <text x="70" y="630" font-family="monospace" font-size="9" fill="#88ffaa">if_stage.v</text>
+  <text x="70" y="650" font-family="monospace" font-size="9" fill="#88ffaa">id_stage.v</text>
+  <text x="70" y="670" font-family="monospace" font-size="9" fill="#88ffaa">ex_stage.v</text>
+  <text x="70" y="690" font-family="monospace" font-size="9" fill="#88ffaa">mem_stage.v</text>
+  <text x="70" y="710" font-family="monospace" font-size="9" fill="#88ffaa">wb_stage.v</text>
+  <text x="70" y="735" font-family="monospace" font-size="8" fill="#66cc88">// 五级流水线核心</text>
+  
+  <rect x="270" y="580" width="200" height="175" rx="8" fill="#0a2525" stroke="#00ddaa" stroke-width="1.5"/>
+  <text x="370" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ddaa">流水线寄存器 (4)</text>
+  <text x="290" y="630" font-family="monospace" font-size="9" fill="#88ddcc">if_id_reg.v</text>
+  <text x="290" y="650" font-family="monospace" font-size="9" fill="#88ddcc">id_ex_reg.v</text>
+  <text x="290" y="670" font-family="monospace" font-size="9" fill="#88ddcc">ex_mem_reg.v</text>
+  <text x="290" y="690" font-family="monospace" font-size="9" fill="#88ddcc">mem_wb_reg.v</text>
+  <text x="290" y="720" font-family="monospace" font-size="8" fill="#66aa88">// 阶段间数据传递</text>
+  <text x="290" y="735" font-family="monospace" font-size="8" fill="#66aa88">// 支持 stall/flush</text>
+  
+  <rect x="490" y="580" width="200" height="175" rx="8" fill="#1a1a10" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="590" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffcc00">控制单元 (2)</text>
+  <text x="510" y="630" font-family="monospace" font-size="9" fill="#ffdd88">control_unit.v</text>
+  <text x="510" y="650" font-family="monospace" font-size="9" fill="#ffdd88">alu_control.v</text>
+  <text x="510" y="680" font-family="monospace" font-size="8" fill="#ccaa66">// 主控制信号生成</text>
+  <text x="510" y="695" font-family="monospace" font-size="8" fill="#ccaa66">// ALU 操作码译码</text>
+  <text x="510" y="720" font-family="monospace" font-size="8" fill="#ccaa66">// 支持 37 条指令</text>
+  <text x="510" y="735" font-family="monospace" font-size="8" fill="#ccaa66">// 12 种 ALU 操作</text>
+  
+  <rect x="710" y="580" width="200" height="175" rx="8" fill="#1a1510" stroke="#ff8800" stroke-width="1.5"/>
+  <text x="810" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff8800">冒险处理 (3)</text>
+  <text x="730" y="630" font-family="monospace" font-size="9" fill="#ffaa66">forwarding_unit.v</text>
+  <text x="730" y="650" font-family="monospace" font-size="9" fill="#ffaa66">hazard_detection.v</text>
+  <text x="730" y="670" font-family="monospace" font-size="9" fill="#ffaa66">branch_predictor.v</text>
+  <text x="730" y="700" font-family="monospace" font-size="8" fill="#cc8844">// EX-EX, MEM-EX 转发</text>
+  <text x="730" y="715" font-family="monospace" font-size="8" fill="#cc8844">// Load-Use 检测</text>
+  <text x="730" y="730" font-family="monospace" font-size="8" fill="#cc8844">// 2-bit 饱和计数器</text>
+  
+  <rect x="930" y="580" width="200" height="175" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="1030" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">功能单元 (4)</text>
+  <text x="950" y="630" font-family="monospace" font-size="9" fill="#88ddff">alu.v</text>
+  <text x="950" y="650" font-family="monospace" font-size="9" fill="#88ddff">mult_div_unit.v</text>
+  <text x="950" y="670" font-family="monospace" font-size="9" fill="#88ddff">register_file.v</text>
+  <text x="950" y="690" font-family="monospace" font-size="9" fill="#88ddff">sign_extend.v</text>
+  <text x="950" y="720" font-family="monospace" font-size="8" fill="#6688aa">// 32-bit ALU</text>
+  <text x="950" y="735" font-family="monospace" font-size="8" fill="#6688aa">// 32x32 寄存器堆</text>
+  
+  <rect x="1150" y="580" width="200" height="175" rx="8" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="1250" y="605" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">存储器 (2)</text>
+  <text x="1170" y="630" font-family="monospace" font-size="9" fill="#88aaff">instruction_memory.v</text>
+  <text x="1170" y="650" font-family="monospace" font-size="9" fill="#88aaff">data_memory.v</text>
+  <text x="1170" y="680" font-family="monospace" font-size="8" fill="#6688cc">// 指令存储器</text>
+  <text x="1170" y="695" font-family="monospace" font-size="8" fill="#6688cc">// 数据存储器</text>
+  <text x="1170" y="720" font-family="monospace" font-size="8" fill="#6688cc">// 字节/半字/字访问</text>
+  <text x="1170" y="735" font-family="monospace" font-size="8" fill="#6688cc">// 有符号/无符号扩展</text>
+
+  <!-- 统计信息 -->
+  <rect x="50" y="780" width="400" height="70" rx="8" fill="#0a2030" stroke="#00ffcc" stroke-width="1"/>
+  <text x="250" y="805" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#00ffcc">项目统计</text>
+  <text x="70" y="830" font-family="monospace" font-size="10" fill="#88ddcc">RTL 文件: 20 个 | 测试文件: 15+ 个</text>
+  <text x="70" y="845" font-family="monospace" font-size="10" fill="#88ddcc">支持指令: 37 条 | 流水线阶段: 5 级</text>
+  
+  <rect x="500" y="780" width="400" height="70" rx="8" fill="#1a1510" stroke="#ff8800" stroke-width="1"/>
+  <text x="700" y="805" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff8800">性能特性</text>
+  <text x="520" y="830" font-family="monospace" font-size="10" fill="#ffaa66">数据转发: EX-EX, MEM-EX | Load-Use 检测</text>
+  <text x="520" y="845" font-family="monospace" font-size="10" fill="#ffaa66">分支预测: 2-bit 饱和计数器 | 动态预测</text>
+  
+  <rect x="950" y="780" width="400" height="70" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="1"/>
+  <text x="1150" y="805" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff88ff">设计目标</text>
+  <text x="970" y="830" font-family="monospace" font-size="10" fill="#ffaaff">理想 CPI: 1.0 | 实际 CPI: ~1.2-1.5</text>
+  <text x="970" y="845" font-family="monospace" font-size="10" fill="#ffaaff">目标平台: FPGA (Xilinx) | 仿真验证</text>
+
+  <!-- 页码 -->
+  <text x="700" y="880" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ccff">14 / 14</text>
+</svg>

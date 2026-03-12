@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750">
+  <defs>
+    <linearGradient id="bg16" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora16" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ffaa00;stop-opacity:0"/><stop offset="50%" style="stop-color:#ffcc00;stop-opacity:0.4"/><stop offset="100%" style="stop-color:#ffaa00;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow16"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg16" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star16"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#ffdd88;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="750" fill="url(#bg16)"/>
+  <g id="stars16"><circle cx="80" cy="35" r="2.2" fill="url(#star16)"/><circle cx="350" cy="55" r="1.8" fill="url(#star16)"/><circle cx="650" cy="40" r="2.5" fill="url(#star16)"/><circle cx="920" cy="60" r="2" fill="url(#star16)"/><circle cx="150" cy="720" r="2.3" fill="url(#star16)"/><circle cx="850" cy="710" r="1.9" fill="url(#star16)"/></g>
+  <ellipse cx="500" cy="55" rx="450" ry="40" fill="url(#aurora16)" opacity="0.5"/>
+  <ellipse cx="500" cy="730" rx="400" ry="30" fill="url(#aurora16)" opacity="0.3"/>
+
+  <!-- 标题 -->
+  <rect x="250" y="15" width="500" height="60" rx="12" fill="url(#cardBg16)" stroke="#ffcc00" stroke-width="2.5"/>
+  <text x="500" y="55" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#ffcc00" filter="url(#glow16)">MIPS CPU 指令集支持</text>
+
+  <!-- 1. R-type 算术指令 -->
+  <rect x="40" y="95" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#00ff88" stroke-width="2"/>
+  <text x="60" y="125" font-family="monospace" font-size="16" fill="#00ff88" font-weight="bold">1.</text>
+  <text x="90" y="125" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="125" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88">R-type 算术指令:</text>
+  <text x="60" y="155" font-family="monospace" font-size="15" fill="#ffcc00">ADD, ADDU, SUB, SUBU, AND, OR, XOR, NOR, SLT, SLTU</text>
+  <text x="920" y="140" text-anchor="end" font-family="monospace" font-size="13" fill="#66aa88">(10条)</text>
+
+  <!-- 2. R-type 移位指令 -->
+  <rect x="40" y="180" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#00ccaa" stroke-width="2"/>
+  <text x="60" y="210" font-family="monospace" font-size="16" fill="#00ccaa" font-weight="bold">2.</text>
+  <text x="90" y="210" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="210" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ccaa">R-type 移位指令:</text>
+  <text x="60" y="240" font-family="monospace" font-size="15" fill="#ffcc00">SLL, SRL, SRA, SLLV, SRLV, SRAV</text>
+  <text x="920" y="225" text-anchor="end" font-family="monospace" font-size="13" fill="#66aa88">(6条)</text>
+
+  <!-- 3. I-type 算术指令 -->
+  <rect x="40" y="265" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#00aaff" stroke-width="2"/>
+  <text x="60" y="295" font-family="monospace" font-size="16" fill="#00aaff" font-weight="bold">3.</text>
+  <text x="90" y="295" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="295" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00aaff">I-type 算术指令:</text>
+  <text x="60" y="325" font-family="monospace" font-size="15" fill="#ffcc00">ADDI, ADDIU, ANDI, ORI, XORI, SLTI, SLTIU, LUI</text>
+  <text x="920" y="310" text-anchor="end" font-family="monospace" font-size="13" fill="#6688aa">(8条)</text>
+
+  <!-- 4. I-type 访存指令 -->
+  <rect x="40" y="350" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#0088ff" stroke-width="2"/>
+  <text x="60" y="380" font-family="monospace" font-size="16" fill="#0088ff" font-weight="bold">4.</text>
+  <text x="90" y="380" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="380" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#0088ff">I-type 访存指令:</text>
+  <text x="60" y="410" font-family="monospace" font-size="15" fill="#ffcc00">LW, SW</text>
+  <text x="920" y="395" text-anchor="end" font-family="monospace" font-size="13" fill="#6688cc">(2条)</text>
+
+  <!-- 5. I-type 分支指令 -->
+  <rect x="40" y="435" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#6688ff" stroke-width="2"/>
+  <text x="60" y="465" font-family="monospace" font-size="16" fill="#6688ff" font-weight="bold">5.</text>
+  <text x="90" y="465" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="465" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#6688ff">I-type 分支指令:</text>
+  <text x="60" y="495" font-family="monospace" font-size="15" fill="#ffcc00">BEQ, BNE</text>
+  <text x="920" y="480" text-anchor="end" font-family="monospace" font-size="13" fill="#8888cc">(2条)</text>
+
+  <!-- 6. J-type 跳转指令 -->
+  <rect x="40" y="520" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="60" y="550" font-family="monospace" font-size="16" fill="#ff88ff" font-weight="bold">6.</text>
+  <text x="90" y="550" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="550" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ff88ff">J-type 跳转指令:</text>
+  <text x="60" y="580" font-family="monospace" font-size="15" fill="#ffcc00">J, JAL, JR</text>
+  <text x="920" y="565" text-anchor="end" font-family="monospace" font-size="13" fill="#aa88aa">(3条)</text>
+
+  <!-- 7. 乘除指令 -->
+  <rect x="40" y="605" width="920" height="75" rx="10" fill="url(#cardBg16)" stroke="#ff8800" stroke-width="2"/>
+  <text x="60" y="635" font-family="monospace" font-size="16" fill="#ff8800" font-weight="bold">7.</text>
+  <text x="90" y="635" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffffff">THE CPU SHALL support</text>
+  <text x="295" y="635" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ff8800">乘除法指令:</text>
+  <text x="60" y="665" font-family="monospace" font-size="15" fill="#ffcc00">MULT, MULTU, DIV, DIVU, MFHI, MFLO</text>
+  <text x="920" y="650" text-anchor="end" font-family="monospace" font-size="13" fill="#aa6644">(6条)</text>
+
+  <!-- 总计 -->
+  <rect x="700" y="695" width="260" height="40" rx="8" fill="url(#cardBg16)" stroke="#ffcc00" stroke-width="2"/>
+  <text x="830" y="722" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ffcc00" filter="url(#glow16)">总计: 37 条指令</text>
+
+  <!-- 页码 -->
+  <text x="500" y="730" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ccff">16 / 16</text>
+</svg>

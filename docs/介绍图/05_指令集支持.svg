@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1100">
+  <defs>
+    <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a1a"/>
+      <stop offset="30%" style="stop-color:#0d1b2a"/>
+      <stop offset="50%" style="stop-color:#1b263b"/>
+      <stop offset="70%" style="stop-color:#0d1b2a"/>
+      <stop offset="100%" style="stop-color:#0a0a1a"/>
+    </linearGradient>
+    <linearGradient id="aurora5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/>
+      <stop offset="50%" style="stop-color:#00ffcc;stop-opacity:0.4"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow5">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="textBg5" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d1b2a;stop-opacity:0.92"/>
+      <stop offset="100%" style="stop-color:#1b263b;stop-opacity:0.92"/>
+    </linearGradient>
+    <linearGradient id="border5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88"/>
+      <stop offset="50%" style="stop-color:#00ccff"/>
+      <stop offset="100%" style="stop-color:#0088ff"/>
+    </linearGradient>
+    <radialGradient id="star5">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+  
+  <rect width="1400" height="1100" fill="url(#bg5)"/>
+  
+  <!-- 星空 -->
+  <g id="stars5">
+    <circle cx="50" cy="50" r="1.5" fill="url(#star5)"/><circle cx="200" cy="80" r="1" fill="url(#star5)"/>
+    <circle cx="400" cy="40" r="2" fill="url(#star5)"/><circle cx="600" cy="70" r="1.2" fill="url(#star5)"/>
+    <circle cx="800" cy="30" r="1.8" fill="url(#star5)"/><circle cx="1000" cy="60" r="1" fill="url(#star5)"/>
+    <circle cx="1200" cy="45" r="1.5" fill="url(#star5)"/><circle cx="100" cy="1050" r="1.5" fill="url(#star5)"/>
+    <circle cx="700" cy="1070" r="1" fill="url(#star5)"/><circle cx="1300" cy="1060" r="1.8" fill="url(#star5)"/>
+  </g>
+  
+  <!-- 极光 -->
+  <ellipse cx="700" cy="100" rx="600" ry="60" fill="url(#aurora5)" opacity="0.5"/>
+  <ellipse cx="700" cy="1050" rx="600" ry="50" fill="url(#aurora5)" opacity="0.3"/>
+  
+  <!-- 标题 -->
+  <rect x="350" y="20" width="700" height="70" rx="15" fill="url(#textBg5)" stroke="url(#border5)" stroke-width="2"/>
+  <text x="700" y="62" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="38" fill="#00ffcc" filter="url(#glow5)">
+    支持的37条MIPS指令
+  </text>
+
+  <!-- 指令格式说明 -->
+  <g transform="translate(30, 110)">
+    <rect x="0" y="0" width="1340" height="150" rx="12" fill="url(#textBg5)" stroke="url(#border5)" stroke-width="2"/>
+    <text x="670" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#00ffcc" filter="url(#glow5)">MIPS指令格式 (32位)</text>
+    
+    <!-- R-Type -->
+    <g transform="translate(30, 55)">
+      <text x="0" y="0" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ff88">R-Type:</text>
+      <rect x="80" y="-15" width="80" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="120" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">opcode[6]</text>
+      <rect x="165" y="-15" width="60" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="195" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">rs[5]</text>
+      <rect x="230" y="-15" width="60" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="260" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">rt[5]</text>
+      <rect x="295" y="-15" width="60" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="325" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">rd[5]</text>
+      <rect x="360" y="-15" width="60" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="390" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">shamt[5]</text>
+      <rect x="425" y="-15" width="80" height="25" rx="3" fill="#1a3a2a" stroke="#00ff88" stroke-width="1"/>
+      <text x="465" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ff88">funct[6]</text>
+    </g>
+    
+    <!-- I-Type -->
+    <g transform="translate(30, 95)">
+      <text x="0" y="0" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ccff">I-Type:</text>
+      <rect x="80" y="-15" width="80" height="25" rx="3" fill="#1a2a3a" stroke="#00ccff" stroke-width="1"/>
+      <text x="120" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ccff">opcode[6]</text>
+      <rect x="165" y="-15" width="60" height="25" rx="3" fill="#1a2a3a" stroke="#00ccff" stroke-width="1"/>
+      <text x="195" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ccff">rs[5]</text>
+      <rect x="230" y="-15" width="60" height="25" rx="3" fill="#1a2a3a" stroke="#00ccff" stroke-width="1"/>
+      <text x="260" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ccff">rt[5]</text>
+      <rect x="295" y="-15" width="210" height="25" rx="3" fill="#1a2a3a" stroke="#00ccff" stroke-width="1"/>
+      <text x="400" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#00ccff">immediate[16]</text>
+    </g>
+    
+    <!-- J-Type -->
+    <g transform="translate(600, 55)">
+      <text x="0" y="0" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff88ff">J-Type:</text>
+      <rect x="80" y="-15" width="80" height="25" rx="3" fill="#2a1a3a" stroke="#ff88ff" stroke-width="1"/>
+      <text x="120" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff88ff">opcode[6]</text>
+      <rect x="165" y="-15" width="300" height="25" rx="3" fill="#2a1a3a" stroke="#ff88ff" stroke-width="1"/>
+      <text x="315" y="3" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff88ff">address[26]</text>
+    </g>
+    
+    <!-- 统计 -->
+    <g transform="translate(600, 95)">
+      <text x="0" y="0" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">统计: R-Type 23条 | I-Type 12条 | J-Type 2条 = 共37条</text>
+    </g>
+  </g>
+  
+  <!-- R-Type指令 -->
+  <g transform="translate(30, 280)">
+    <rect x="0" y="0" width="440" height="780" rx="12" fill="url(#textBg5)" stroke="#00ff88" stroke-width="2"/>
+    <text x="220" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#00ff88" filter="url(#glow5)">R-Type 指令 (23条)</text>
+    
+    <!-- 算术指令 -->
+    <text x="20" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">算术运算 (4条)</text>
+    <text x="30" y="95" font-family="monospace" font-size="12" fill="#88ffcc">ADD  rd,rs,rt</text>
+    <text x="200" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">有符号加法</text>
+    <text x="30" y="115" font-family="monospace" font-size="12" fill="#88ffcc">ADDU rd,rs,rt</text>
+    <text x="200" y="115" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">无符号加法</text>
+    <text x="30" y="135" font-family="monospace" font-size="12" fill="#88ffcc">SUB  rd,rs,rt</text>
+    <text x="200" y="135" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">有符号减法</text>
+    <text x="30" y="155" font-family="monospace" font-size="12" fill="#88ffcc">SUBU rd,rs,rt</text>
+    <text x="200" y="155" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">无符号减法</text>
+    
+    <!-- 逻辑指令 -->
+    <text x="20" y="190" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">逻辑运算 (4条)</text>
+    <text x="30" y="215" font-family="monospace" font-size="12" fill="#88ffcc">AND  rd,rs,rt</text>
+    <text x="200" y="215" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">按位与</text>
+    <text x="30" y="235" font-family="monospace" font-size="12" fill="#88ffcc">OR   rd,rs,rt</text>
+    <text x="200" y="235" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">按位或</text>
+    <text x="30" y="255" font-family="monospace" font-size="12" fill="#88ffcc">XOR  rd,rs,rt</text>
+    <text x="200" y="255" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">按位异或</text>
+    <text x="30" y="275" font-family="monospace" font-size="12" fill="#88ffcc">NOR  rd,rs,rt</text>
+    <text x="200" y="275" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">按位或非</text>
+    
+    <!-- 比较指令 -->
+    <text x="20" y="310" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">比较运算 (2条)</text>
+    <text x="30" y="335" font-family="monospace" font-size="12" fill="#88ffcc">SLT  rd,rs,rt</text>
+    <text x="200" y="335" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">有符号小于置1</text>
+    <text x="30" y="355" font-family="monospace" font-size="12" fill="#88ffcc">SLTU rd,rs,rt</text>
+    <text x="200" y="355" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">无符号小于置1</text>
+    
+    <!-- 移位指令 -->
+    <text x="20" y="390" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">移位运算 (6条)</text>
+    <text x="30" y="415" font-family="monospace" font-size="12" fill="#88ffcc">SLL  rd,rt,sa</text>
+    <text x="200" y="415" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">逻辑左移</text>
+    <text x="30" y="435" font-family="monospace" font-size="12" fill="#88ffcc">SRL  rd,rt,sa</text>
+    <text x="200" y="435" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">逻辑右移</text>
+    <text x="30" y="455" font-family="monospace" font-size="12" fill="#88ffcc">SRA  rd,rt,sa</text>
+    <text x="200" y="455" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">算术右移</text>
+    <text x="30" y="475" font-family="monospace" font-size="12" fill="#88ffcc">SLLV rd,rt,rs</text>
+    <text x="200" y="475" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">可变逻辑左移</text>
+    <text x="30" y="495" font-family="monospace" font-size="12" fill="#88ffcc">SRLV rd,rt,rs</text>
+    <text x="200" y="495" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">可变逻辑右移</text>
+    <text x="30" y="515" font-family="monospace" font-size="12" fill="#88ffcc">SRAV rd,rt,rs</text>
+    <text x="200" y="515" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">可变算术右移</text>
+    
+    <!-- 跳转指令 -->
+    <text x="20" y="550" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">跳转指令 (1条)</text>
+    <text x="30" y="575" font-family="monospace" font-size="12" fill="#88ffcc">JR   rs</text>
+    <text x="200" y="575" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">寄存器跳转</text>
+    
+    <!-- 乘除法指令 -->
+    <text x="20" y="610" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">乘除法 (6条)</text>
+    <text x="30" y="635" font-family="monospace" font-size="12" fill="#88ffcc">MULT  rs,rt</text>
+    <text x="200" y="635" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">有符号乘法</text>
+    <text x="30" y="655" font-family="monospace" font-size="12" fill="#88ffcc">MULTU rs,rt</text>
+    <text x="200" y="655" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">无符号乘法</text>
+    <text x="30" y="675" font-family="monospace" font-size="12" fill="#88ffcc">DIV   rs,rt</text>
+    <text x="200" y="675" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">有符号除法</text>
+    <text x="30" y="695" font-family="monospace" font-size="12" fill="#88ffcc">DIVU  rs,rt</text>
+    <text x="200" y="695" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">无符号除法</text>
+    <text x="30" y="715" font-family="monospace" font-size="12" fill="#88ffcc">MFHI  rd</text>
+    <text x="200" y="715" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">读HI寄存器</text>
+    <text x="30" y="735" font-family="monospace" font-size="12" fill="#88ffcc">MFLO  rd</text>
+    <text x="200" y="735" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">读LO寄存器</text>
+  </g>
+
+  <!-- I-Type指令 -->
+  <g transform="translate(490, 280)">
+    <rect x="0" y="0" width="440" height="780" rx="12" fill="url(#textBg5)" stroke="#00ccff" stroke-width="2"/>
+    <text x="220" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#00ccff" filter="url(#glow5)">I-Type 指令 (12条)</text>
+    
+    <!-- 算术立即数 -->
+    <text x="20" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">算术立即数 (4条)</text>
+    <text x="30" y="95" font-family="monospace" font-size="12" fill="#88ddff">ADDI  rt,rs,imm</text>
+    <text x="220" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">有符号加立即数</text>
+    <text x="30" y="115" font-family="monospace" font-size="12" fill="#88ddff">ADDIU rt,rs,imm</text>
+    <text x="220" y="115" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">无符号加立即数</text>
+    <text x="30" y="135" font-family="monospace" font-size="12" fill="#88ddff">SLTI  rt,rs,imm</text>
+    <text x="220" y="135" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">有符号比较立即数</text>
+    <text x="30" y="155" font-family="monospace" font-size="12" fill="#88ddff">SLTIU rt,rs,imm</text>
+    <text x="220" y="155" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">无符号比较立即数</text>
+    
+    <!-- 逻辑立即数 -->
+    <text x="20" y="200" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">逻辑立即数 (4条)</text>
+    <text x="30" y="225" font-family="monospace" font-size="12" fill="#88ddff">ANDI  rt,rs,imm</text>
+    <text x="220" y="225" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">与立即数</text>
+    <text x="30" y="245" font-family="monospace" font-size="12" fill="#88ddff">ORI   rt,rs,imm</text>
+    <text x="220" y="245" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">或立即数</text>
+    <text x="30" y="265" font-family="monospace" font-size="12" fill="#88ddff">XORI  rt,rs,imm</text>
+    <text x="220" y="265" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">异或立即数</text>
+    <text x="30" y="285" font-family="monospace" font-size="12" fill="#88ddff">LUI   rt,imm</text>
+    <text x="220" y="285" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">加载高位立即数</text>
+    
+    <!-- 存储器访问 -->
+    <text x="20" y="330" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">存储器访问 (2条)</text>
+    <text x="30" y="355" font-family="monospace" font-size="12" fill="#88ddff">LW    rt,off(rs)</text>
+    <text x="220" y="355" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">加载字</text>
+    <text x="30" y="375" font-family="monospace" font-size="12" fill="#88ddff">SW    rt,off(rs)</text>
+    <text x="220" y="375" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">存储字</text>
+    
+    <!-- 分支指令 -->
+    <text x="20" y="420" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">分支指令 (2条)</text>
+    <text x="30" y="445" font-family="monospace" font-size="12" fill="#88ddff">BEQ   rs,rt,off</text>
+    <text x="220" y="445" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">相等则分支</text>
+    <text x="30" y="465" font-family="monospace" font-size="12" fill="#88ddff">BNE   rs,rt,off</text>
+    <text x="220" y="465" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">不等则分支</text>
+    
+    <!-- 立即数扩展说明 -->
+    <rect x="20" y="510" width="400" height="120" rx="8" fill="#1a2a3a" stroke="#00aaff" stroke-width="1"/>
+    <text x="220" y="540" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">立即数扩展规则</text>
+    <text x="40" y="570" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">• 算术指令: 符号扩展 (复制bit15到高16位)</text>
+    <text x="40" y="595" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">• 逻辑指令: 零扩展 (高16位填0)</text>
+    <text x="40" y="620" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">• LUI: 立即数左移16位</text>
+    
+    <!-- 地址计算说明 -->
+    <rect x="20" y="650" width="400" height="100" rx="8" fill="#1a2a3a" stroke="#ffcc00" stroke-width="1"/>
+    <text x="220" y="680" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">地址计算</text>
+    <text x="40" y="710" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffdd88">• LW/SW: 地址 = rs + sign_ext(offset)</text>
+    <text x="40" y="735" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffdd88">• BEQ/BNE: 目标 = PC+4 + (offset &lt;&lt; 2)</text>
+  </g>
+  
+  <!-- J-Type指令 -->
+  <g transform="translate(950, 280)">
+    <rect x="0" y="0" width="420" height="300" rx="12" fill="url(#textBg5)" stroke="#ff88ff" stroke-width="2"/>
+    <text x="210" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#ff88ff" filter="url(#glow5)">J-Type 指令 (2条)</text>
+    
+    <text x="20" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">跳转指令</text>
+    <text x="30" y="100" font-family="monospace" font-size="14" fill="#ffaaff">J     target</text>
+    <text x="200" y="100" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">无条件跳转</text>
+    <text x="30" y="130" font-family="monospace" font-size="14" fill="#ffaaff">JAL   target</text>
+    <text x="200" y="130" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">跳转并链接</text>
+    
+    <!-- 地址计算 -->
+    <rect x="20" y="160" width="380" height="120" rx="8" fill="#2a1a3a" stroke="#ff88ff" stroke-width="1"/>
+    <text x="210" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff88ff">目标地址计算</text>
+    <text x="40" y="220" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">PC = {PC[31:28], target[25:0], 2'b00}</text>
+    <text x="40" y="250" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">JAL: $ra = PC + 4 (保存返回地址)</text>
+  </g>
+  
+  <!-- ALU操作说明 -->
+  <g transform="translate(950, 600)">
+    <rect x="0" y="0" width="420" height="460" rx="12" fill="url(#textBg5)" stroke="#ff8800" stroke-width="2"/>
+    <text x="210" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#ff8800" filter="url(#glow5)">ALU支持的12种操作</text>
+    
+    <text x="30" y="70" font-family="monospace" font-size="12" fill="#ffaa44">0000</text>
+    <text x="100" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">AND - 按位与</text>
+    <text x="30" y="95" font-family="monospace" font-size="12" fill="#ffaa44">0001</text>
+    <text x="100" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">OR  - 按位或</text>
+    <text x="30" y="120" font-family="monospace" font-size="12" fill="#ffaa44">0010</text>
+    <text x="100" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">ADD - 加法</text>
+    <text x="30" y="145" font-family="monospace" font-size="12" fill="#ffaa44">0011</text>
+    <text x="100" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">XOR - 按位异或</text>
+    <text x="30" y="170" font-family="monospace" font-size="12" fill="#ffaa44">0100</text>
+    <text x="100" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">NOR - 按位或非</text>
+    <text x="30" y="195" font-family="monospace" font-size="12" fill="#ffaa44">0110</text>
+    <text x="100" y="195" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SUB - 减法</text>
+    <text x="30" y="220" font-family="monospace" font-size="12" fill="#ffaa44">0111</text>
+    <text x="100" y="220" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SLT - 有符号比较</text>
+    <text x="30" y="245" font-family="monospace" font-size="12" fill="#ffaa44">1000</text>
+    <text x="100" y="245" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SLTU - 无符号比较</text>
+    <text x="30" y="270" font-family="monospace" font-size="12" fill="#ffaa44">1001</text>
+    <text x="100" y="270" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SLL - 逻辑左移</text>
+    <text x="30" y="295" font-family="monospace" font-size="12" fill="#ffaa44">1010</text>
+    <text x="100" y="295" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SRL - 逻辑右移</text>
+    <text x="30" y="320" font-family="monospace" font-size="12" fill="#ffaa44">1011</text>
+    <text x="100" y="320" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">SRA - 算术右移</text>
+    <text x="30" y="345" font-family="monospace" font-size="12" fill="#ffaa44">1100</text>
+    <text x="100" y="345" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa44">LUI - 高位加载</text>
+    
+    <!-- 输出信号 -->
+    <rect x="20" y="370" width="380" height="70" rx="6" fill="#2a2010" stroke="#ffcc00" stroke-width="1"/>
+    <text x="210" y="395" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">ALU输出信号</text>
+    <text x="40" y="420" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffdd88">result[31:0] - 运算结果 | zero - 零标志</text>
+  </g>
+</svg>

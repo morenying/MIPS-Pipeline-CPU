@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a1a"/>
+      <stop offset="30%" style="stop-color:#0d1b2a"/>
+      <stop offset="50%" style="stop-color:#1b263b"/>
+      <stop offset="70%" style="stop-color:#0d1b2a"/>
+      <stop offset="100%" style="stop-color:#0a0a1a"/>
+    </linearGradient>
+    <linearGradient id="aurora6" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/>
+      <stop offset="50%" style="stop-color:#00ffcc;stop-opacity:0.4"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow6">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="textBg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d1b2a;stop-opacity:0.92"/>
+      <stop offset="100%" style="stop-color:#1b263b;stop-opacity:0.92"/>
+    </linearGradient>
+    <linearGradient id="border6" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88"/>
+      <stop offset="50%" style="stop-color:#00ccff"/>
+      <stop offset="100%" style="stop-color:#0088ff"/>
+    </linearGradient>
+    <radialGradient id="star6">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </radialGradient>
+  </defs>
+  
+  <rect width="1400" height="900" fill="url(#bg6)"/>
+  
+  <!-- 星空 -->
+  <g id="stars6">
+    <circle cx="50" cy="50" r="1.5" fill="url(#star6)"/><circle cx="200" cy="80" r="1" fill="url(#star6)"/>
+    <circle cx="400" cy="40" r="2" fill="url(#star6)"/><circle cx="700" cy="30" r="1.8" fill="url(#star6)"/>
+    <circle cx="1000" cy="60" r="1" fill="url(#star6)"/><circle cx="1300" cy="45" r="1.5" fill="url(#star6)"/>
+    <circle cx="100" cy="850" r="1.5" fill="url(#star6)"/><circle cx="700" cy="870" r="1" fill="url(#star6)"/>
+    <circle cx="1300" cy="860" r="1.8" fill="url(#star6)"/>
+  </g>
+  
+  <!-- 极光 -->
+  <ellipse cx="700" cy="100" rx="600" ry="60" fill="url(#aurora6)" opacity="0.5"/>
+  <ellipse cx="700" cy="850" rx="600" ry="50" fill="url(#aurora6)" opacity="0.3"/>
+  
+  <!-- 标题 -->
+  <rect x="350" y="20" width="700" height="70" rx="15" fill="url(#textBg6)" stroke="url(#border6)" stroke-width="2"/>
+  <text x="700" y="62" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="38" fill="#00ffcc" filter="url(#glow6)">
+    核心模块架构
+  </text>
+
+  <!-- 顶层模块 -->
+  <g transform="translate(30, 110)">
+    <rect x="0" y="0" width="1340" height="100" rx="12" fill="url(#textBg6)" stroke="#ffcc00" stroke-width="3"/>
+    <text x="670" y="40" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#ffcc00" filter="url(#glow6)">mips_cpu_top.v</text>
+    <text x="670" y="70" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffdd88">顶层模块 - 连接所有组件，对外提供时钟、复位和调试接口</text>
+  </g>
+  
+  <!-- 五个流水线阶段 -->
+  <g transform="translate(30, 230)">
+    <rect x="0" y="0" width="1340" height="180" rx="12" fill="url(#textBg6)" stroke="url(#border6)" stroke-width="2"/>
+    <text x="670" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ffcc">五个流水线阶段模块</text>
+    
+    <!-- IF Stage -->
+    <rect x="30" y="50" width="230" height="110" rx="8" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="145" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88">if_stage.v</text>
+    <text x="145" y="105" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">取指阶段</text>
+    <text x="145" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ffcc">PC管理、指令获取</text>
+    <text x="145" y="145" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ffcc">分支预测接口</text>
+    
+    <!-- ID Stage -->
+    <rect x="290" y="50" width="230" height="110" rx="8" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="405" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ccaa">id_stage.v</text>
+    <text x="405" y="105" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddcc">译码阶段</text>
+    <text x="405" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ddcc">指令解析、寄存器读取</text>
+    <text x="405" y="145" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ddcc">控制信号生成</text>
+    
+    <!-- EX Stage -->
+    <rect x="550" y="50" width="230" height="110" rx="8" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="665" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00aaff">ex_stage.v</text>
+    <text x="665" y="105" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">执行阶段</text>
+    <text x="665" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ccff">ALU运算、前推选择</text>
+    <text x="665" y="145" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ccff">乘除法接口</text>
+    
+    <!-- MEM Stage -->
+    <rect x="810" y="50" width="230" height="110" rx="8" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="925" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#0088ff">mem_stage.v</text>
+    <text x="925" y="105" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#aaccff">访存阶段</text>
+    <text x="925" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aaccff">数据存储器读写</text>
+    <text x="925" y="145" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aaccff">LW/SW操作</text>
+    
+    <!-- WB Stage -->
+    <rect x="1070" y="50" width="230" height="110" rx="8" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="1185" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#6688ff">wb_stage.v</text>
+    <text x="1185" y="105" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#aabbff">写回阶段</text>
+    <text x="1185" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aabbff">数据选择、寄存器写回</text>
+    <text x="1185" y="145" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aabbff">JAL返回地址</text>
+  </g>
+  
+  <!-- 流水线寄存器 -->
+  <g transform="translate(30, 430)">
+    <rect x="0" y="0" width="660" height="130" rx="12" fill="url(#textBg6)" stroke="#00ffcc" stroke-width="2"/>
+    <text x="330" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ffcc">四个流水线寄存器</text>
+    
+    <rect x="20" y="50" width="140" height="60" rx="6" fill="#1a2a3a" stroke="#00ff88" stroke-width="1"/>
+    <text x="90" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">if_id_reg.v</text>
+    <text x="90" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ffcc">IF/ID寄存器</text>
+    
+    <rect x="180" y="50" width="140" height="60" rx="6" fill="#1a2a3a" stroke="#00ccaa" stroke-width="1"/>
+    <text x="250" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">id_ex_reg.v</text>
+    <text x="250" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ddcc">ID/EX寄存器</text>
+    
+    <rect x="340" y="50" width="140" height="60" rx="6" fill="#1a2a3a" stroke="#00aaff" stroke-width="1"/>
+    <text x="410" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">ex_mem_reg.v</text>
+    <text x="410" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ccff">EX/MEM寄存器</text>
+    
+    <rect x="500" y="50" width="140" height="60" rx="6" fill="#1a2a3a" stroke="#0088ff" stroke-width="1"/>
+    <text x="570" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">mem_wb_reg.v</text>
+    <text x="570" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aaccff">MEM/WB寄存器</text>
+  </g>
+  
+  <!-- 冒险处理模块 -->
+  <g transform="translate(710, 430)">
+    <rect x="0" y="0" width="660" height="130" rx="12" fill="url(#textBg6)" stroke="#ff8800" stroke-width="2"/>
+    <text x="330" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#ff8800">冒险处理模块</text>
+    
+    <rect x="20" y="50" width="190" height="60" rx="6" fill="#2a2010" stroke="#ff8800" stroke-width="1"/>
+    <text x="115" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff8800">forwarding_unit.v</text>
+    <text x="115" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ffaa44">前推单元</text>
+    
+    <rect x="230" y="50" width="190" height="60" rx="6" fill="#2a2010" stroke="#ffcc00" stroke-width="1"/>
+    <text x="325" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffcc00">hazard_detection_unit.v</text>
+    <text x="325" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ffdd88">冒险检测单元</text>
+    
+    <rect x="440" y="50" width="190" height="60" rx="6" fill="#2a1030" stroke="#ff88ff" stroke-width="1"/>
+    <text x="535" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff88ff">branch_predictor.v</text>
+    <text x="535" y="95" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ffaaff">分支预测器</text>
+  </g>
+
+  <!-- 功能单元 -->
+  <g transform="translate(30, 580)">
+    <rect x="0" y="0" width="1340" height="280" rx="12" fill="url(#textBg6)" stroke="#00ff88" stroke-width="2"/>
+    <text x="670" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ff88">功能单元模块</text>
+    
+    <!-- 第一行 -->
+    <rect x="30" y="50" width="200" height="90" rx="8" fill="#1a3a2a" stroke="#00ff88" stroke-width="2"/>
+    <text x="130" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ff88">alu.v</text>
+    <text x="130" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">算术逻辑单元</text>
+    <text x="130" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ffcc">12种运算操作</text>
+    
+    <rect x="250" y="50" width="200" height="90" rx="8" fill="#1a3a2a" stroke="#00ccaa" stroke-width="2"/>
+    <text x="350" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ccaa">alu_control.v</text>
+    <text x="350" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddcc">ALU控制单元</text>
+    <text x="350" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ddcc">生成ALU操作码</text>
+    
+    <rect x="470" y="50" width="200" height="90" rx="8" fill="#1a3030" stroke="#00aaff" stroke-width="2"/>
+    <text x="570" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">control_unit.v</text>
+    <text x="570" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ccff">主控制单元</text>
+    <text x="570" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#88ccff">生成所有控制信号</text>
+    
+    <rect x="690" y="50" width="200" height="90" rx="8" fill="#1a2040" stroke="#0088ff" stroke-width="2"/>
+    <text x="790" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#0088ff">register_file.v</text>
+    <text x="790" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#aaccff">寄存器堆</text>
+    <text x="790" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aaccff">32个×32位寄存器</text>
+    
+    <rect x="910" y="50" width="200" height="90" rx="8" fill="#281a40" stroke="#6688ff" stroke-width="2"/>
+    <text x="1010" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#6688ff">mult_div_unit.v</text>
+    <text x="1010" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#aabbff">乘除法单元</text>
+    <text x="1010" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aabbff">HI/LO寄存器</text>
+    
+    <rect x="1130" y="50" width="180" height="90" rx="8" fill="#2a2a1a" stroke="#ffcc00" stroke-width="2"/>
+    <text x="1220" y="80" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">defines.vh</text>
+    <text x="1220" y="100" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffdd88">常量定义</text>
+    <text x="1220" y="120" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ffdd88">操作码、功能码</text>
+    
+    <!-- 第二行 - 存储器 -->
+    <rect x="30" y="160" width="300" height="100" rx="8" fill="#1a3a2a" stroke="#00ff88" stroke-width="2"/>
+    <text x="180" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88">instruction_memory.v</text>
+    <text x="180" y="215" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">指令存储器 (IMEM)</text>
+    <text x="180" y="240" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffcc">容量: 1024字 (4KB) | 只读</text>
+    
+    <rect x="360" y="160" width="300" height="100" rx="8" fill="#1a2040" stroke="#0088ff" stroke-width="2"/>
+    <text x="510" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#0088ff">data_memory.v</text>
+    <text x="510" y="215" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#aaccff">数据存储器 (DMEM)</text>
+    <text x="510" y="240" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#aaccff">容量: 1024字 (4KB) | 读写</text>
+    
+    <!-- 技术规格 -->
+    <rect x="690" y="160" width="620" height="100" rx="8" fill="#1a2a2a" stroke="#00ccff" stroke-width="1"/>
+    <text x="1000" y="185" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ccff">技术规格</text>
+    <text x="720" y="215" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 目标平台: Xilinx Artix-7 FPGA (xc7a35tcsg324-1)</text>
+    <text x="720" y="240" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 开发工具: Vivado 2025.2 | 语言: Verilog-2001</text>
+    <text x="1050" y="215" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 复位方式: 异步低有效</text>
+    <text x="1050" y="240" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 理想CPI: 1.0</text>
+  </g>
+</svg>

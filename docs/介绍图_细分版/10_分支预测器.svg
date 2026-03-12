@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg10" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora10" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff44ff;stop-opacity:0"/><stop offset="50%" style="stop-color:#ff44ff;stop-opacity:0.5"/><stop offset="100%" style="stop-color:#ff88ff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow10"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg10" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star10"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#ffaaff;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg10)"/>
+  <g id="stars10"><circle cx="130" cy="80" r="2.6" fill="url(#star10)"/><circle cx="500" cy="110" r="2" fill="url(#star10)"/><circle cx="1000" cy="70" r="2.9" fill="url(#star10)"/><circle cx="1300" cy="95" r="2.3" fill="url(#star10)"/><circle cx="400" cy="890" r="2.5" fill="url(#star10)"/><circle cx="1200" cy="900" r="2.8" fill="url(#star10)"/></g>
+  <ellipse cx="700" cy="110" rx="650" ry="55" fill="url(#aurora10)" opacity="0.6"/>
+  <ellipse cx="700" cy="900" rx="600" ry="40" fill="url(#aurora10)" opacity="0.4"/>
+  
+  <rect x="350" y="15" width="700" height="70" rx="12" fill="url(#cardBg10)" stroke="#ff88ff" stroke-width="2.5"/>
+  <text x="700" y="45" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#ff88ff" filter="url(#glow10)">分支预测器</text>
+  <text x="700" y="70" text-anchor="middle" font-family="monospace" font-size="13" fill="#ffaaff">branch_predictor.v | 两位饱和计数器 | 64条目BHT | PC[7:2]索引</text>
+
+  <!-- 两位饱和计数器状态图 -->
+  <rect x="30" y="105" width="800" height="320" rx="12" fill="url(#cardBg10)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="430" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#ff88ff" filter="url(#glow10)">两位饱和计数器状态转换图</text>
+  <text x="430" y="165" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#cc88cc">2-bit Saturating Counter | 高位=1预测跳转 | 高位=0预测不跳转</text>
+  
+  <!-- 四个状态 -->
+  <circle cx="150" cy="280" r="55" fill="#2a1020" stroke="#ff4444" stroke-width="3"/>
+  <text x="150" y="270" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff6666">强不跳转</text>
+  <text x="150" y="295" text-anchor="middle" font-family="monospace" font-size="16" fill="#ff8888">SNT</text>
+  <text x="150" y="315" text-anchor="middle" font-family="monospace" font-size="12" fill="#ff4444">00</text>
+  
+  <circle cx="350" cy="280" r="55" fill="#2a2020" stroke="#ffaa00" stroke-width="3"/>
+  <text x="350" y="270" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">弱不跳转</text>
+  <text x="350" y="295" text-anchor="middle" font-family="monospace" font-size="16" fill="#ffdd44">WNT</text>
+  <text x="350" y="315" text-anchor="middle" font-family="monospace" font-size="12" fill="#ffaa00">01</text>
+  
+  <circle cx="550" cy="280" r="55" fill="#1a3020" stroke="#00cc00" stroke-width="3"/>
+  <text x="550" y="270" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ff00">弱跳转</text>
+  <text x="550" y="295" text-anchor="middle" font-family="monospace" font-size="16" fill="#44ff44">WT</text>
+  <text x="550" y="315" text-anchor="middle" font-family="monospace" font-size="12" fill="#00cc00">10</text>
+  
+  <circle cx="750" cy="280" r="55" fill="#1a4030" stroke="#00ff88" stroke-width="3"/>
+  <text x="750" y="270" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ff88">强跳转</text>
+  <text x="750" y="295" text-anchor="middle" font-family="monospace" font-size="16" fill="#88ffaa">ST</text>
+  <text x="750" y="315" text-anchor="middle" font-family="monospace" font-size="12" fill="#00ff88">11</text>
+  
+  <!-- 状态转换箭头 - 跳转 -->
+  <path d="M205 260 L295 260" stroke="#00ff88" stroke-width="2.5" fill="none"/>
+  <polygon points="295,260 280,255 280,265" fill="#00ff88"/>
+  <text x="250" y="250" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#00ff88">跳转</text>
+  
+  <path d="M405 260 L495 260" stroke="#00ff88" stroke-width="2.5" fill="none"/>
+  <polygon points="495,260 480,255 480,265" fill="#00ff88"/>
+  <text x="450" y="250" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#00ff88">跳转</text>
+  
+  <path d="M605 260 L695 260" stroke="#00ff88" stroke-width="2.5" fill="none"/>
+  <polygon points="695,260 680,255 680,265" fill="#00ff88"/>
+  <text x="650" y="250" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#00ff88">跳转</text>
+  
+  <!-- 状态转换箭头 - 不跳转 -->
+  <path d="M295 300 L205 300" stroke="#ff4444" stroke-width="2.5" fill="none"/>
+  <polygon points="205,300 220,295 220,305" fill="#ff4444"/>
+  <text x="250" y="320" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff4444">不跳</text>
+  
+  <path d="M495 300 L405 300" stroke="#ff4444" stroke-width="2.5" fill="none"/>
+  <polygon points="405,300 420,295 420,305" fill="#ff4444"/>
+  <text x="450" y="320" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff4444">不跳</text>
+  
+  <path d="M695 300 L605 300" stroke="#ff4444" stroke-width="2.5" fill="none"/>
+  <polygon points="605,300 620,295 620,305" fill="#ff4444"/>
+  <text x="650" y="320" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff4444">不跳</text>
+  
+  <!-- 自环 -->
+  <path d="M110 235 C 80 200, 180 200, 150 235" stroke="#ff4444" stroke-width="2" fill="none"/>
+  <text x="145" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#ff4444">不跳</text>
+  
+  <path d="M790 235 C 820 200, 720 200, 750 235" stroke="#00ff88" stroke-width="2" fill="none"/>
+  <text x="755" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#00ff88">跳转</text>
+  
+  <!-- 预测区域标注 -->
+  <rect x="100" y="355" width="200" height="30" rx="5" fill="#2a1020" stroke="#ff4444" stroke-width="1"/>
+  <text x="200" y="375" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff6666">预测不跳转 (高位=0)</text>
+  
+  <rect x="600" y="355" width="200" height="30" rx="5" fill="#1a4030" stroke="#00ff88" stroke-width="1"/>
+  <text x="700" y="375" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">预测跳转 (高位=1)</text>
+
+  <!-- 模块接口 -->
+  <rect x="850" y="105" width="520" height="320" rx="12" fill="url(#cardBg10)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="1110" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff88ff" filter="url(#glow10)">branch_predictor 模块接口</text>
+  
+  <!-- 参数 -->
+  <rect x="870" y="165" width="480" height="50" rx="6" fill="#1a1030" stroke="#ff88ff" stroke-width="1"/>
+  <text x="1110" y="190" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">参数: BHT_SIZE=64, INDEX_WIDTH=6</text>
+  <text x="1110" y="208" text-anchor="middle" font-family="monospace" font-size="10" fill="#dd88dd">reg [1:0] bht [0:63] // 64条目，每条目2位</text>
+  
+  <!-- 预测接口 -->
+  <rect x="870" y="225" width="230" height="180" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="985" y="250" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff88ff">预测接口 (IF阶段)</text>
+  <text x="890" y="280" font-family="monospace" font-size="10" fill="#ffaaff">pred_pc[31:0]</text>
+  <text x="890" y="300" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#cc88cc">预测用PC</text>
+  <text x="890" y="325" font-family="monospace" font-size="10" fill="#ffaaff">pred_valid</text>
+  <text x="890" y="345" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#cc88cc">预测请求有效</text>
+  <text x="890" y="375" font-family="monospace" font-size="10" fill="#88ffcc">pred_taken (output)</text>
+  <text x="890" y="395" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#66aa88">预测结果</text>
+  
+  <!-- 更新接口 -->
+  <rect x="1120" y="225" width="230" height="180" rx="8" fill="#1a2010" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="1235" y="250" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">更新接口 (ID阶段)</text>
+  <text x="1140" y="280" font-family="monospace" font-size="10" fill="#ffdd88">update_en</text>
+  <text x="1140" y="300" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#aa8866">更新使能 (=branch)</text>
+  <text x="1140" y="325" font-family="monospace" font-size="10" fill="#ffdd88">update_pc[31:0]</text>
+  <text x="1140" y="345" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#aa8866">更新用PC</text>
+  <text x="1140" y="375" font-family="monospace" font-size="10" fill="#ffdd88">actual_taken</text>
+  <text x="1140" y="395" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#aa8866">实际分支结果</text>
+  
+  <!-- BHT结构 -->
+  <rect x="30" y="445" width="660" height="220" rx="12" fill="url(#cardBg10)" stroke="#00ccff" stroke-width="2"/>
+  <text x="360" y="480" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#00ccff" filter="url(#glow10)">分支历史表 (BHT) 结构</text>
+  
+  <rect x="50" y="505" width="620" height="140" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1"/>
+  <text x="360" y="535" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">索引计算与访问</text>
+  <text x="70" y="565" font-family="monospace" font-size="11" fill="#88ddff">pred_index   = pred_pc[7:2]   // 6位索引，64条目</text>
+  <text x="70" y="590" font-family="monospace" font-size="11" fill="#88ddff">update_index = update_pc[7:2]</text>
+  <text x="70" y="620" font-family="monospace" font-size="11" fill="#88ffcc">pred_taken = pred_valid &amp;&amp; bht[pred_index][1]  // 高位为1预测跳转</text>
+
+  <!-- 更新逻辑 -->
+  <rect x="710" y="445" width="660" height="220" rx="12" fill="url(#cardBg10)" stroke="#ffcc00" stroke-width="2"/>
+  <text x="1040" y="480" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ffcc00" filter="url(#glow10)">BHT更新逻辑</text>
+  
+  <rect x="730" y="505" width="620" height="140" rx="8" fill="#1a1a10" stroke="#ffaa00" stroke-width="1"/>
+  <text x="1040" y="535" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffaa00">状态转换规则</text>
+  <text x="750" y="565" font-family="monospace" font-size="10" fill="#ffdd88">SNT(00): actual_taken ? WNT : SNT  // 跳转则+1，否则保持</text>
+  <text x="750" y="588" font-family="monospace" font-size="10" fill="#ffdd88">WNT(01): actual_taken ? WT  : SNT  // 跳转则+1，否则-1</text>
+  <text x="750" y="611" font-family="monospace" font-size="10" fill="#ffdd88">WT (10): actual_taken ? ST  : WNT  // 跳转则+1，否则-1</text>
+  <text x="750" y="634" font-family="monospace" font-size="10" fill="#ffdd88">ST (11): actual_taken ? ST  : WT   // 跳转则保持，否则-1</text>
+  
+  <!-- 预测流程 -->
+  <rect x="30" y="685" width="1340" height="180" rx="12" fill="url(#cardBg10)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="700" y="720" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff88ff" filter="url(#glow10)">分支预测完整流程</text>
+  
+  <rect x="60" y="745" width="280" height="100" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="200" y="775" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">IF阶段: 预测</text>
+  <text x="80" y="805" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">1. 使用PC[7:2]索引BHT</text>
+  <text x="80" y="828" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">2. 高位=1则预测跳转</text>
+  
+  <rect x="380" y="745" width="280" height="100" rx="8" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="520" y="775" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00ccaa">ID阶段: 验证</text>
+  <text x="400" y="805" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddcc">1. 比较预测与实际结果</text>
+  <text x="400" y="828" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddcc">2. pred_wrong = 预测 ≠ 实际</text>
+  
+  <rect x="700" y="745" width="280" height="100" rx="8" fill="#1a1018" stroke="#ff4444" stroke-width="1.5"/>
+  <text x="840" y="775" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff4444">预测错误: 恢复</text>
+  <text x="720" y="805" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff8888">1. 冲刷IF/ID寄存器</text>
+  <text x="720" y="828" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff8888">2. PC = correct_pc</text>
+  
+  <rect x="1020" y="745" width="300" height="100" rx="8" fill="#1a1a10" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="1170" y="775" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">ID阶段: 更新BHT</text>
+  <text x="1040" y="805" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffdd88">1. update_en = branch</text>
+  <text x="1040" y="828" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffdd88">2. 根据actual_taken更新计数器</text>
+  
+  <text x="700" y="885" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#556677">10 / 14</text>
+</svg>

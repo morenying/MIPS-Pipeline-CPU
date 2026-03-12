@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720">
+  <defs>
+    <linearGradient id="bg19" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora19" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff4444;stop-opacity:0"/><stop offset="50%" style="stop-color:#ff6666;stop-opacity:0.4"/><stop offset="100%" style="stop-color:#ff4444;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow19"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg19" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star19"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#ff8888;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1100" height="720" fill="url(#bg19)"/>
+  <g id="stars19"><circle cx="100" cy="40" r="2.2" fill="url(#star19)"/><circle cx="400" cy="55" r="1.9" fill="url(#star19)"/><circle cx="700" cy="35" r="2.4" fill="url(#star19)"/><circle cx="1000" cy="50" r="2.1" fill="url(#star19)"/><circle cx="180" cy="700" r="2" fill="url(#star19)"/><circle cx="920" cy="690" r="1.8" fill="url(#star19)"/></g>
+  <ellipse cx="550" cy="50" rx="500" ry="35" fill="url(#aurora19)" opacity="0.5"/>
+  <ellipse cx="550" cy="705" rx="450" ry="25" fill="url(#aurora19)" opacity="0.3"/>
+
+  <!-- 标题 -->
+  <rect x="280" y="12" width="540" height="55" rx="12" fill="url(#cardBg19)" stroke="#ff6666" stroke-width="2.5"/>
+  <text x="550" y="48" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="26" fill="#ff6666" filter="url(#glow19)">冒险检测机制 (Hazard Detection)</text>
+
+  <!-- 1. Load-Use Hazard -->
+  <rect x="40" y="85" width="1020" height="100" rx="10" fill="url(#cardBg19)" stroke="#ff8800" stroke-width="2.5"/>
+  <rect x="50" y="100" width="50" height="70" rx="6" fill="#1a1510" stroke="#ff8800" stroke-width="1.5"/>
+  <text x="75" y="142" text-anchor="middle" font-family="monospace" font-size="18" fill="#ff8800" font-weight="bold">1</text>
+  <text x="120" y="118" font-family="monospace" font-size="14" fill="#aaaaaa">WHEN</text>
+  <text x="185" y="118" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffffff">a load instruction is followed by an instruction that uses the loaded data,</text>
+  <text x="120" y="148" font-family="monospace" font-size="14" fill="#aaaaaa">THE</text>
+  <text x="160" y="148" font-family="monospace" font-size="15" fill="#ff6666" font-weight="bold">Hazard_Detection_Unit</text>
+  <text x="375" y="148" font-family="monospace" font-size="14" fill="#aaaaaa">SHALL</text>
+  <text x="120" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc00">generate a stall signal to pause IF and ID stages for one cycle</text>
+  <rect x="920" y="130" width="120" height="35" rx="5" fill="#1a1510" stroke="#ff8800" stroke-width="1.5"/>
+  <text x="980" y="153" text-anchor="middle" font-family="monospace" font-size="11" fill="#ff8800">Load-Use Hazard</text>
+
+  <!-- 2. Branch Taken -->
+  <rect x="40" y="195" width="1020" height="100" rx="10" fill="url(#cardBg19)" stroke="#ff88ff" stroke-width="2.5"/>
+  <rect x="50" y="210" width="50" height="70" rx="6" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="75" y="252" text-anchor="middle" font-family="monospace" font-size="18" fill="#ff88ff" font-weight="bold">2</text>
+  <text x="120" y="228" font-family="monospace" font-size="14" fill="#aaaaaa">WHEN</text>
+  <text x="185" y="228" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffffff">a branch instruction is detected and branch is taken,</text>
+  <text x="120" y="258" font-family="monospace" font-size="14" fill="#aaaaaa">THE</text>
+  <text x="160" y="258" font-family="monospace" font-size="15" fill="#ff6666" font-weight="bold">Hazard_Detection_Unit</text>
+  <text x="375" y="258" font-family="monospace" font-size="14" fill="#aaaaaa">SHALL</text>
+  <text x="120" y="280" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc00">generate flush signals to clear instructions in IF and ID stages</text>
+  <rect x="920" y="240" width="120" height="35" rx="5" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="980" y="263" text-anchor="middle" font-family="monospace" font-size="11" fill="#ff88ff">Branch Flush</text>
+
+  <!-- 3. Jump Instruction -->
+  <rect x="40" y="305" width="1020" height="100" rx="10" fill="url(#cardBg19)" stroke="#aa88ff" stroke-width="2.5"/>
+  <rect x="50" y="320" width="50" height="70" rx="6" fill="#151040" stroke="#aa88ff" stroke-width="1.5"/>
+  <text x="75" y="362" text-anchor="middle" font-family="monospace" font-size="18" fill="#aa88ff" font-weight="bold">3</text>
+  <text x="120" y="338" font-family="monospace" font-size="14" fill="#aaaaaa">WHEN</text>
+  <text x="185" y="338" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffffff">a jump instruction is detected,</text>
+  <text x="120" y="368" font-family="monospace" font-size="14" fill="#aaaaaa">THE</text>
+  <text x="160" y="368" font-family="monospace" font-size="15" fill="#ff6666" font-weight="bold">Hazard_Detection_Unit</text>
+  <text x="375" y="368" font-family="monospace" font-size="14" fill="#aaaaaa">SHALL</text>
+  <text x="120" y="390" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc00">generate flush signal to clear the instruction in IF stage</text>
+  <rect x="920" y="350" width="120" height="35" rx="5" fill="#151040" stroke="#aa88ff" stroke-width="1.5"/>
+  <text x="980" y="373" text-anchor="middle" font-family="monospace" font-size="11" fill="#aa88ff">Jump Flush</text>
+
+  <!-- 4. RAW Hazard Detection -->
+  <rect x="40" y="415" width="1020" height="100" rx="10" fill="url(#cardBg19)" stroke="#00aaff" stroke-width="2.5"/>
+  <rect x="50" y="430" width="50" height="70" rx="6" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="75" y="472" text-anchor="middle" font-family="monospace" font-size="18" fill="#00aaff" font-weight="bold">4</text>
+  <text x="120" y="453" font-family="monospace" font-size="14" fill="#aaaaaa">THE</text>
+  <text x="160" y="453" font-family="monospace" font-size="15" fill="#ff6666" font-weight="bold">Hazard_Detection_Unit</text>
+  <text x="375" y="453" font-family="monospace" font-size="14" fill="#aaaaaa">SHALL</text>
+  <text x="120" y="483" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc00">correctly identify RAW (Read After Write) hazards that cannot be resolved by forwarding alone</text>
+  <rect x="920" y="455" width="120" height="35" rx="5" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="980" y="478" text-anchor="middle" font-family="monospace" font-size="11" fill="#00aaff">RAW Hazard</text>
+
+  <!-- 5. Stall Behavior -->
+  <rect x="40" y="525" width="1020" height="100" rx="10" fill="url(#cardBg19)" stroke="#00ccaa" stroke-width="2.5"/>
+  <rect x="50" y="540" width="50" height="70" rx="6" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="75" y="582" text-anchor="middle" font-family="monospace" font-size="18" fill="#00ccaa" font-weight="bold">5</text>
+  <text x="120" y="558" font-family="monospace" font-size="14" fill="#aaaaaa">WHEN</text>
+  <text x="185" y="558" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffffff">stall signal is active,</text>
+  <text x="120" y="588" font-family="monospace" font-size="14" fill="#aaaaaa">THE</text>
+  <text x="160" y="588" font-family="monospace" font-size="15" fill="#ff6666" font-weight="bold">Pipeline_Controller</text>
+  <text x="345" y="588" font-family="monospace" font-size="14" fill="#aaaaaa">SHALL</text>
+  <text x="120" y="610" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc00">freeze PC and IF/ID register while allowing other stages to continue</text>
+  <rect x="920" y="565" width="120" height="35" rx="5" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="980" y="588" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ccaa">Stall Control</text>
+
+  <!-- 冒险类型总结 -->
+  <rect x="40" y="635" width="1020" height="60" rx="10" fill="url(#cardBg19)" stroke="#ffcc00" stroke-width="1.5"/>
+  <text x="550" y="658" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">冒险处理策略总结</text>
+  
+  <rect x="80" y="668" width="180" height="22" rx="4" fill="#1a1510" stroke="#ff8800" stroke-width="1"/>
+  <text x="170" y="683" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff8800">Load-Use → Stall 1 cycle</text>
+  
+  <rect x="290" y="668" width="180" height="22" rx="4" fill="#1a1030" stroke="#ff88ff" stroke-width="1"/>
+  <text x="380" y="683" text-anchor="middle" font-family="monospace" font-size="10" fill="#ff88ff">Branch Taken → Flush IF/ID</text>
+  
+  <rect x="500" y="668" width="180" height="22" rx="4" fill="#151040" stroke="#aa88ff" stroke-width="1"/>
+  <text x="590" y="683" text-anchor="middle" font-family="monospace" font-size="10" fill="#aa88ff">Jump → Flush IF</text>
+  
+  <rect x="710" y="668" width="180" height="22" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1"/>
+  <text x="800" y="683" text-anchor="middle" font-family="monospace" font-size="10" fill="#00aaff">RAW → Forward or Stall</text>
+
+  <!-- 页码 -->
+  <text x="550" y="710" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ccff">19 / 19</text>
+</svg>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg11" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora11" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/><stop offset="50%" style="stop-color:#00ff88;stop-opacity:0.5"/><stop offset="100%" style="stop-color:#00ffcc;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow11"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg11" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star11"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ffcc;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg11)"/>
+  <g id="stars11"><circle cx="140" cy="85" r="2.7" fill="url(#star11)"/><circle cx="550" cy="115" r="2.1" fill="url(#star11)"/><circle cx="1100" cy="75" r="3" fill="url(#star11)"/><circle cx="450" cy="895" r="2.6" fill="url(#star11)"/><circle cx="1250" cy="905" r="2.9" fill="url(#star11)"/></g>
+  <ellipse cx="700" cy="115" rx="650" ry="55" fill="url(#aurora11)" opacity="0.6"/>
+  <ellipse cx="700" cy="905" rx="600" ry="40" fill="url(#aurora11)" opacity="0.4"/>
+  
+  <rect x="350" y="15" width="700" height="70" rx="12" fill="url(#cardBg11)" stroke="#00ff88" stroke-width="2.5"/>
+  <text x="700" y="45" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#00ff88" filter="url(#glow11)">R-Type 指令集 (23条)</text>
+  <text x="700" y="70" text-anchor="middle" font-family="monospace" font-size="13" fill="#88ffcc">opcode=000000 | 由funct字段区分 | rd = rs op rt</text>
+  
+  <!-- R-Type格式 -->
+  <rect x="30" y="105" width="1340" height="90" rx="12" fill="url(#cardBg11)" stroke="#00ff88" stroke-width="2"/>
+  <text x="700" y="135" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88">R-Type 指令格式 (32位)</text>
+  <g transform="translate(200, 155)">
+    <rect x="0" y="0" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+    <text x="60" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">opcode[6]</text>
+    <text x="60" y="45" text-anchor="middle" font-family="monospace" font-size="9" fill="#88ffcc">000000</text>
+    <rect x="130" y="0" width="100" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+    <text x="180" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">rs[5]</text>
+    <rect x="240" y="0" width="100" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+    <text x="290" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">rt[5]</text>
+    <rect x="350" y="0" width="100" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+    <text x="400" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">rd[5]</text>
+    <rect x="460" y="0" width="100" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+    <text x="510" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">shamt[5]</text>
+    <rect x="570" y="0" width="120" height="30" rx="4" fill="#1a4030" stroke="#00ff88" stroke-width="2"/>
+    <text x="630" y="20" text-anchor="middle" font-family="monospace" font-size="11" fill="#00ff88">funct[6]</text>
+    <text x="630" y="45" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#88ffcc">区分操作</text>
+  </g>
+
+  <!-- 算术指令 -->
+  <rect x="30" y="215" width="330" height="200" rx="12" fill="url(#cardBg11)" stroke="#00ff88" stroke-width="2"/>
+  <text x="195" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88" filter="url(#glow11)">算术运算 (4条)</text>
+  <text x="50" y="280" font-family="monospace" font-size="11" fill="#88ffcc">ADD  rd,rs,rt</text><text x="200" y="280" font-family="monospace" font-size="9" fill="#666">funct=100000</text>
+  <text x="60" y="300" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs + rt (有符号，溢出异常)</text>
+  <text x="50" y="325" font-family="monospace" font-size="11" fill="#88ffcc">ADDU rd,rs,rt</text><text x="200" y="325" font-family="monospace" font-size="9" fill="#666">funct=100001</text>
+  <text x="60" y="345" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs + rt (无符号，无溢出)</text>
+  <text x="50" y="370" font-family="monospace" font-size="11" fill="#88ffcc">SUB  rd,rs,rt</text><text x="200" y="370" font-family="monospace" font-size="9" fill="#666">funct=100010</text>
+  <text x="60" y="390" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs - rt (有符号)</text>
+  <text x="50" y="405" font-family="monospace" font-size="11" fill="#88ffcc">SUBU rd,rs,rt</text><text x="200" y="405" font-family="monospace" font-size="9" fill="#666">funct=100011</text>
+  
+  <!-- 逻辑指令 -->
+  <rect x="380" y="215" width="330" height="200" rx="12" fill="url(#cardBg11)" stroke="#00ccaa" stroke-width="2"/>
+  <text x="545" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ccaa" filter="url(#glow11)">逻辑运算 (4条)</text>
+  <text x="400" y="280" font-family="monospace" font-size="11" fill="#88ddcc">AND  rd,rs,rt</text><text x="550" y="280" font-family="monospace" font-size="9" fill="#666">funct=100100</text>
+  <text x="410" y="300" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs &amp; rt</text>
+  <text x="400" y="325" font-family="monospace" font-size="11" fill="#88ddcc">OR   rd,rs,rt</text><text x="550" y="325" font-family="monospace" font-size="9" fill="#666">funct=100101</text>
+  <text x="410" y="345" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs | rt</text>
+  <text x="400" y="370" font-family="monospace" font-size="11" fill="#88ddcc">XOR  rd,rs,rt</text><text x="550" y="370" font-family="monospace" font-size="9" fill="#666">funct=100110</text>
+  <text x="410" y="390" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#66aa88">rd = rs ^ rt</text>
+  <text x="400" y="405" font-family="monospace" font-size="11" fill="#88ddcc">NOR  rd,rs,rt</text><text x="550" y="405" font-family="monospace" font-size="9" fill="#666">funct=100111</text>
+  
+  <!-- 比较指令 -->
+  <rect x="730" y="215" width="330" height="200" rx="12" fill="url(#cardBg11)" stroke="#00aaff" stroke-width="2"/>
+  <text x="895" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00aaff" filter="url(#glow11)">比较运算 (2条)</text>
+  <text x="750" y="280" font-family="monospace" font-size="11" fill="#88ccff">SLT  rd,rs,rt</text><text x="900" y="280" font-family="monospace" font-size="9" fill="#666">funct=101010</text>
+  <text x="760" y="300" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#6688aa">rd = (rs &lt; rt) ? 1 : 0 (有符号)</text>
+  <text x="750" y="340" font-family="monospace" font-size="11" fill="#88ccff">SLTU rd,rs,rt</text><text x="900" y="340" font-family="monospace" font-size="9" fill="#666">funct=101011</text>
+  <text x="760" y="360" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#6688aa">rd = (rs &lt; rt) ? 1 : 0 (无符号)</text>
+  
+  <!-- 跳转指令 -->
+  <rect x="1080" y="215" width="290" height="200" rx="12" fill="url(#cardBg11)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="1225" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ff88ff" filter="url(#glow11)">跳转指令 (1条)</text>
+  <text x="1100" y="280" font-family="monospace" font-size="11" fill="#ffaaff">JR   rs</text><text x="1250" y="280" font-family="monospace" font-size="9" fill="#666">funct=001000</text>
+  <text x="1110" y="305" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#cc88cc">PC = rs (寄存器跳转)</text>
+  <text x="1110" y="330" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#cc88cc">用于函数返回: JR $ra</text>
+
+  <!-- 移位指令 -->
+  <rect x="30" y="435" width="500" height="220" rx="12" fill="url(#cardBg11)" stroke="#ffcc00" stroke-width="2"/>
+  <text x="280" y="465" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00" filter="url(#glow11)">移位运算 (6条)</text>
+  <text x="50" y="500" font-family="monospace" font-size="11" fill="#ffdd88">SLL  rd,rt,sa</text><text x="220" y="500" font-family="monospace" font-size="9" fill="#666">funct=000000</text><text x="330" y="500" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &lt;&lt; sa (逻辑左移)</text>
+  <text x="50" y="525" font-family="monospace" font-size="11" fill="#ffdd88">SRL  rd,rt,sa</text><text x="220" y="525" font-family="monospace" font-size="9" fill="#666">funct=000010</text><text x="330" y="525" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &gt;&gt; sa (逻辑右移)</text>
+  <text x="50" y="550" font-family="monospace" font-size="11" fill="#ffdd88">SRA  rd,rt,sa</text><text x="220" y="550" font-family="monospace" font-size="9" fill="#666">funct=000011</text><text x="330" y="550" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &gt;&gt;&gt; sa (算术右移)</text>
+  <text x="50" y="585" font-family="monospace" font-size="11" fill="#ffdd88">SLLV rd,rt,rs</text><text x="220" y="585" font-family="monospace" font-size="9" fill="#666">funct=000100</text><text x="330" y="585" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &lt;&lt; rs[4:0]</text>
+  <text x="50" y="610" font-family="monospace" font-size="11" fill="#ffdd88">SRLV rd,rt,rs</text><text x="220" y="610" font-family="monospace" font-size="9" fill="#666">funct=000110</text><text x="330" y="610" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &gt;&gt; rs[4:0]</text>
+  <text x="50" y="635" font-family="monospace" font-size="11" fill="#ffdd88">SRAV rd,rt,rs</text><text x="220" y="635" font-family="monospace" font-size="9" fill="#666">funct=000111</text><text x="330" y="635" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = rt &gt;&gt;&gt; rs[4:0]</text>
+  
+  <!-- 乘除法指令 -->
+  <rect x="550" y="435" width="820" height="220" rx="12" fill="url(#cardBg11)" stroke="#ff8800" stroke-width="2"/>
+  <text x="960" y="465" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ff8800" filter="url(#glow11)">乘除法运算 (6条)</text>
+  <text x="570" y="500" font-family="monospace" font-size="11" fill="#ffaa66">MULT  rs,rt</text><text x="720" y="500" font-family="monospace" font-size="9" fill="#666">funct=011000</text><text x="830" y="500" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">{HI,LO} = rs × rt (有符号64位)</text>
+  <text x="570" y="525" font-family="monospace" font-size="11" fill="#ffaa66">MULTU rs,rt</text><text x="720" y="525" font-family="monospace" font-size="9" fill="#666">funct=011001</text><text x="830" y="525" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">{HI,LO} = rs × rt (无符号64位)</text>
+  <text x="570" y="560" font-family="monospace" font-size="11" fill="#ffaa66">DIV   rs,rt</text><text x="720" y="560" font-family="monospace" font-size="9" fill="#666">funct=011010</text><text x="830" y="560" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">LO=rs/rt, HI=rs%rt (有符号)</text>
+  <text x="570" y="585" font-family="monospace" font-size="11" fill="#ffaa66">DIVU  rs,rt</text><text x="720" y="585" font-family="monospace" font-size="9" fill="#666">funct=011011</text><text x="830" y="585" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">LO=rs/rt, HI=rs%rt (无符号)</text>
+  <text x="570" y="620" font-family="monospace" font-size="11" fill="#ffaa66">MFHI  rd</text><text x="720" y="620" font-family="monospace" font-size="9" fill="#666">funct=010000</text><text x="830" y="620" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = HI (读取高32位)</text>
+  <text x="570" y="645" font-family="monospace" font-size="11" fill="#ffaa66">MFLO  rd</text><text x="720" y="645" font-family="monospace" font-size="9" fill="#666">funct=010010</text><text x="830" y="645" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa8866">rd = LO (读取低32位)</text>
+  
+  <!-- 控制信号说明 -->
+  <rect x="30" y="675" width="1340" height="190" rx="12" fill="url(#cardBg11)" stroke="#00ff88" stroke-width="2"/>
+  <text x="700" y="710" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#00ff88" filter="url(#glow11)">R-Type指令控制信号</text>
+  <text x="50" y="745" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">控制单元输出 (opcode=000000时):</text>
+  <text x="60" y="775" font-family="monospace" font-size="11" fill="#88ddcc">reg_write=1, reg_dst=1 (写rd), alu_src=0 (使用rt), alu_op=10 (由funct决定)</text>
+  <text x="60" y="800" font-family="monospace" font-size="11" fill="#88ddcc">mem_read=0, mem_write=0, mem_to_reg=0, branch=0, jump=0</text>
+  <text x="50" y="835" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa66">ALU控制 (alu_op=10时，由funct决定alu_ctrl):</text>
+  <text x="60" y="860" font-family="monospace" font-size="10" fill="#ffcc88">ADD/ADDU→0010, SUB/SUBU→0110, AND→0000, OR→0001, XOR→0011, NOR→0100, SLT→0111, SLTU→1000, SLL→1001, SRL→1010, SRA→1011</text>
+  
+  <text x="700" y="885" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#556677">11 / 14</text>
+</svg>

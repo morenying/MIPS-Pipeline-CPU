@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="25%" style="stop-color:#0a1628"/>
+      <stop offset="50%" style="stop-color:#0d1f35"/><stop offset="75%" style="stop-color:#0a1628"/>
+      <stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/><stop offset="50%" style="stop-color:#00ffcc;stop-opacity:0.4"/>
+      <stop offset="100%" style="stop-color:#0066ff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <linearGradient id="pipeGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88"/><stop offset="25%" style="stop-color:#00ccaa"/>
+      <stop offset="50%" style="stop-color:#00aaff"/><stop offset="75%" style="stop-color:#0088ff"/><stop offset="100%" style="stop-color:#6688ff"/>
+    </linearGradient>
+    <radialGradient id="star2"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ccff;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg2)"/>
+  
+  <!-- 星空 -->
+  <g id="stars2">
+    <circle cx="50" cy="40" r="1.8" fill="url(#star2)"/><circle cx="180" cy="70" r="1.2" fill="url(#star2)"/>
+    <circle cx="350" cy="35" r="2" fill="url(#star2)"/><circle cx="600" cy="55" r="1.5" fill="url(#star2)"/>
+    <circle cx="900" cy="45" r="1.8" fill="url(#star2)"/><circle cx="1150" cy="65" r="2.2" fill="url(#star2)"/>
+    <circle cx="1320" cy="40" r="1.4" fill="url(#star2)"/><circle cx="100" cy="860" r="1.6" fill="url(#star2)"/>
+    <circle cx="700" cy="870" r="2" fill="url(#star2)"/><circle cx="1280" cy="855" r="1.8" fill="url(#star2)"/>
+  </g>
+  
+  <!-- 极光 -->
+  <ellipse cx="700" cy="70" rx="650" ry="50" fill="url(#aurora2)" opacity="0.5"/>
+  <ellipse cx="700" cy="870" rx="600" ry="35" fill="url(#aurora2)" opacity="0.3"/>
+  
+  <!-- 标题 -->
+  <rect x="400" y="15" width="600" height="65" rx="12" fill="url(#cardBg2)" stroke="url(#pipeGrad2)" stroke-width="2"/>
+  <text x="700" y="42" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="26" fill="#00ffcc" filter="url(#glow2)">五级流水线时序图</text>
+  <text x="700" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#88ccff">Pipeline Timing Diagram | 理想CPI=1 | 实际CPI≈1.2-1.5</text>
+
+  <!-- 理想流水线时序 -->
+  <rect x="30" y="100" width="1340" height="320" rx="12" fill="url(#cardBg2)" stroke="#00ff88" stroke-width="2"/>
+  <text x="700" y="130" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ff88" filter="url(#glow2)">理想流水线执行 (无冒险)</text>
+  
+  <!-- 时钟周期标签 -->
+  <text x="280" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC1</text>
+  <text x="400" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC2</text>
+  <text x="520" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC3</text>
+  <text x="640" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC4</text>
+  <text x="760" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC5</text>
+  <text x="880" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC6</text>
+  <text x="1000" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC7</text>
+  <text x="1120" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC8</text>
+  <text x="1240" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#888">CC9</text>
+  
+  <!-- 时钟网格线 -->
+  <line x1="220" y1="170" x2="220" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="340" y1="170" x2="340" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="460" y1="170" x2="460" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="580" y1="170" x2="580" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="700" y1="170" x2="700" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="820" y1="170" x2="820" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="940" y1="170" x2="940" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="1060" y1="170" x2="1060" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="1180" y1="170" x2="1180" y2="400" stroke="#333" stroke-width="1"/>
+  <line x1="1300" y1="170" x2="1300" y2="400" stroke="#333" stroke-width="1"/>
+  
+  <!-- 指令标签 -->
+  <text x="60" y="200" font-family="monospace" font-size="11" fill="#ffcc00">I1: ADD</text>
+  <text x="60" y="245" font-family="monospace" font-size="11" fill="#ffcc00">I2: SUB</text>
+  <text x="60" y="290" font-family="monospace" font-size="11" fill="#ffcc00">I3: AND</text>
+  <text x="60" y="335" font-family="monospace" font-size="11" fill="#ffcc00">I4: OR</text>
+  <text x="60" y="380" font-family="monospace" font-size="11" fill="#ffcc00">I5: LW</text>
+  
+  <!-- I1流水线 -->
+  <rect x="220" y="180" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="280" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+  <rect x="340" y="180" width="120" height="30" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="400" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+  <rect x="460" y="180" width="120" height="30" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="520" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+  <rect x="580" y="180" width="120" height="30" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="640" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+  <rect x="700" y="180" width="120" height="30" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="760" y="200" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  
+  <!-- I2流水线 -->
+  <rect x="340" y="225" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="400" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+  <rect x="460" y="225" width="120" height="30" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="520" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+  <rect x="580" y="225" width="120" height="30" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="640" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+  <rect x="700" y="225" width="120" height="30" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="760" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+  <rect x="820" y="225" width="120" height="30" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="880" y="245" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  
+  <!-- I3流水线 -->
+  <rect x="460" y="270" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="520" y="290" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+  <rect x="580" y="270" width="120" height="30" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="640" y="290" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+  <rect x="700" y="270" width="120" height="30" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="760" y="290" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+  <rect x="820" y="270" width="120" height="30" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="880" y="290" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+  <rect x="940" y="270" width="120" height="30" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="1000" y="290" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  
+  <!-- I4流水线 -->
+  <rect x="580" y="315" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="640" y="335" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+  <rect x="700" y="315" width="120" height="30" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="760" y="335" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+  <rect x="820" y="315" width="120" height="30" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="880" y="335" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+  <rect x="940" y="315" width="120" height="30" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="1000" y="335" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+  <rect x="1060" y="315" width="120" height="30" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="1120" y="335" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  
+  <!-- I5流水线 -->
+  <rect x="700" y="360" width="120" height="30" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="760" y="380" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+  <rect x="820" y="360" width="120" height="30" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="880" y="380" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+  <rect x="940" y="360" width="120" height="30" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="1000" y="380" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+  <rect x="1060" y="360" width="120" height="30" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="1120" y="380" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+  <rect x="1180" y="360" width="120" height="30" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="1240" y="380" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+
+  <!-- Load-Use冒险时序 -->
+  <rect x="30" y="440" width="660" height="220" rx="12" fill="url(#cardBg2)" stroke="#ff6600" stroke-width="2"/>
+  <text x="360" y="470" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff6600" filter="url(#glow2)">Load-Use冒险 (需要停顿1周期)</text>
+  
+  <!-- 时钟标签 -->
+  <text x="200" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC1</text>
+  <text x="290" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC2</text>
+  <text x="380" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC3</text>
+  <text x="470" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC4</text>
+  <text x="560" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC5</text>
+  <text x="650" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC6</text>
+  
+  <!-- 指令标签 -->
+  <text x="60" y="535" font-family="monospace" font-size="10" fill="#ffcc00">LW $1,0($2)</text>
+  <text x="60" y="580" font-family="monospace" font-size="10" fill="#ff6666">ADD $3,$1,$4</text>
+  
+  <!-- LW流水线 -->
+  <rect x="155" y="515" width="90" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="200" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="245" y="515" width="90" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="290" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="335" y="515" width="90" height="28" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="380" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00aaff">EX</text>
+  <rect x="425" y="515" width="90" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="470" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#0088ff">MEM</text>
+  <rect x="515" y="515" width="90" height="28" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="560" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#6688ff">WB</text>
+  
+  <!-- ADD流水线 (带停顿) -->
+  <rect x="245" y="560" width="90" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="290" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="335" y="560" width="90" height="28" rx="4" fill="#301010" stroke="#ff4444" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="380" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff6666">STALL</text>
+  <rect x="425" y="560" width="90" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="470" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="515" y="560" width="90" height="28" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="560" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00aaff">EX</text>
+  <rect x="605" y="560" width="70" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="640" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#0088ff">MEM</text>
+  
+  <!-- 前推箭头 -->
+  <path d="M470 543 L470 555" stroke="#ff8800" stroke-width="2"/>
+  <text x="490" y="555" font-family="KaiTi, STKaiti, 楷体, serif" font-size="9" fill="#ff8800">前推</text>
+  
+  <!-- 说明 -->
+  <text x="50" y="620" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaa66">检测条件: id_ex_mem_read &amp;&amp; (id_ex_rt == if_id_rs || id_ex_rt == if_id_rt)</text>
+  <text x="50" y="640" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaa66">处理方式: stall_if=1, stall_id=1, flush_id_ex=1 (插入气泡)</text>
+
+  <!-- 分支预测错误时序 -->
+  <rect x="710" y="440" width="660" height="220" rx="12" fill="url(#cardBg2)" stroke="#ff44ff" stroke-width="2"/>
+  <text x="1040" y="470" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff88ff" filter="url(#glow2)">分支预测错误 (冲刷流水线)</text>
+  
+  <!-- 时钟标签 -->
+  <text x="880" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC1</text>
+  <text x="970" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC2</text>
+  <text x="1060" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC3</text>
+  <text x="1150" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC4</text>
+  <text x="1240" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC5</text>
+  <text x="1330" y="500" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC6</text>
+  
+  <!-- 指令标签 -->
+  <text x="740" y="535" font-family="monospace" font-size="10" fill="#ff88ff">BEQ $1,$2,L</text>
+  <text x="740" y="580" font-family="monospace" font-size="10" fill="#ff4444">ADD (错误)</text>
+  <text x="740" y="625" font-family="monospace" font-size="10" fill="#00ff88">正确指令</text>
+  
+  <!-- BEQ流水线 -->
+  <rect x="835" y="515" width="90" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="880" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="925" y="515" width="90" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="970" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="1015" y="515" width="90" height="28" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="1060" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00aaff">EX</text>
+  <rect x="1105" y="515" width="90" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="1150" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#0088ff">MEM</text>
+  <rect x="1195" y="515" width="90" height="28" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="1240" y="534" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#6688ff">WB</text>
+  
+  <!-- 错误指令 (被冲刷) -->
+  <rect x="925" y="560" width="90" height="28" rx="4" fill="#301010" stroke="#ff4444" stroke-width="1.5" stroke-dasharray="4,2"/>
+  <text x="970" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff6666">IF(冲刷)</text>
+  <rect x="1015" y="560" width="90" height="28" rx="4" fill="#201010" stroke="#ff2222" stroke-width="1" opacity="0.5"/>
+  <text x="1060" y="579" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff4444">NOP</text>
+  
+  <!-- 正确指令 -->
+  <rect x="1015" y="605" width="90" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="1060" y="624" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="1105" y="605" width="90" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="1150" y="624" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="1195" y="605" width="90" height="28" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="1240" y="624" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00aaff">EX</text>
+  <rect x="1285" y="605" width="70" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="1320" y="624" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#0088ff">MEM</text>
+  
+  <!-- 说明 -->
+  <text x="730" y="655" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff88cc">检测: pred_wrong = branch &amp;&amp; (pred_taken != branch_taken)</text>
+
+  <!-- 数据前推时序 -->
+  <rect x="30" y="680" width="1340" height="190" rx="12" fill="url(#cardBg2)" stroke="#ff8800" stroke-width="2"/>
+  <text x="700" y="710" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff8800" filter="url(#glow2)">数据前推 (无需停顿)</text>
+  
+  <!-- 时钟标签 -->
+  <text x="280" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC1</text>
+  <text x="400" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC2</text>
+  <text x="520" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC3</text>
+  <text x="640" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC4</text>
+  <text x="760" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC5</text>
+  <text x="880" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC6</text>
+  <text x="1000" y="740" text-anchor="middle" font-family="monospace" font-size="11" fill="#888">CC7</text>
+  
+  <!-- 指令标签 -->
+  <text x="80" y="775" font-family="monospace" font-size="10" fill="#ffcc00">ADD $1,$2,$3</text>
+  <text x="80" y="820" font-family="monospace" font-size="10" fill="#ffcc00">SUB $4,$1,$5</text>
+  
+  <!-- ADD流水线 -->
+  <rect x="220" y="755" width="120" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="280" y="774" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="340" y="755" width="120" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="400" y="774" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="460" y="755" width="120" height="28" rx="4" fill="#1a2a10" stroke="#ff8800" stroke-width="2"/>
+  <text x="520" y="774" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff8800">EX★</text>
+  <rect x="580" y="755" width="120" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="640" y="774" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#0088ff">MEM</text>
+  <rect x="700" y="755" width="120" height="28" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="760" y="774" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#6688ff">WB</text>
+  
+  <!-- SUB流水线 -->
+  <rect x="340" y="800" width="120" height="28" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="400" y="819" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ff88">IF</text>
+  <rect x="460" y="800" width="120" height="28" rx="4" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="520" y="819" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#00ccaa">ID</text>
+  <rect x="580" y="800" width="120" height="28" rx="4" fill="#1a2a10" stroke="#ff8800" stroke-width="2"/>
+  <text x="640" y="819" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ff8800">EX★</text>
+  <rect x="700" y="800" width="120" height="28" rx="4" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="760" y="819" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#0088ff">MEM</text>
+  <rect x="820" y="800" width="120" height="28" rx="4" fill="#101540" stroke="#6688ff" stroke-width="1.5"/>
+  <text x="880" y="819" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#6688ff">WB</text>
+  
+  <!-- 前推箭头 -->
+  <path d="M580 769 C 560 790, 560 790, 580 805" stroke="#ff8800" stroke-width="3" fill="none"/>
+  <polygon points="580,805 575,795 585,795" fill="#ff8800"/>
+  <text x="545" y="795" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ff8800">前推</text>
+  
+  <!-- 前推说明 -->
+  <rect x="950" y="755" width="400" height="95" rx="8" fill="#1a1a10" stroke="#ffaa00" stroke-width="1"/>
+  <text x="1150" y="780" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ffaa00">前推选择逻辑</text>
+  <text x="970" y="805" font-family="monospace" font-size="10" fill="#ffdd88">forward_a = 2'b10: ex_mem_alu_result → ALU_A</text>
+  <text x="970" y="825" font-family="monospace" font-size="10" fill="#ffdd88">forward_a = 2'b01: wb_data → ALU_A</text>
+  <text x="970" y="845" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#ccaa66">优先级: EX/MEM &gt; MEM/WB (最近结果优先)</text>
+  
+  <!-- 页码 -->
+  <text x="700" y="885" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#556677">2 / 14</text>
+</svg>

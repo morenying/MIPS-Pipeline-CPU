@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700">
+  <defs>
+    <linearGradient id="bg15" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora15" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/><stop offset="33%" style="stop-color:#00aaff;stop-opacity:0.4"/><stop offset="66%" style="stop-color:#ff88ff;stop-opacity:0.4"/><stop offset="100%" style="stop-color:#ff8800;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow15"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg15" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star15"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ddff;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="900" height="700" fill="url(#bg15)"/>
+  <g id="stars15"><circle cx="80" cy="40" r="2" fill="url(#star15)"/><circle cx="300" cy="60" r="1.8" fill="url(#star15)"/><circle cx="600" cy="35" r="2.2" fill="url(#star15)"/><circle cx="820" cy="55" r="1.6" fill="url(#star15)"/><circle cx="150" cy="680" r="2.1" fill="url(#star15)"/><circle cx="750" cy="670" r="1.9" fill="url(#star15)"/></g>
+  <ellipse cx="450" cy="60" rx="400" ry="40" fill="url(#aurora15)" opacity="0.5"/>
+  <ellipse cx="450" cy="680" rx="350" ry="30" fill="url(#aurora15)" opacity="0.3"/>
+
+  <!-- 标题 -->
+  <rect x="200" y="15" width="500" height="55" rx="10" fill="url(#cardBg15)" stroke="url(#aurora15)" stroke-width="2"/>
+  <text x="450" y="50" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="26" fill="#00ffcc" filter="url(#glow15)">MIPS 指令格式对比</text>
+
+  <!-- R-Type 指令格式 -->
+  <rect x="40" y="95" width="820" height="175" rx="10" fill="url(#cardBg15)" stroke="#00ff88" stroke-width="2"/>
+  <text x="450" y="125" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ff88" filter="url(#glow15)">R-Type 指令格式</text>
+  
+  <!-- R-Type 位宽标注 -->
+  <text x="105" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">6 bits</text>
+  <text x="210" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">5 bits</text>
+  <text x="305" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">5 bits</text>
+  <text x="400" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">5 bits</text>
+  <text x="495" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">5 bits</text>
+  <text x="620" y="155" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ffaa">6 bits</text>
+  
+  <!-- R-Type 字段框 -->
+  <rect x="60" y="165" width="90" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="105" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">opcode</text>
+  <rect x="160" y="165" width="90" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="205" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">rs</text>
+  <rect x="260" y="165" width="90" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="305" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">rt</text>
+  <rect x="360" y="165" width="90" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="405" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">rd</text>
+
+  <rect x="460" y="165" width="70" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="495" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">shamt</text>
+  <rect x="540" y="165" width="160" height="40" rx="4" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="620" y="192" text-anchor="middle" font-family="monospace" font-size="14" fill="#00ff88">funct</text>
+  
+  <!-- R-Type 位范围 -->
+  <text x="105" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">31:26</text>
+  <text x="205" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">25:21</text>
+  <text x="305" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">20:16</text>
+  <text x="405" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">15:11</text>
+  <text x="495" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">10:6</text>
+  <text x="620" y="230" text-anchor="middle" font-family="monospace" font-size="11" fill="#66aa88">5:0</text>
+  
+  <!-- R-Type 说明 -->
+  <text x="750" y="185" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffaa">opcode=000000</text>
+  <text x="750" y="205" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffaa">funct区分操作</text>
+  <text x="750" y="225" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ffaa">rd = rs op rt</text>
+
+  <!-- I-Type 指令格式 -->
+  <rect x="40" y="290" width="820" height="175" rx="10" fill="url(#cardBg15)" stroke="#00aaff" stroke-width="2"/>
+  <text x="450" y="320" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00aaff" filter="url(#glow15)">I-Type 指令格式</text>
+  
+  <!-- I-Type 位宽标注 -->
+  <text x="105" y="350" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ddff">6 bits</text>
+  <text x="210" y="350" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ddff">5 bits</text>
+  <text x="305" y="350" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ddff">5 bits</text>
+  <text x="490" y="350" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ddff">16 bits</text>
+  
+  <!-- I-Type 字段框 -->
+  <rect x="60" y="360" width="90" height="40" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="105" y="387" text-anchor="middle" font-family="monospace" font-size="14" fill="#00aaff">opcode</text>
+  <rect x="160" y="360" width="90" height="40" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="205" y="387" text-anchor="middle" font-family="monospace" font-size="14" fill="#00aaff">rs</text>
+  <rect x="260" y="360" width="90" height="40" rx="4" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="305" y="387" text-anchor="middle" font-family="monospace" font-size="14" fill="#00aaff">rt</text>
+  <rect x="360" y="360" width="340" height="40" rx="4" fill="#0a2838" stroke="#00aaff" stroke-width="2"/>
+  <text x="530" y="387" text-anchor="middle" font-family="monospace" font-size="14" fill="#00aaff">immediate</text>
+  
+  <!-- I-Type 位范围 -->
+  <text x="105" y="425" text-anchor="middle" font-family="monospace" font-size="11" fill="#6688aa">31:26</text>
+  <text x="205" y="425" text-anchor="middle" font-family="monospace" font-size="11" fill="#6688aa">25:21</text>
+  <text x="305" y="425" text-anchor="middle" font-family="monospace" font-size="11" fill="#6688aa">20:16</text>
+  <text x="530" y="425" text-anchor="middle" font-family="monospace" font-size="11" fill="#6688aa">15:0</text>
+
+  <!-- I-Type 说明 -->
+  <text x="750" y="375" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">opcode区分指令</text>
+  <text x="750" y="395" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">rt = rs op imm</text>
+  <text x="750" y="415" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#88ddff">符号/零扩展</text>
+
+  <!-- J-Type 指令格式 -->
+  <rect x="40" y="485" width="820" height="175" rx="10" fill="url(#cardBg15)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="450" y="515" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#ff88ff" filter="url(#glow15)">J-Type 指令格式</text>
+  
+  <!-- J-Type 位宽标注 -->
+  <text x="105" y="545" text-anchor="middle" font-family="monospace" font-size="12" fill="#ffaaff">6 bits</text>
+  <text x="420" y="545" text-anchor="middle" font-family="monospace" font-size="12" fill="#ffaaff">26 bits</text>
+  
+  <!-- J-Type 字段框 -->
+  <rect x="60" y="555" width="90" height="40" rx="4" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="105" y="582" text-anchor="middle" font-family="monospace" font-size="14" fill="#ff88ff">opcode</text>
+  <rect x="160" y="555" width="540" height="40" rx="4" fill="#1a1030" stroke="#ff88ff" stroke-width="2"/>
+  <text x="430" y="582" text-anchor="middle" font-family="monospace" font-size="14" fill="#ff88ff">address</text>
+  
+  <!-- J-Type 位范围 -->
+  <text x="105" y="620" text-anchor="middle" font-family="monospace" font-size="11" fill="#aa88aa">31:26</text>
+  <text x="430" y="620" text-anchor="middle" font-family="monospace" font-size="11" fill="#aa88aa">25:0</text>
+  
+  <!-- J-Type 说明 -->
+  <text x="750" y="570" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaaff">J: opcode=000010</text>
+  <text x="750" y="590" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaaff">JAL: opcode=000011</text>
+  <text x="750" y="610" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaaff">PC={PC[31:28],addr,00}</text>
+
+  <!-- 页码 -->
+  <text x="450" y="680" text-anchor="middle" font-family="monospace" font-size="12" fill="#88ccff">15 / 15</text>
+</svg>

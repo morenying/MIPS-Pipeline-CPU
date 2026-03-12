@@ -1,0 +1,59 @@
+# ===========================
+# MIPS Pipeline CPU - .gitignore
+# ===========================
+
+# ---------- Icarus Verilog 编译产物 ----------
+*.vvp
+*.vcd
+*.lxt
+*.lxt2
+*.fst
+
+# ---------- Xilinx / Vivado ----------
+*.bit
+*.bin
+*.mcs
+*.xpr
+*.jou
+*.log
+*.str
+*.wdb
+*.pb
+.Xil/
+*.runs/
+*.cache/
+*.hw/
+*.sim/
+*.ip_user_files/
+*.srcs/
+
+# ---------- 综合与仿真 ----------
+*.sdf
+*.saif
+work/
+transcript
+modelsim.ini
+
+# ---------- IDE / 编辑器 ----------
+.vscode/
+.idea/
+.kiro/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Node.js (cpu-datapath-visualizer) ----------
+node_modules/
+dist/
+.env
+.env.local
+*.tsbuildinfo
+
+# ---------- test-gui ----------
+test-gui/node_modules/
+
+# ---------- 操作系统文件 ----------
+desktop.ini
+ehthumbs.db

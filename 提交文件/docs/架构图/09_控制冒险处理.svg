@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="bg9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora9" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ccff;stop-opacity:0"/><stop offset="50%" style="stop-color:#00ccff;stop-opacity:0.5"/><stop offset="100%" style="stop-color:#00aaff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow9"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star9"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ddff;stop-opacity:0"/></radialGradient>
+    <marker id="arr9" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L0,10 L10,5 z" fill="#00ccff"/></marker>
+    <marker id="arr9r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L0,10 L10,5 z" fill="#ff4444"/></marker>
+  </defs>
+  <rect width="1400" height="900" fill="url(#bg9)"/>
+  <g id="stars9"><circle cx="120" cy="75" r="2.5" fill="url(#star9)"/><circle cx="450" cy="105" r="1.9" fill="url(#star9)"/><circle cx="900" cy="65" r="2.8" fill="url(#star9)"/><circle cx="1250" cy="90" r="2.2" fill="url(#star9)"/><circle cx="350" cy="885" r="2.4" fill="url(#star9)"/><circle cx="1150" cy="895" r="2.7" fill="url(#star9)"/></g>
+  <ellipse cx="700" cy="105" rx="650" ry="55" fill="url(#aurora9)" opacity="0.6"/>
+  <ellipse cx="700" cy="895" rx="600" ry="40" fill="url(#aurora9)" opacity="0.4"/>
+  
+  <rect x="350" y="15" width="700" height="70" rx="12" fill="url(#cardBg9)" stroke="#00ccff" stroke-width="2.5"/>
+  <text x="700" y="45" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="28" fill="#00ccff" filter="url(#glow9)">控制冒险处理机制</text>
+  <text x="700" y="70" text-anchor="middle" font-family="monospace" font-size="13" fill="#88ddff">分支预测 | 预测错误恢复 | 跳转处理 | 流水线冲刷</text>
+
+  <!-- 分支冒险说明 -->
+  <rect x="30" y="105" width="660" height="250" rx="12" fill="url(#cardBg9)" stroke="#00ccff" stroke-width="2"/>
+  <text x="360" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ccff" filter="url(#glow9)">分支冒险 (Branch Hazard)</text>
+  
+  <rect x="50" y="165" width="620" height="170" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="360" y="195" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">问题描述</text>
+  <text x="70" y="225" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 分支指令 (BEQ/BNE) 在ID阶段才能确定是否跳转</text>
+  <text x="70" y="250" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 此时IF阶段已经取了下一条指令 (可能是错误的)</text>
+  <text x="70" y="275" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddff">• 如果分支跳转，已取的指令需要被丢弃</text>
+  <text x="70" y="305" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa66">解决方案: 分支预测 + 预测错误时冲刷流水线</text>
+  <text x="70" y="325" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaa66">本设计: 在ID阶段进行分支判断，减少分支惩罚</text>
+  
+  <!-- 跳转冒险说明 -->
+  <rect x="710" y="105" width="660" height="250" rx="12" fill="url(#cardBg9)" stroke="#ff88ff" stroke-width="2"/>
+  <text x="1040" y="140" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#ff88ff" filter="url(#glow9)">跳转冒险 (Jump Hazard)</text>
+  
+  <rect x="730" y="165" width="620" height="170" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="1040" y="195" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff88ff">跳转指令处理</text>
+  <text x="750" y="225" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">J/JAL: 无条件跳转，目标地址在ID阶段计算</text>
+  <text x="760" y="248" font-family="monospace" font-size="10" fill="#dd88dd">jump_target = {PC[31:28], addr[25:0], 2'b00}</text>
+  <text x="750" y="278" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ffaaff">JR: 寄存器跳转，目标地址来自rs寄存器</text>
+  <text x="760" y="301" font-family="monospace" font-size="10" fill="#dd88dd">jump_reg_target = read_data1 (rs的值)</text>
+  <text x="750" y="328" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff8888">处理: 检测到跳转后，冲刷IF/ID寄存器中的错误指令</text>
+  
+  <!-- 分支判断逻辑 -->
+  <rect x="30" y="375" width="660" height="220" rx="12" fill="url(#cardBg9)" stroke="#00ff88" stroke-width="2"/>
+  <text x="360" y="410" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#00ff88" filter="url(#glow9)">分支判断逻辑 (在ID阶段)</text>
+  <text x="360" y="435" text-anchor="middle" font-family="monospace" font-size="10" fill="#666">mips_cpu_top.v</text>
+  
+  <rect x="50" y="455" width="620" height="120" rx="8" fill="#0a2820" stroke="#00ff88" stroke-width="1"/>
+  <text x="70" y="485" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">分支条件判断:</text>
+  <text x="80" y="510" font-family="monospace" font-size="10" fill="#88ddcc">branch_equal = (id_read_data1 == id_read_data2)</text>
+  <text x="80" y="530" font-family="monospace" font-size="10" fill="#88ddcc">branch_not_equal = (id_read_data1 != id_read_data2)</text>
+  <text x="70" y="560" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">实际分支结果:</text>
+  <text x="80" y="580" font-family="monospace" font-size="10" fill="#88ddcc">branch_taken = (BEQ &amp;&amp; equal) || (BNE &amp;&amp; not_equal)</text>
+
+  <!-- 冲刷信号生成 -->
+  <rect x="710" y="375" width="660" height="220" rx="12" fill="url(#cardBg9)" stroke="#ff4444" stroke-width="2"/>
+  <text x="1040" y="410" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="18" fill="#ff4444" filter="url(#glow9)">冲刷信号生成</text>
+  <text x="1040" y="435" text-anchor="middle" font-family="monospace" font-size="10" fill="#666">hazard_detection_unit.v</text>
+  
+  <rect x="730" y="455" width="620" height="120" rx="8" fill="#1a1018" stroke="#ff4444" stroke-width="1"/>
+  <text x="750" y="485" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff8888">冲刷IF/ID寄存器 (flush_if_id):</text>
+  <text x="760" y="510" font-family="monospace" font-size="10" fill="#ffaaaa">flush_if_id = branch_hazard || branch_taken_flush || jump_hazard</text>
+  <text x="750" y="540" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#ff8888">冲刷ID/EX寄存器 (flush_id_ex):</text>
+  <text x="760" y="565" font-family="monospace" font-size="10" fill="#ffaaaa">flush_id_ex = load_use_hazard || branch_data_hazard || branch_hazard</text>
+  <text x="750" y="585" font-family="KaiTi, STKaiti, 楷体, serif" font-size="10" fill="#aa6666">冲刷时插入NOP指令 (气泡)</text>
+  
+  <!-- 控制冒险处理流程 -->
+  <rect x="30" y="615" width="1340" height="250" rx="12" fill="url(#cardBg9)" stroke="#00ccff" stroke-width="2"/>
+  <text x="700" y="650" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ccff" filter="url(#glow9)">控制冒险处理流程</text>
+  
+  <!-- 流程图 -->
+  <rect x="60" y="680" width="180" height="60" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="2"/>
+  <text x="150" y="715" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#00aaff">IF: 取指令</text>
+  
+  <rect x="280" y="680" width="180" height="60" rx="8" fill="#0a2828" stroke="#00ccaa" stroke-width="2"/>
+  <text x="370" y="705" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#00ccaa">ID: 分支判断</text>
+  <text x="370" y="725" text-anchor="middle" font-family="monospace" font-size="9" fill="#88ddcc">branch_taken?</text>
+  
+  <rect x="500" y="680" width="200" height="60" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="2"/>
+  <text x="600" y="705" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff88ff">预测错误?</text>
+  <text x="600" y="725" text-anchor="middle" font-family="monospace" font-size="9" fill="#ffaaff">pred_wrong?</text>
+  
+  <rect x="740" y="680" width="200" height="60" rx="8" fill="#1a1018" stroke="#ff4444" stroke-width="2"/>
+  <text x="840" y="705" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#ff4444">冲刷流水线</text>
+  <text x="840" y="725" text-anchor="middle" font-family="monospace" font-size="9" fill="#ff8888">flush_if_id=1</text>
+  
+  <rect x="980" y="680" width="200" height="60" rx="8" fill="#0a3020" stroke="#00ff88" stroke-width="2"/>
+  <text x="1080" y="705" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="13" fill="#00ff88">从正确PC取指</text>
+  <text x="1080" y="725" text-anchor="middle" font-family="monospace" font-size="9" fill="#88ffcc">pc = correct_pc</text>
+  
+  <!-- 箭头 -->
+  <path d="M240 710 L280 710" stroke="#00ccff" stroke-width="2" marker-end="url(#arr9)"/>
+  <path d="M460 710 L500 710" stroke="#00ccff" stroke-width="2" marker-end="url(#arr9)"/>
+  <path d="M700 710 L740 710" stroke="#ff4444" stroke-width="2" marker-end="url(#arr9r)"/>
+  <path d="M940 710 L980 710" stroke="#00ff88" stroke-width="2" marker-end="url(#arr9)"/>
+  
+  <!-- 正确PC计算 -->
+  <rect x="60" y="770" width="400" height="80" rx="8" fill="#0a2030" stroke="#00aaff" stroke-width="1"/>
+  <text x="260" y="800" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#00aaff">正确PC计算</text>
+  <text x="80" y="830" font-family="monospace" font-size="10" fill="#88ddff">correct_pc = branch_taken ? branch_target : if_id_pc_plus4</text>
+  
+  <!-- 分支惩罚 -->
+  <rect x="500" y="770" width="400" height="80" rx="8" fill="#1a1018" stroke="#ff6600" stroke-width="1"/>
+  <text x="700" y="800" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff6600">分支惩罚</text>
+  <text x="520" y="830" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaa66">预测正确: 0周期 | 预测错误: 1周期 (冲刷IF/ID)</text>
+  
+  <!-- 跳转惩罚 -->
+  <rect x="940" y="770" width="400" height="80" rx="8" fill="#1a1030" stroke="#ff88ff" stroke-width="1"/>
+  <text x="1140" y="800" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ff88ff">跳转惩罚</text>
+  <text x="960" y="830" font-family="KaiTi, STKaiti, 楷体, serif" font-size="11" fill="#ffaaff">J/JAL/JR: 1周期 (冲刷IF/ID中的错误指令)</text>
+  
+  <text x="700" y="885" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#556677">9 / 14</text>
+</svg>

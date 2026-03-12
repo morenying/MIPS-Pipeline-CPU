@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600">
+  <defs>
+    <linearGradient id="bg21" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#050510"/><stop offset="50%" style="stop-color:#0d1f35"/><stop offset="100%" style="stop-color:#050510"/>
+    </linearGradient>
+    <linearGradient id="aurora21" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ffaa;stop-opacity:0"/><stop offset="50%" style="stop-color:#00ffaa;stop-opacity:0.4"/><stop offset="100%" style="stop-color:#00ddaa;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow21"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="cardBg21" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a1525;stop-opacity:0.95"/><stop offset="100%" style="stop-color:#152238;stop-opacity:0.95"/>
+    </linearGradient>
+    <radialGradient id="star21"><stop offset="0%" style="stop-color:#fff"/><stop offset="100%" style="stop-color:#88ffaa;stop-opacity:0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="600" fill="url(#bg21)"/>
+  <g id="stars21"><circle cx="70" cy="35" r="2.1" fill="url(#star21)"/><circle cx="300" cy="50" r="1.8" fill="url(#star21)"/><circle cx="600" cy="30" r="2.3" fill="url(#star21)"/><circle cx="900" cy="45" r="1.9" fill="url(#star21)"/><circle cx="140" cy="580" r="2" fill="url(#star21)"/><circle cx="860" cy="575" r="1.7" fill="url(#star21)"/></g>
+  <ellipse cx="500" cy="45" rx="450" ry="30" fill="url(#aurora21)" opacity="0.5"/>
+  <ellipse cx="500" cy="585" rx="400" ry="22" fill="url(#aurora21)" opacity="0.3"/>
+
+  <!-- 标题 -->
+  <rect x="320" y="10" width="360" height="50" rx="10" fill="url(#cardBg21)" stroke="#00ffaa" stroke-width="2.5"/>
+  <text x="500" y="43" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="24" fill="#00ffaa" filter="url(#glow21)">测试用例列表 (14项)</text>
+
+  <!-- 左列 1-7 -->
+  <rect x="30" y="75" width="460" height="490" rx="10" fill="url(#cardBg21)" stroke="#00ddaa" stroke-width="2"/>
+  
+  <rect x="50" y="95" width="420" height="55" rx="6" fill="#0a2530" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="70" y="120" font-family="monospace" font-size="16" fill="#00ff88" font-weight="bold">1.</text>
+  <text x="100" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#00ffaa">主测试平台</text>
+  <text x="100" y="140" font-family="monospace" font-size="11" fill="#88ddcc">#1-主测试平台</text>
+
+  <rect x="50" y="160" width="420" height="55" rx="6" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="70" y="185" font-family="monospace" font-size="16" fill="#00aaff" font-weight="bold">2.</text>
+  <text x="100" y="185" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#00ccff">ALU 测试</text>
+  <text x="100" y="205" font-family="monospace" font-size="11" fill="#88ccff">#2-alu-测试</text>
+
+  <rect x="50" y="225" width="420" height="55" rx="6" fill="#0a2828" stroke="#00ccaa" stroke-width="1.5"/>
+  <text x="70" y="250" font-family="monospace" font-size="16" fill="#00ccaa" font-weight="bold">3.</text>
+  <text x="100" y="250" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#00ddcc">基本指令测试</text>
+  <text x="100" y="270" font-family="monospace" font-size="11" fill="#88ddcc">#3-基本指令测试</text>
+
+  <rect x="50" y="290" width="420" height="55" rx="6" fill="#1a1030" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="70" y="315" font-family="monospace" font-size="16" fill="#ff88ff" font-weight="bold">4.</text>
+  <text x="100" y="315" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffaaff">分支指令测试</text>
+  <text x="100" y="335" font-family="monospace" font-size="11" fill="#ddaadd">#4-分支指令测试</text>
+
+  <rect x="50" y="355" width="420" height="55" rx="6" fill="#0a1838" stroke="#0088ff" stroke-width="1.5"/>
+  <text x="70" y="380" font-family="monospace" font-size="16" fill="#0088ff" font-weight="bold">5.</text>
+  <text x="100" y="380" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#88aaff">存储器测试</text>
+  <text x="100" y="400" font-family="monospace" font-size="11" fill="#8899cc">#5-存储器测试</text>
+
+  <rect x="50" y="420" width="420" height="55" rx="6" fill="#0a3020" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="70" y="445" font-family="monospace" font-size="16" fill="#00ff88" font-weight="bold">6.</text>
+  <text x="100" y="445" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#88ffaa">寄存器文件测试</text>
+  <text x="100" y="465" font-family="monospace" font-size="11" fill="#88ddaa">#6-寄存器文件测试</text>
+
+  <rect x="50" y="485" width="420" height="55" rx="6" fill="#1a1028" stroke="#ff88ff" stroke-width="1.5"/>
+  <text x="70" y="510" font-family="monospace" font-size="16" fill="#ff88ff" font-weight="bold">7.</text>
+  <text x="100" y="510" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffaaff">乘除法测试</text>
+  <text x="100" y="530" font-family="monospace" font-size="11" fill="#ddaadd">#7-乘除法测试</text>
+
+  <!-- 右列 8-14 -->
+  <rect x="510" y="75" width="460" height="490" rx="10" fill="url(#cardBg21)" stroke="#ff8800" stroke-width="2"/>
+  
+  <rect x="530" y="95" width="420" height="55" rx="6" fill="#1a1510" stroke="#ff8800" stroke-width="1.5"/>
+  <text x="550" y="120" font-family="monospace" font-size="16" fill="#ff8800" font-weight="bold">8.</text>
+  <text x="580" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffaa66">数据冒险测试</text>
+  <text x="580" y="140" font-family="monospace" font-size="11" fill="#cc8844">#8-数据冒险测试</text>
+
+  <rect x="530" y="160" width="420" height="55" rx="6" fill="#1a1a10" stroke="#ffaa00" stroke-width="1.5"/>
+  <text x="550" y="185" font-family="monospace" font-size="16" fill="#ffaa00" font-weight="bold">9.</text>
+  <text x="580" y="185" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ffcc66">前推单元测试</text>
+  <text x="580" y="205" font-family="monospace" font-size="11" fill="#ccaa44">#9-前推单元测试</text>
+
+  <rect x="530" y="225" width="420" height="55" rx="6" fill="#1a1018" stroke="#ff6666" stroke-width="1.5"/>
+  <text x="550" y="250" font-family="monospace" font-size="16" fill="#ff6666" font-weight="bold">10.</text>
+  <text x="590" y="250" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ff8888">冒险检测测试</text>
+  <text x="590" y="270" font-family="monospace" font-size="11" fill="#cc6666">#10-冒险检测测试</text>
+
+  <rect x="530" y="290" width="420" height="55" rx="6" fill="#1a1030" stroke="#aa88ff" stroke-width="1.5"/>
+  <text x="550" y="315" font-family="monospace" font-size="16" fill="#aa88ff" font-weight="bold">11.</text>
+  <text x="590" y="315" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#ccaaff">分支预测器测试</text>
+  <text x="590" y="335" font-family="monospace" font-size="11" fill="#aa88cc">#11-分支预测器测试</text>
+
+  <rect x="530" y="355" width="420" height="55" rx="6" fill="#0a2525" stroke="#00ddaa" stroke-width="1.5"/>
+  <text x="550" y="380" font-family="monospace" font-size="16" fill="#00ddaa" font-weight="bold">12.</text>
+  <text x="590" y="380" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#88ffcc">流水线寄存器测试</text>
+  <text x="590" y="400" font-family="monospace" font-size="11" fill="#66ccaa">#12-流水线寄存器测试</text>
+
+  <rect x="530" y="420" width="420" height="55" rx="6" fill="#0a2030" stroke="#00aaff" stroke-width="1.5"/>
+  <text x="550" y="445" font-family="monospace" font-size="16" fill="#00aaff" font-weight="bold">13.</text>
+  <text x="590" y="445" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#88ccff">复位行为测试</text>
+  <text x="590" y="465" font-family="monospace" font-size="11" fill="#6699cc">#13-复位行为测试</text>
+
+  <rect x="530" y="485" width="420" height="55" rx="6" fill="#0a3028" stroke="#00ff88" stroke-width="1.5"/>
+  <text x="550" y="510" font-family="monospace" font-size="16" fill="#00ff88" font-weight="bold">14.</text>
+  <text x="590" y="510" font-family="KaiTi, STKaiti, 楷体, serif" font-size="15" fill="#88ffaa">端到端测试</text>
+  <text x="590" y="530" font-family="monospace" font-size="11" fill="#66cc88">#14-端到端测试</text>
+
+  <!-- 页码 -->
+  <text x="500" y="590" text-anchor="middle" font-family="monospace" font-size="11" fill="#88ccff">21 / 21</text>
+</svg>

@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900">
+  <defs>
+    <linearGradient id="auroraGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a1a"/>
+      <stop offset="30%" style="stop-color:#0d1b2a"/>
+      <stop offset="50%" style="stop-color:#1b263b"/>
+      <stop offset="70%" style="stop-color:#0d1b2a"/>
+      <stop offset="100%" style="stop-color:#0a0a1a"/>
+    </linearGradient>
+    <linearGradient id="aurora2a" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0"/>
+      <stop offset="30%" style="stop-color:#00ff88;stop-opacity:0.3"/>
+      <stop offset="50%" style="stop-color:#00ffcc;stop-opacity:0.5"/>
+      <stop offset="70%" style="stop-color:#00ccff;stop-opacity:0.3"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </linearGradient>
+    <linearGradient id="aurora2b" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0088ff;stop-opacity:0"/>
+      <stop offset="40%" style="stop-color:#00ccff;stop-opacity:0.4"/>
+      <stop offset="60%" style="stop-color:#00ffcc;stop-opacity:0.4"/>
+      <stop offset="100%" style="stop-color:#00ff88;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="strongGlow2">
+      <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="starGlow2">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1"/>
+      <stop offset="50%" style="stop-color:#aaddff;stop-opacity:0.5"/>
+      <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0"/>
+    </radialGradient>
+    <linearGradient id="textBg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d1b2a;stop-opacity:0.9"/>
+      <stop offset="100%" style="stop-color:#1b263b;stop-opacity:0.9"/>
+    </linearGradient>
+    <linearGradient id="borderGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#00ff88"/>
+      <stop offset="50%" style="stop-color:#00ccff"/>
+      <stop offset="100%" style="stop-color:#0088ff"/>
+    </linearGradient>
+    <linearGradient id="stageIF" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.3"/>
+      <stop offset="100%" style="stop-color:#00ff88;stop-opacity:0.1"/>
+    </linearGradient>
+    <linearGradient id="stageID" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ccaa;stop-opacity:0.3"/>
+      <stop offset="100%" style="stop-color:#00ccaa;stop-opacity:0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="900" fill="url(#auroraGradient2)"/>
+  
+  <!-- 星空背景 -->
+  <g id="stars2">
+    <circle cx="50" cy="80" r="1.5" fill="url(#starGlow2)"/>
+    <circle cx="150" cy="120" r="1" fill="url(#starGlow2)"/>
+    <circle cx="280" cy="60" r="2" fill="url(#starGlow2)"/>
+    <circle cx="400" cy="100" r="1.2" fill="url(#starGlow2)"/>
+    <circle cx="520" cy="40" r="1.8" fill="url(#starGlow2)"/>
+    <circle cx="680" cy="90" r="1" fill="url(#starGlow2)"/>
+    <circle cx="800" cy="50" r="1.5" fill="url(#starGlow2)"/>
+    <circle cx="920" cy="110" r="2" fill="url(#starGlow2)"/>
+    <circle cx="1050" cy="70" r="1.3" fill="url(#starGlow2)"/>
+    <circle cx="1150" cy="130" r="1" fill="url(#starGlow2)"/>
+    <circle cx="1280" cy="80" r="1.8" fill="url(#starGlow2)"/>
+    <circle cx="1350" cy="150" r="1.2" fill="url(#starGlow2)"/>
+    <circle cx="100" cy="850" r="1.5" fill="url(#starGlow2)"/>
+    <circle cx="300" cy="820" r="1" fill="url(#starGlow2)"/>
+    <circle cx="1100" cy="860" r="2" fill="url(#starGlow2)"/>
+    <circle cx="1300" cy="830" r="1.3" fill="url(#starGlow2)"/>
+  </g>
+  
+  <!-- 极光效果 -->
+  <ellipse cx="700" cy="120" rx="600" ry="80" fill="url(#aurora2a)" opacity="0.5"/>
+  <ellipse cx="700" cy="850" rx="600" ry="60" fill="url(#aurora2b)" opacity="0.3"/>
+  
+  <!-- 标题 -->
+  <rect x="350" y="30" width="700" height="80" rx="15" fill="url(#textBg2)" stroke="url(#borderGradient2)" stroke-width="2"/>
+  <text x="700" y="75" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="42" fill="#00ffcc" filter="url(#strongGlow2)">
+    五级流水线架构详解
+  </text>
+  
+  <!-- 流水线时序图区域 -->
+  <rect x="50" y="140" width="1300" height="320" rx="15" fill="url(#textBg2)" stroke="url(#borderGradient2)" stroke-width="2"/>
+  <text x="700" y="175" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="24" fill="#00ff88">流水线时序图 - 理想情况下每周期完成一条指令</text>
+  
+  <!-- 时钟周期标签 -->
+  <g transform="translate(150, 200)">
+    <text x="0" y="0" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ddff">时钟周期:</text>
+    <text x="120" y="0" font-family="monospace" font-size="14" fill="#00ffcc">1</text>
+    <text x="200" y="0" font-family="monospace" font-size="14" fill="#00ffcc">2</text>
+    <text x="280" y="0" font-family="monospace" font-size="14" fill="#00ffcc">3</text>
+    <text x="360" y="0" font-family="monospace" font-size="14" fill="#00ffcc">4</text>
+    <text x="440" y="0" font-family="monospace" font-size="14" fill="#00ffcc">5</text>
+    <text x="520" y="0" font-family="monospace" font-size="14" fill="#00ffcc">6</text>
+    <text x="600" y="0" font-family="monospace" font-size="14" fill="#00ffcc">7</text>
+    <text x="680" y="0" font-family="monospace" font-size="14" fill="#00ffcc">8</text>
+    <text x="760" y="0" font-family="monospace" font-size="14" fill="#00ffcc">9</text>
+  </g>
+
+  <!-- 指令1流水线 -->
+  <g transform="translate(150, 230)">
+    <text x="0" y="15" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffaa">指令1:</text>
+    <rect x="100" y="0" width="70" height="30" rx="5" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="135" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+    <rect x="180" y="0" width="70" height="30" rx="5" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="215" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+    <rect x="260" y="0" width="70" height="30" rx="5" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="295" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+    <rect x="340" y="0" width="70" height="30" rx="5" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="375" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+    <rect x="420" y="0" width="70" height="30" rx="5" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="455" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  </g>
+  
+  <!-- 指令2流水线 -->
+  <g transform="translate(150, 270)">
+    <text x="0" y="15" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffaa">指令2:</text>
+    <rect x="180" y="0" width="70" height="30" rx="5" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="215" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+    <rect x="260" y="0" width="70" height="30" rx="5" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="295" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+    <rect x="340" y="0" width="70" height="30" rx="5" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="375" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+    <rect x="420" y="0" width="70" height="30" rx="5" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="455" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+    <rect x="500" y="0" width="70" height="30" rx="5" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="535" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  </g>
+  
+  <!-- 指令3流水线 -->
+  <g transform="translate(150, 310)">
+    <text x="0" y="15" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffaa">指令3:</text>
+    <rect x="260" y="0" width="70" height="30" rx="5" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="295" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+    <rect x="340" y="0" width="70" height="30" rx="5" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="375" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+    <rect x="420" y="0" width="70" height="30" rx="5" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="455" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+    <rect x="500" y="0" width="70" height="30" rx="5" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="535" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+    <rect x="580" y="0" width="70" height="30" rx="5" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="615" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  </g>
+  
+  <!-- 指令4流水线 -->
+  <g transform="translate(150, 350)">
+    <text x="0" y="15" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffaa">指令4:</text>
+    <rect x="340" y="0" width="70" height="30" rx="5" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="375" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+    <rect x="420" y="0" width="70" height="30" rx="5" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="455" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+    <rect x="500" y="0" width="70" height="30" rx="5" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="535" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+    <rect x="580" y="0" width="70" height="30" rx="5" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="615" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+    <rect x="660" y="0" width="70" height="30" rx="5" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="695" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  </g>
+  
+  <!-- 指令5流水线 -->
+  <g transform="translate(150, 390)">
+    <text x="0" y="15" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffaa">指令5:</text>
+    <rect x="420" y="0" width="70" height="30" rx="5" fill="#0d2818" stroke="#00ff88" stroke-width="2"/>
+    <text x="455" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ff88">IF</text>
+    <rect x="500" y="0" width="70" height="30" rx="5" fill="#0d2020" stroke="#00ccaa" stroke-width="2"/>
+    <text x="535" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00ccaa">ID</text>
+    <rect x="580" y="0" width="70" height="30" rx="5" fill="#0d1828" stroke="#00aaff" stroke-width="2"/>
+    <text x="615" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#00aaff">EX</text>
+    <rect x="660" y="0" width="70" height="30" rx="5" fill="#0d1030" stroke="#0088ff" stroke-width="2"/>
+    <text x="695" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#0088ff">MEM</text>
+    <rect x="740" y="0" width="70" height="30" rx="5" fill="#180d30" stroke="#6688ff" stroke-width="2"/>
+    <text x="775" y="20" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#6688ff">WB</text>
+  </g>
+  
+  <!-- 说明文字 -->
+  <text x="1000" y="280" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">★ 流水线满载后</text>
+  <text x="1000" y="310" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#ffcc00">   每周期完成1条指令</text>
+  <text x="1000" y="350" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#88ddff">★ 理想CPI = 1.0</text>
+  <text x="1000" y="390" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#88ddff">★ 吞吐率提升5倍</text>
+
+  <!-- 五个阶段详解 -->
+  <g transform="translate(50, 490)">
+    <!-- IF阶段 -->
+    <rect x="0" y="0" width="250" height="180" rx="12" fill="url(#textBg2)" stroke="#00ff88" stroke-width="2"/>
+    <text x="125" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ff88" filter="url(#glow2)">IF 取指阶段</text>
+    <line x1="20" y1="45" x2="230" y2="45" stroke="#00ff88" stroke-width="1" opacity="0.5"/>
+    <text x="20" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffcc">◆ 从指令存储器取指令</text>
+    <text x="20" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffcc">◆ 计算PC+4</text>
+    <text x="20" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffcc">◆ 分支预测判断</text>
+    <text x="20" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ffcc">◆ 更新程序计数器</text>
+    <text x="20" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#666">文件: if_stage.v</text>
+    
+    <!-- ID阶段 -->
+    <rect x="270" y="0" width="250" height="180" rx="12" fill="url(#textBg2)" stroke="#00ccaa" stroke-width="2"/>
+    <text x="395" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00ccaa" filter="url(#glow2)">ID 译码阶段</text>
+    <line x1="290" y1="45" x2="500" y2="45" stroke="#00ccaa" stroke-width="1" opacity="0.5"/>
+    <text x="290" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ddcc">◆ 解析指令各字段</text>
+    <text x="290" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ddcc">◆ 读取寄存器堆</text>
+    <text x="290" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ddcc">◆ 生成控制信号</text>
+    <text x="290" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ddcc">◆ 立即数扩展</text>
+    <text x="290" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#666">文件: id_stage.v</text>
+    
+    <!-- EX阶段 -->
+    <rect x="540" y="0" width="250" height="180" rx="12" fill="url(#textBg2)" stroke="#00aaff" stroke-width="2"/>
+    <text x="665" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#00aaff" filter="url(#glow2)">EX 执行阶段</text>
+    <line x1="560" y1="45" x2="770" y2="45" stroke="#00aaff" stroke-width="1" opacity="0.5"/>
+    <text x="560" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ccff">◆ ALU算术逻辑运算</text>
+    <text x="560" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ccff">◆ 乘除法运算</text>
+    <text x="560" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ccff">◆ 前推数据选择</text>
+    <text x="560" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#88ccff">◆ 分支目标计算</text>
+    <text x="560" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#666">文件: ex_stage.v</text>
+    
+    <!-- MEM阶段 -->
+    <rect x="810" y="0" width="250" height="180" rx="12" fill="url(#textBg2)" stroke="#0088ff" stroke-width="2"/>
+    <text x="935" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#0088ff" filter="url(#glow2)">MEM 访存阶段</text>
+    <line x1="830" y1="45" x2="1040" y2="45" stroke="#0088ff" stroke-width="1" opacity="0.5"/>
+    <text x="830" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aaccff">◆ 数据存储器读写</text>
+    <text x="830" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aaccff">◆ LW加载数据</text>
+    <text x="830" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aaccff">◆ SW存储数据</text>
+    <text x="830" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aaccff">◆ 地址对齐检查</text>
+    <text x="830" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#666">文件: mem_stage.v</text>
+    
+    <!-- WB阶段 -->
+    <rect x="1080" y="0" width="250" height="180" rx="12" fill="url(#textBg2)" stroke="#6688ff" stroke-width="2"/>
+    <text x="1205" y="30" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="20" fill="#6688ff" filter="url(#glow2)">WB 写回阶段</text>
+    <line x1="1100" y1="45" x2="1310" y2="45" stroke="#6688ff" stroke-width="1" opacity="0.5"/>
+    <text x="1100" y="70" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aabbff">◆ 选择写回数据源</text>
+    <text x="1100" y="95" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aabbff">◆ 写入寄存器堆</text>
+    <text x="1100" y="120" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aabbff">◆ ALU结果/内存数据</text>
+    <text x="1100" y="145" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#aabbff">◆ JAL返回地址</text>
+    <text x="1100" y="170" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#666">文件: wb_stage.v</text>
+  </g>
+  
+  <!-- 流水线寄存器说明 -->
+  <g transform="translate(50, 700)">
+    <rect x="0" y="0" width="1300" height="170" rx="12" fill="url(#textBg2)" stroke="url(#borderGradient2)" stroke-width="2"/>
+    <text x="650" y="35" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="22" fill="#00ffcc" filter="url(#glow2)">流水线寄存器 - 阶段间数据传递</text>
+    
+    <!-- IF/ID -->
+    <rect x="100" y="60" width="200" height="90" rx="8" fill="#1a2a3a" stroke="#00ff88" stroke-width="2"/>
+    <text x="200" y="85" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ff88">IF/ID 寄存器</text>
+    <text x="110" y="110" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">PC, PC+4, 指令</text>
+    <text x="110" y="130" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ffcc">支持停顿/冲刷</text>
+    
+    <!-- ID/EX -->
+    <rect x="350" y="60" width="200" height="90" rx="8" fill="#1a2a3a" stroke="#00ccaa" stroke-width="2"/>
+    <text x="450" y="85" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00ccaa">ID/EX 寄存器</text>
+    <text x="360" y="110" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddcc">操作数, 立即数, 控制信号</text>
+    <text x="360" y="130" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ddcc">rs, rt, rd, shamt</text>
+    
+    <!-- EX/MEM -->
+    <rect x="600" y="60" width="200" height="90" rx="8" fill="#1a2a3a" stroke="#00aaff" stroke-width="2"/>
+    <text x="700" y="85" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#00aaff">EX/MEM 寄存器</text>
+    <text x="610" y="110" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">ALU结果, 写数据</text>
+    <text x="610" y="130" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#88ccff">前推数据源</text>
+    
+    <!-- MEM/WB -->
+    <rect x="850" y="60" width="200" height="90" rx="8" fill="#1a2a3a" stroke="#0088ff" stroke-width="2"/>
+    <text x="950" y="85" text-anchor="middle" font-family="KaiTi, STKaiti, 楷体, serif" font-size="16" fill="#0088ff">MEM/WB 寄存器</text>
+    <text x="860" y="110" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#aaccff">ALU结果, 内存数据</text>
+    <text x="860" y="130" font-family="KaiTi, STKaiti, 楷体, serif" font-size="12" fill="#aaccff">写回控制信号</text>
+    
+    <!-- 箭头连接 -->
+    <path d="M305 105 L345 105" stroke="#00ffcc" stroke-width="2" fill="none"/>
+    <polygon points="345,105 335,100 335,110" fill="#00ffcc"/>
+    <path d="M555 105 L595 105" stroke="#00ffcc" stroke-width="2" fill="none"/>
+    <polygon points="595,105 585,100 585,110" fill="#00ffcc"/>
+    <path d="M805 105 L845 105" stroke="#00ffcc" stroke-width="2" fill="none"/>
+    <polygon points="845,105 835,100 835,110" fill="#00ffcc"/>
+    
+    <!-- 说明 -->
+    <text x="1100" y="90" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">★ 时钟上升沿采样</text>
+    <text x="1100" y="115" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">★ 数据同步传递</text>
+    <text x="1100" y="140" font-family="KaiTi, STKaiti, 楷体, serif" font-size="14" fill="#ffcc00">★ 支持冒险处理</text>
+  </g>
+</svg>
